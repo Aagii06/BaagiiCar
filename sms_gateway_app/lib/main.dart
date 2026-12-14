@@ -276,14 +276,31 @@ class _GatewayPageState extends State<GatewayPage> {
           const SizedBox(height: 24),
           Text('Лог', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final line in log)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text(
-                line,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              ),
+          Container(
+            height: 260,
+            decoration: BoxDecoration(
+              border: Border.all(color: Theme.of(context).dividerColor),
+              borderRadius: BorderRadius.circular(8),
             ),
+            child: log.isEmpty
+                ? const Center(child: Text('Лог хоосон'))
+                : Scrollbar(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(8),
+                      itemCount: log.length,
+                      itemBuilder: (_, i) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          log[i],
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
     );
