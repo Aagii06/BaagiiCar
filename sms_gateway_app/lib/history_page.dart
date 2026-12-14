@@ -15,7 +15,7 @@ class _HistoryPageState extends State<HistoryPage> {
   List<Map> _items = [];
   bool _loading = true;
   String _query = '';
-  String _filter = 'all'; // all | sent | failed
+  String _filter = 'all'; // all | delivered | pending | failed
 
   @override
   void initState() {
@@ -49,12 +49,11 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget build(BuildContext context) {
     final query = _query.trim().toLowerCase();
     final visible = _items.where((item) {
-      if (_filter != 'all' && item['status'] != _filter) return false;
+      if (_filter != 'all' && _state(item) != _filter) return false;
       if (query.isEmpty) return true;
       return '${item['phonenumber']} ${item['text']} ${item['server']}'.toLowerCase().contains(query);
     }).toList();
-    final sent = _items.where((i) => i['status'] == 'sent').length;
-    final failed = _items.length - sent;
+    int count(String state) => _items.where((i) => _state(i) == state).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -88,8 +87,9 @@ class _HistoryPageState extends State<HistoryPage> {
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(value: 'all', label: Text('Бүгд ${_items.length}')),
-                ButtonSegment(value: 'sent', label: Text('Илгээсэн $sent')),
-                ButtonSegment(value: 'failed', label: Text('Алдаа $failed')),
+                ButtonSegment(value: 'delivered', label: Text('Хүрсэн ${count('delivered')}')),
+                ButtonSegment(value: 'pending', label: Text('Хүлээж ${count('pending')}')),
+                ButtonSegment(value: 'failed', label: Text('Алдаа ${count('failed')}')),
               ],
               selected: {_filter},
               onSelectionChanged: (s) => setState(() => _filter = s.first),
@@ -115,6 +115,17 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 }
 
+/// delivered: хүлээн авагчид хүрсэн · pending: сүлжээнд гарсан, хүргэлтийн тайлан ирээгүй
+/// (хуучин бичлэг ч энд) · failed: илгээж чадаагүй эсвэл оператор хүргэж чадаагүй
+String _state(Map item) {
+  if (item['status'] != 'sent') return 'failed';
+  return switch (item['delivery']) {
+    'delivered' => 'delivered',
+    'failed' => 'failed',
+    _ => 'pending',
+  };
+}
+
 class _HistoryTile extends StatelessWidget {
   const _HistoryTile({required this.item});
 
@@ -129,18 +140,27 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ok = item['status'] == 'sent';
-    final error = (item['error'] as String?) ?? '';
+    final sendError = (item['error'] as String?) ?? '';
+    final delivery = (item['delivery'] as String?) ?? '';
+    final deliveryError = (item['deliveryError'] as String?) ?? '';
+    final (icon, color, note) = switch ((item['status'], delivery)) {
+      (!= 'sent', _) => (Icons.error, Colors.red, sendError),
+      (_, 'delivered') => (Icons.done_all, Colors.green, 'Хүлээн авагчид хүрсэн'),
+      (_, 'failed') => (Icons.cancel, Colors.red, 'Хүрсэнгүй: $deliveryError'),
+      (_, 'retrying') => (Icons.schedule, Colors.orange, 'Оператор дахин оролдож байна: $deliveryError'),
+      (_, 'pending') => (Icons.check, Colors.orange, 'Сүлжээнд гарсан, хүргэлтийн тайлан ирээгүй'),
+      _ => (Icons.check, Colors.grey, 'Сүлжээнд гарсан (хүргэлт шалгаагүй)'),
+    };
     final muted = Theme.of(context).textTheme.bodySmall;
     return ListTile(
-      leading: Icon(ok ? Icons.check_circle : Icons.error, color: ok ? Colors.green : Colors.red),
+      leading: Icon(icon, color: color),
       title: Text('${item['phonenumber']}'),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 2),
           Text('${item['text']}'),
-          if (!ok && error.isNotEmpty) Text(error, style: const TextStyle(color: Colors.red)),
+          if (note.isNotEmpty) Text(note, style: TextStyle(color: color)),
           const SizedBox(height: 2),
           Text('${_formatTime(item['time'] as int)} · ${item['server']}', style: muted),
         ],

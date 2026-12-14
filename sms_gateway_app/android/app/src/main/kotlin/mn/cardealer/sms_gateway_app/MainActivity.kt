@@ -75,8 +75,9 @@ class MainActivity : FlutterActivity() {
                     val phone = call.argument<String>("phonenumber") ?: ""
                     Thread {
                         val text = "Cardealer SMS gateway: туршилтын мессеж"
-                        val error = synchronized(SmsSender) { SmsSender.send(this, phone, text) }
-                        SmsHistory.add(this, "Туршилт", phone, text, error)
+                        val historyId = SmsHistory.newId()
+                        val error = synchronized(SmsSender) { SmsSender.send(this, phone, text, historyId) }
+                        SmsHistory.add(this, historyId, "Туршилт", phone, text, error)
                         GatewayState.addLog(if (error == null) "✓ Туршилт $phone руу илгээлээ" else "✗ Туршилт $phone: $error")
                         runOnUiThread { result.success(error) }
                     }.start()

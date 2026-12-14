@@ -16,10 +16,12 @@ import java.util.concurrent.atomic.AtomicInteger
 // Утасны "үндсэн SMS SIM"-ийг ашиглана (Тохиргоо > SIM картууд).
 object SmsSender {
     private const val ACTION_SENT = "mn.cardealer.sms_gateway_app.SMS_SENT"
+    private const val ACTION_DELIVERED = "mn.cardealer.sms_gateway_app.SMS_DELIVERED"
     private val requestCodes = AtomicInteger(1)
 
     // Амжилттай бол null, үгүй бол алдааны тайлбар
-    fun send(context: Context, phonenumber: String, text: String): String? {
+    // historyId: хүргэлтийн тайлан (DeliveryReceiver) түүхийн аль бичлэгийг шинэчлэхийг заана
+    fun send(context: Context, phonenumber: String, text: String, historyId: String): String? {
         val manager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             context.getSystemService(SmsManager::class.java)
         else @Suppress("DEPRECATION") SmsManager.getDefault()
@@ -48,8 +50,20 @@ object SmsSender {
                     PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
                 )
             })
-            if (parts.size == 1) manager.sendTextMessage(phonenumber, null, text, sentIntents[0], null)
-            else manager.sendMultipartTextMessage(phonenumber, null, parts, sentIntents, null)
+            // Хүлээн авагчид хүрсэн эсэхийн тайлан. Систем pdu-г intent-д нэмдэг тул MUTABLE (explicit intent).
+            val deliveryIntents = ArrayList(parts.map {
+                PendingIntent.getBroadcast(
+                    context, requestCodes.incrementAndGet(),
+                    Intent(context, DeliveryReceiver::class.java)
+                        .setAction("$ACTION_DELIVERED.$historyId")
+                        .putExtra(DeliveryReceiver.EXTRA_ID, historyId)
+                        .putExtra(DeliveryReceiver.EXTRA_PHONE, phonenumber)
+                        .putExtra(DeliveryReceiver.EXTRA_PARTS, parts.size),
+                    PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE,
+                )
+            })
+            if (parts.size == 1) manager.sendTextMessage(phonenumber, null, text, sentIntents[0], deliveryIntents[0])
+            else manager.sendMultipartTextMessage(phonenumber, null, parts, sentIntents, deliveryIntents)
 
             if (!latch.await(60, TimeUnit.SECONDS)) return "Сүлжээнээс хариу ирсэнгүй (timeout)"
             return error

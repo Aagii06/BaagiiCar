@@ -139,7 +139,7 @@ class _GatewayPageState extends State<GatewayPage> {
       final error = await _channel.invokeMethod<String>('sendTest', {
         'phonenumber': phone,
       });
-      _toast(error == null ? 'Илгээлээ' : 'Алдаа: $error');
+      _toast(error == null ? 'Сүлжээнд илгээлээ — хүрсэн эсэхийг түүхээс харна уу' : 'Алдаа: $error');
     } finally {
       if (mounted) setState(() => _busy = null);
     }

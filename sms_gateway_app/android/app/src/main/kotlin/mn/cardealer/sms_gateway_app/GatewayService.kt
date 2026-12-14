@@ -113,12 +113,13 @@ class GatewayService : Service() {
                     val phone = item.getString("phonenumber")
                     // SIM нэг тул серверүүдийн мессежийг ээлжлэн илгээнэ
                     val text = item.getString("text")
-                    val error = synchronized(SmsSender) { SmsSender.send(this, phone, text) }
-                    SmsHistory.add(this, name, phone, text, error)
+                    val historyId = SmsHistory.newId()
+                    val error = synchronized(SmsSender) { SmsSender.send(this, phone, text, historyId) }
+                    SmsHistory.add(this, historyId, name, phone, text, error)
 
                     if (error == null) {
                         GatewayState.incrementSent()
-                        GatewayState.addLog("[$name] ✓ $phone руу илгээлээ (#$id)")
+                        GatewayState.addLog("[$name] ✓ $phone руу илгээлээ, хүргэлт хүлээж байна (#$id)")
                     } else {
                         GatewayState.incrementFailed()
                         GatewayState.addLog("[$name] ✗ $phone: $error (#$id)")
