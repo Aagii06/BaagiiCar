@@ -78,8 +78,94 @@ class _GatewayPageState extends State<GatewayPage> {
       );
       if (_servers.isEmpty) _servers.add(_ServerFields());
     });
-    await _channel.invokeMethod('requestPermissions');
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'configLink') {
+        await _applyConfigLink(call.arguments as String);
+      }
+    });
+    final link = await _channel.invokeMethod<String>('takeConfigLink');
     await _refresh();
+    if (link != null) await _applyConfigLink(link);
+    await _channel.invokeMethod('requestPermissions');
+  }
+
+  /// `smsgateway://config?s=<url>|<token>&s=...` - серверүүдийг баталгаажуулж байж нэмнэ/шинэчилнэ
+  Future<void> _applyConfigLink(String link) async {
+    final incoming = <(String, String)>[];
+    for (final entry
+        in Uri.parse(link).queryParametersAll['s'] ?? const <String>[]) {
+      final sep = entry.indexOf('|');
+      if (sep <= 0) continue;
+      final url = entry.substring(0, sep).trim().replaceAll(RegExp(r'/+$'), '');
+      final token = entry.substring(sep + 1).trim();
+      if (url.startsWith('http') && token.isNotEmpty) {
+        incoming.add((url, token));
+      }
+    }
+    if (!mounted) return;
+    if (incoming.isEmpty) return _toast('Холбоост сервер олдсонгүй');
+    if (_status['running'] == true) {
+      return _toast('Тохиргоо оруулахын өмнө gateway-г зогсооно уу');
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Серверийн тохиргоо оруулах уу?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Энэ утас доорх серверүүдийн SMS-ийг илгээнэ. Өөрийн бэлдсэн холбоос мөн эсэхийг шалгана уу.',
+            ),
+            const SizedBox(height: 12),
+            for (final (url, _) in incoming)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  '• $url',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Болих'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Оруулах'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _servers.removeWhere((s) {
+        final empty = s.url.text.trim().isEmpty;
+        if (empty) s.dispose();
+        return empty;
+      });
+      for (final (url, token) in incoming) {
+        final existing = _servers.where(
+          (s) => s.url.text.trim().replaceAll(RegExp(r'/+$'), '') == url,
+        );
+        if (existing.isNotEmpty) {
+          existing.first.token.text = token;
+        } else {
+          _servers.add(_ServerFields(url, token));
+        }
+      }
+    });
+    await _channel.invokeMethod('saveServers', {
+      'servers': [
+        for (final s in _servers)
+          {'url': s.url.text.trim(), 'token': s.token.text.trim()},
+      ],
+    });
+    _toast('${incoming.length} сервер оруулалаа - «Эхлүүлэх» дарна уу');
   }
 
   Future<void> _refresh() async {
@@ -139,7 +225,11 @@ class _GatewayPageState extends State<GatewayPage> {
       final error = await _channel.invokeMethod<String>('sendTest', {
         'phonenumber': phone,
       });
-      _toast(error == null ? 'Сүлжээнд илгээлээ — хүрсэн эсэхийг түүхээс харна уу' : 'Алдаа: $error');
+      _toast(
+        error == null
+            ? 'Сүлжээнд илгээлээ — хүрсэн эсэхийг түүхээс харна уу'
+            : 'Алдаа: $error',
+      );
     } finally {
       if (mounted) setState(() => _busy = null);
     }

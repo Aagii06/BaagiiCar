@@ -19,10 +19,39 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    private var channel: MethodChannel? = null
+
+    // Апп хаалттай үед нээсэн тохиргооны холбоос - Flutter "takeConfigLink"-ээр авна
+    private var pendingConfigLink: String? = null
+
+    private fun configLink(intent: Intent?): String? =
+        intent?.data?.takeIf { intent.action == Intent.ACTION_VIEW && it.scheme == "smsgateway" }?.toString()
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        pendingConfigLink = configLink(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        configLink(intent)?.let { channel?.invokeMethod("configLink", it) }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sms_gateway").setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sms_gateway")
+        this.channel = channel
+        channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "takeConfigLink" -> {
+                    result.success(pendingConfigLink)
+                    pendingConfigLink = null
+                }
+                "saveServers" -> {
+                    val servers = call.argument<List<Map<String, String>>>("servers").orEmpty()
+                    GatewayState.save(this, servers.map { GatewayServer(it["url"].orEmpty(), it["token"].orEmpty()) })
+                    result.success(null)
+                }
                 "getConfig" -> result.success(
                     mapOf("servers" to GatewayState.servers(this).map { mapOf("url" to it.url, "token" to it.token) }),
                 )
