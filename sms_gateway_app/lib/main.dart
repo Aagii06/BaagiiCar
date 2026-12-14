@@ -274,32 +274,55 @@ class _GatewayPageState extends State<GatewayPage> {
             ],
           ),
           const SizedBox(height: 24),
-          Text('Лог', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Container(
-            height: 260,
-            decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).dividerColor),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: log.isEmpty
-                ? const Center(child: Text('Лог хоосон'))
-                : Scrollbar(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(8),
-                      itemCount: log.length,
-                      itemBuilder: (_, i) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          log[i],
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 12,
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.receipt_long, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Лог',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${log.length} мөр',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                SizedBox(
+                  height: 280,
+                  child: log.isEmpty
+                      ? const Center(child: Text('Лог хоосон'))
+                      : Scrollbar(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            itemCount: log.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 4),
+                            itemBuilder: (_, i) => Text(
+                              log[i],
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
