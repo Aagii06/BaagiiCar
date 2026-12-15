@@ -85,33 +85,16 @@ const getSort = (sorts) => {
 
 //#region Select
 
-const getAssocation = (model, association) => {
-  let associations = model.associations[association];
-  if (associations) return { model: associations.target, as: associations.as };
-  else return null;
-};
+// Зөвхөн тухайн хүснэгтийн талбарыг сонгоно. Холбоост хүснэгт ({ createdBy: ["*"] }) дэмжихгүй:
+// түүгээр өөр хэрэглэгчийн нууц үгийн hash, утас гарч ирдэг байсан.
+const secretFields = ["password", "forgot_pass_token", "forgot_pass_expire_date"];
 
 const getSelect = (select, model, result) => {
-  result = result || {};
-  if (!select) return;
-  if (Array.isArray(select)) {
-    let attributes = select.filter((s) => typeof s === "string");
-    if (attributes.filter((s) => s === "*").length === 0)
-      result.attributes = attributes;
-    let childs = select.filter((s) => typeof s === "object");
-    if (childs.length > 0) {
-      result.include = [];
-      childs.forEach((child) => getSelect(child, model, result.include));
-    }
-  } else if (!Array.isArray(select) && typeof select === "object") {
-    if (Object.keys(select).length === 1) {
-      const as = Object.keys(select)[0];
-      let association = getAssocation(model, as);
-      association && getSelect(select[as], association.model, association);
-      result.push(association);
-    }
-  }
-  return;
+  if (!Array.isArray(select) || select.includes("*")) return;
+  const attributes = select.filter(
+    (s) => typeof s === "string" && Object.hasOwn(model.rawAttributes, s) && !secretFields.includes(s),
+  );
+  if (attributes.length) result.attributes = attributes;
 };
 
 const checkSelect = (inSelect, chSelect, keyName) => {

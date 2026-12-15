@@ -8,8 +8,6 @@ const {
   create,
   update,
   destroy,
-  uploadFile,
-  downloadFile,
 } = require("./controller");
 
 const baseList = require("../../middleware/base").list;
@@ -41,9 +39,5 @@ router
   .route("/:target/:id")
   .get(baseShow, config.middleware("show"), show)
   .put(config.validate("update"), config.middleware("update"), byAndAt, update);
-
-// file router
-router.route("/file/upload-file").post(byAndAt, uploadFile);
-router.route("/file/download-file").post(downloadFile);
 
 module.exports = router;

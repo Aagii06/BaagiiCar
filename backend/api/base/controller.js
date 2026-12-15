@@ -1,14 +1,7 @@
-const fs = require("fs");
-const path = require("path");
-const str = require("@supercharge/strings");
-const mime = require("mime-types");
-const formidable = require("formidable");
-
 const config = require("./config");
 
-const { allFiles, sequelize, op } = require("../../models");
+const { sequelize, op } = require("../../models");
 
-const { getType, getDateNumbers, MAX_UPLOAD_BYTES, TOO_LARGE_MESSAGE, isTooLarge } = require("../../helper/fileHelper");
 const { saveLog } = require("../../utils/logHelper");
 
 const { getSelect } = require("../../utils/modelHelper");
@@ -126,7 +119,7 @@ exports.create = async (req, res) => {
     if (model) {
       const item = await model
         .create({ ...body, created_by: by, created_at: at }, { transaction: t })
-        .then(async (item) => await model.findByPk(item.id, { raw: true, transaction: t }));
+        .then(async (item) => await model.findByPk(item.id, { attributes: { exclude: ["password"] }, raw: true, transaction: t }));
 
       await saveLog(
         {
@@ -309,171 +302,5 @@ exports.destroy = async (req, res) => {
     await t.rollback();
     console.log("destroyError:", error);
     return res.status(200).json({ success: false, message: "Алдаа" });
-  }
-};
-
-exports.uploadFile = async (req, res) => {
-  let result = { success: true, message: "Амжилттай", data: null };
-
-  const { by, at } = req.body;
-  try {
-    const form = formidable({
-      maxFileSize: MAX_UPLOAD_BYTES,
-      maxFieldsSize: 1000 * 1024 * 1024,
-      multiples: true,
-      keepExtensions: true,
-      uploadDir: path.join(__dirname, "../../tmpFile"),
-    });
-
-    let promiseData = null;
-    let nowFiles = [];
-
-    promiseData = await new Promise(function (resolve, reject) {
-      form.parse(req, async function (error, fields, files) {
-        if (error) return reject(error);
-
-        const dataInfo = JSON.parse(fields["dataInfo"]);
-        const data_id = dataInfo.data_id;
-        const object_name = dataInfo.object_name;
-        if (data_id && object_name) {
-          // Object Name folder is create
-          const uploadPath = path.join(__dirname, "../../public/uploads");
-          if (!fs.existsSync(uploadPath + "/" + object_name))
-            fs.mkdirSync(uploadPath + "/" + object_name, { recursive: true });
-          // odoo baigaa file-uudaa duudaj avah
-          nowFiles = await allFiles.findAll({
-            attributes: ["id", "object_name", "data_id", "field_name"],
-            where: {
-              object_name,
-              data_id,
-              field_name,
-              status: { [op.ne]: "deleted" },
-            },
-            raw: true,
-          });
-
-          let notDeleteFiles = [];
-          let fileCount = 0;
-          if (fields) {
-            for (const field in fields) {
-              if (field !== "dataInfo" && field.indexOf("Info") > -1) {
-                fileCount++;
-                let fileInfo =
-                  fields[field] !== "undefined" && JSON.parse(fields[field]);
-                if (fileInfo) {
-                  //not change file
-                  if (fileInfo.id) {
-                    if (
-                      nowFiles.filter((s) => s.id === fileInfo.id).length === 1
-                    )
-                      notDeleteFiles.push(fileInfo.id);
-                  } else {
-                    //new file
-                    const key = field.replace("Info", "");
-                    const newFile = files[key];
-                    if (newFile) {
-                      const tempPath = newFile.filepath;
-                      const fileType = getType(newFile.newFilename);
-                      const randStr = str.random();
-                      const fileName =
-                        getDateNumbers() +
-                        "_" +
-                        randStr +
-                        "_" +
-                        fileCount +
-                        "." +
-                        fileType;
-
-                      if (fs.existsSync(uploadPath + "/" + object_name)) {
-                        fs.renameSync(
-                          tempPath,
-                          uploadPath + "/" + object_name + "/" + fileName,
-                          function (error) {
-                            if (error) throw error;
-                          },
-                        );
-
-                        await allFiles.create({
-                          object_name,
-                          data_id,
-                          // field_name: field_name,
-                          extension: fileType,
-                          size: newFile.size,
-                          generated_name: fileName,
-                          original_name: fileInfo.original_name,
-                          order: fileCount,
-                          status: "active",
-                          created_by: by,
-                          created_at: at,
-                        });
-                      } else {
-                        result.success = false;
-                        result.message = "Алдаа";
-                        return res.status(200).json(result);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          // delete file
-          for (let i = 0; i < nowFiles.length; i++) {
-            if (
-              notDeleteFiles.filter((s) => s + "" === nowFiles[i].id + "")
-                .length === 0
-            ) {
-              allFiles.update(
-                { status: "deleted", deleted_by: by, deleted_at: at },
-                {
-                  where: { id: nowFiles[i].id, status: { [op.ne]: "deleted" } },
-                },
-              );
-            }
-          }
-        }
-        resolve();
-      });
-    });
-    result.data = { promiseData };
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error({ uploadFileError: error });
-    result.success = false;
-    result.message = isTooLarge(error) ? TOO_LARGE_MESSAGE : "Алдаа";
-    return res.status(200).json(result);
-  }
-};
-
-exports.downloadFile = async (req, res) => {
-  try {
-    const fileInfo = req.body.fileInfo ? JSON.parse(req.body.fileInfo) : null;
-    if (fileInfo) {
-      let downloadFile = null;
-      if (fileInfo.generated_name && fileInfo.extension) {
-        const dirPath = path.join(
-          __dirname,
-          "../../public/uploads/" + fileInfo.object_name + "/",
-        );
-        const filePath = dirPath + fileInfo.generated_name;
-        if (fs.existsSync(filePath)) {
-          const contentType = mime.contentType(fileInfo.extension);
-          if (contentType)
-            downloadFile = { uploadPath: filePath, contentType: contentType };
-        }
-      }
-      if (downloadFile) {
-        res.contentType(downloadFile.contentType);
-        res.download(downloadFile.uploadPath);
-        return;
-      } else {
-        return res.status(422).send(null);
-      }
-    } else {
-      return res.status(422).send(null);
-    }
-  } catch (error) {
-    console.error({ downloadFileError: error });
-    return res.status(422).send(null);
   }
 };

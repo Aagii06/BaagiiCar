@@ -63,10 +63,12 @@ module.exports.protect = async (req, res, next) => {
   if (!user || user.customer) return unauthorized(res);
   try {
     const { users } = require("../models");
-    const row = await users.findOne({ where: { id: user.id }, attributes: ["status"], raw: true });
+    const row = await users.findOne({ where: { id: user.id }, attributes: ["status", "role"], raw: true });
     if (row?.status === "blocked")
       return res.status(401).json({ success: false, message: BLOCKED_MESSAGE });
     if (row?.status !== "active") return unauthorized(res);
+    // Эрхийг токеноос биш баазаас: эрх нь солигдсон хэрэглэгчийн хуучин токенд шууд үйлчилнэ
+    user.role = row.role;
   } catch (error) {
     return next(error);
   }

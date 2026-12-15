@@ -1,49 +1,26 @@
 const express = require("express");
 const router = express.Router();
 
-const {
-  list,
-  lookup,
-  show,
-  create,
-  update,
-  destroy,
-  uploadFile,
-  downloadFile,
-} = require("./controller");
+const { list, lookup, show } = require("./controller");
 
 const baseList = require("../../middleware/base").list;
 const baseShow = require("../../middleware/base").show;
 
-const { byAndAt } = require("../../middleware/timeStamp");
-
 const config = require("./config/index");
+const publicQuery = require("./publicQuery");
 
-// routes
+// Нэвтрэлтгүй тул ЗӨВХӨН УНШИНА. Үүсгэх, засах, устгах замыг энд нэмж болохгүй (админых /api/base).
+// config дотор байгаа хүснэгт бүр интернэтэд нээлттэй болохыг анхаарна уу.
 router
   .route("/:target/lookup")
-  .get(baseList, config.middleware("lookup"), lookup);
+  .get(publicQuery, baseList, publicQuery.select, config.middleware("lookup"), lookup);
 
-// list & create
 router
   .route("/:target")
-  .get(baseList, config.middleware("list"), list)
-  .post(config.validate("create"), config.middleware("create"), byAndAt, create)
-  .delete(
-    config.validate("destroy"),
-    byAndAt,
-    config.middleware("destroy"),
-    destroy,
-  );
+  .get(publicQuery, baseList, publicQuery.select, config.middleware("list"), list);
 
-// show & update & delete
 router
   .route("/:target/:id")
-  .get(baseShow, config.middleware("show"), show)
-  .put(config.validate("update"), config.middleware("update"), byAndAt, update);
-
-// file router
-router.route("/file/upload-file").post(byAndAt, uploadFile);
-router.route("/file/download-file").post(downloadFile);
+  .get(baseShow, publicQuery.select, config.middleware("show"), show);
 
 module.exports = router;
