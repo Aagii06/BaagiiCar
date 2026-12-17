@@ -8,11 +8,20 @@ import { Globe } from "lucide-react";
 import { useState } from "react";
 
 /** "MN" chip over a native select; on phones it opens the bottom-sheet picker instead. */
-export default function LanguageSwitcher({ className }: { className?: string }) {
+export default function LanguageSwitcher({
+  className,
+}: {
+  className?: string;
+}) {
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
-    <label className={cn("relative flex h-11 items-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-bold uppercase hover:bg-border", className)}>
+    <label
+      className={cn(
+        "relative flex h-11 items-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-bold uppercase hover:bg-border",
+        className,
+      )}
+    >
       <Globe className="size-4" />
       {locale}
       <select
@@ -27,11 +36,22 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
           </option>
         ))}
       </select>
-      <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={t("Хэл")} onClick={() => setOpen(true)} className="absolute inset-0 md:hidden" />
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t("Хэл")}
+        onClick={() => setOpen(true)}
+        className="absolute inset-0 md:hidden"
+      />
       {open && (
         <OptionSheet
           title={t("Хэл")}
-          options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], text: LOCALE_NAMES[l] }))}
+          options={LOCALES.map((l) => ({
+            value: l,
+            label: LOCALE_NAMES[l],
+            text: LOCALE_NAMES[l],
+          }))}
           value={locale}
           onPick={(l) => {
             setOpen(false);

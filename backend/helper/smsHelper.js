@@ -12,7 +12,8 @@ const { smsOutbox, op } = require("../models");
 
 const FORMAT = "YYYY-MM-DD HH:mm:ss";
 const now = () => moment().utcOffset("+0800").format(FORMAT);
-const ago = (seconds) => moment().utcOffset("+0800").subtract(seconds, "seconds").format(FORMAT);
+const ago = (seconds) =>
+  moment().utcOffset("+0800").subtract(seconds, "seconds").format(FORMAT);
 
 // Үүнээс хуучин мессежийг илгээхгүй (OTP 10 минутын дараа хүчингүй)
 const MAX_AGE_SECONDS = 10 * 60;
@@ -40,7 +41,8 @@ const waiters = new Set();
 module.exports.touchGateway = () => {
   lastSeenAt = Date.now();
 };
-const isGatewayOnline = () => Date.now() - lastSeenAt < GATEWAY_ONLINE_SECONDS * 1000;
+const isGatewayOnline = () =>
+  Date.now() - lastSeenAt < GATEWAY_ONLINE_SECONDS * 1000;
 module.exports.isGatewayOnline = isGatewayOnline;
 
 // Шинэ мессеж ирэх хүртэл (хамгийн ихдээ ms) хүлээнэ
@@ -63,13 +65,24 @@ module.exports.takePendingSms = async (limit = 10) => {
     where: {
       created_at: { [op.gte]: ago(MAX_AGE_SECONDS) },
       attempts: { [op.lt]: MAX_ATTEMPTS },
-      [op.or]: [{ status: "pending" }, { status: "sending", updated_at: { [op.lt]: ago(SENDING_TIMEOUT_SECONDS) } }],
+      [op.or]: [
+        { status: "pending" },
+        {
+          status: "sending",
+          updated_at: { [op.lt]: ago(SENDING_TIMEOUT_SECONDS) },
+        },
+      ],
     },
     order: [["id", "ASC"]],
     limit,
   });
   const at = now();
-  for (const row of rows) await row.update({ status: "sending", attempts: row.attempts + 1, updated_at: at });
+  for (const row of rows)
+    await row.update({
+      status: "sending",
+      attempts: row.attempts + 1,
+      updated_at: at,
+    });
   return rows.map(({ id, phonenumber, text }) => ({ id, phonenumber, text }));
 };
 
@@ -80,7 +93,8 @@ module.exports.reportSms = async (id, status, error) => {
   const at = now();
   await row.update({
     status,
-    error: status === "failed" ? String(error || "").slice(0, 255) || null : null,
+    error:
+      status === "failed" ? String(error || "").slice(0, 255) || null : null,
     ...(status === "sent" && { sent_at: at }),
     updated_at: at,
   });
@@ -91,8 +105,18 @@ module.exports.reportSms = async (id, status, error) => {
 // lastSeenAt нь зөвхөн энэ процессын санах ойд байдаг (pm2 cluster-ийн өөр instance, restart-ийн дараа
 // утас холбогдсон ч энд "offline" харагдана) тул татгалзахгүй - утас MAX_AGE_SECONDS дотор холбогдвол илгээнэ.
 module.exports.sendSms = async (phonenumber, text) => {
-  if (!isGatewayOnline()) console.warn(`[sms] Gateway энэ процесст сүүлд харагдаагүй - дараалалд хийлээ (${phonenumber})`);
+  if (!isGatewayOnline())
+    console.warn(
+      `[sms] Gateway энэ процесст сүүлд харагдаагүй - дараалалд хийлээ (${phonenumber})`,
+    );
   const at = now();
-  await smsOutbox.create({ phonenumber, text, status: "pending", attempts: 0, created_at: at, updated_at: at });
+  await smsOutbox.create({
+    phonenumber,
+    text,
+    status: "pending",
+    attempts: 0,
+    created_at: at,
+    updated_at: at,
+  });
   wakeGateway();
 };

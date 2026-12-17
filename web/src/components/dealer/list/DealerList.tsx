@@ -24,7 +24,12 @@ export default function DealerList() {
         asideLoading={dealers.loading}
       />
       <Container className="pt-4 md:pt-8">
-        <DealerGrid rows={rows} loading={dealers.loading} error={dealers.error} onRetry={dealers.reload} />
+        <DealerGrid
+          rows={rows}
+          loading={dealers.loading}
+          error={dealers.error}
+          onRetry={dealers.reload}
+        />
       </Container>
       <FeaturedCars />
     </>

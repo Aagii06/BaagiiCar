@@ -51,8 +51,14 @@ const vwCarsSql = (withRenew) => `
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("cars", "renewed_at", { type: Sequelize.STRING, after: "rejected_at" });
-    await queryInterface.addColumn("cars", "restore_status", { type: Sequelize.STRING, after: "renewed_at" });
+    await queryInterface.addColumn("cars", "renewed_at", {
+      type: Sequelize.STRING,
+      after: "rejected_at",
+    });
+    await queryInterface.addColumn("cars", "restore_status", {
+      type: Sequelize.STRING,
+      after: "renewed_at",
+    });
     await queryInterface.sequelize.query(vwCarsSql(true));
   },
 

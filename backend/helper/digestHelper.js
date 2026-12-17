@@ -2,7 +2,12 @@ const schedule = require("node-schedule");
 const moment = require("moment");
 const { subscriptions, vwCars, op } = require("../models");
 const { sendMail } = require("./mailHelper");
-const { formatPrice, escapeHtml, carTitle, carSummary } = require("./notifyHelper");
+const {
+  formatPrice,
+  escapeHtml,
+  carTitle,
+  carSummary,
+} = require("./notifyHelper");
 
 // Имэйлээр бүртгүүлсэн хүмүүст өмнө нь илгээгээгүй шинэ заруудыг нэгтгэн илгээнэ.
 // Өдөр бүр DIGEST_HOUR цагт шалгаад, сүүлд илгээснээс хойш DIGEST_INTERVAL_DAYS өдөр өнгөрсөн хүмүүст явуулна.
@@ -10,9 +15,15 @@ const MAX_CARS = 20;
 
 // WEB_URL тохируулаагүй бол production-д cardealer.mn, бусад үед local вэб
 const webUrl = () =>
-  (process.env.WEB_URL || (process.env.NODE_ENV === "production" ? "https://cardealer.mn" : "http://localhost:3880")).replace(/\/$/, "");
+  (
+    process.env.WEB_URL ||
+    (process.env.NODE_ENV === "production"
+      ? "https://cardealer.mn"
+      : "http://localhost:3880")
+  ).replace(/\/$/, "");
 const apiUrl = () => (process.env.API_URL || "").replace(/\/$/, "");
-const intervalDays = () => Math.max(1, Number(process.env.DIGEST_INTERVAL_DAYS) || 1);
+const intervalDays = () =>
+  Math.max(1, Number(process.env.DIGEST_INTERVAL_DAYS) || 1);
 const digestHour = () => {
   const hour = Number(process.env.DIGEST_HOUR);
   return Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : 10;
@@ -56,7 +67,12 @@ const sendDigest = async (row) => {
   const total = await vwCars.count({ where });
   if (!total) return false;
 
-  const rows = await vwCars.findAll({ where, order: [["id", "DESC"]], limit: MAX_CARS, raw: true });
+  const rows = await vwCars.findAll({
+    where,
+    order: [["id", "DESC"]],
+    limit: MAX_CARS,
+    raw: true,
+  });
   const lastCarId = await vwCars.max("id", { where });
   const unsubscribeLink = `${webUrl()}/unsubscribe?token=${row.token}`;
 
@@ -67,23 +83,34 @@ const sendDigest = async (row) => {
   });
 
   const at = now().format("YYYY-MM-DD HH:mm:ss");
-  await subscriptions.update({ last_car_id: lastCarId, last_sent_at: at, updated_at: at }, { where: { id: row.id } });
+  await subscriptions.update(
+    { last_car_id: lastCarId, last_sent_at: at, updated_at: at },
+    { where: { id: row.id } },
+  );
   return true;
 };
 
 /** Хугацаа нь болсон бүх имэйл бүртгэлд digest илгээнэ. Алдаа шидэхгүй. */
 module.exports.runDigest = async () => {
   if (!process.env.MAIL_USER_NAME || !process.env.MAIL_USER_PASS)
-    return console.log("digest skipped: MAIL_USER_NAME / MAIL_USER_PASS are not set");
+    return console.log(
+      "digest skipped: MAIL_USER_NAME / MAIL_USER_PASS are not set",
+    );
 
   // Цагийн зөрүүнээс болж нэг өдөр алгасахгүйн тулд өдрөөр нь харьцуулна
-  const dueBefore = now().startOf("day").subtract(intervalDays() - 1, "days").format("YYYY-MM-DD HH:mm:ss");
+  const dueBefore = now()
+    .startOf("day")
+    .subtract(intervalDays() - 1, "days")
+    .format("YYYY-MM-DD HH:mm:ss");
   try {
     const rows = await subscriptions.findAll({
       where: {
         kind: "email",
         status: "active",
-        [op.or]: [{ last_sent_at: null }, { last_sent_at: { [op.lt]: dueBefore } }],
+        [op.or]: [
+          { last_sent_at: null },
+          { last_sent_at: { [op.lt]: dueBefore } },
+        ],
       },
       raw: true,
     });
@@ -108,5 +135,7 @@ module.exports.scheduleDigest = () => {
   rule.minute = 0;
   rule.tz = "Asia/Ulaanbaatar";
   schedule.scheduleJob(rule, module.exports.runDigest);
-  console.log(`digest scheduled: every ${intervalDays()} day(s) at ${digestHour()}:00 Asia/Ulaanbaatar`);
+  console.log(
+    `digest scheduled: every ${intervalDays()} day(s) at ${digestHour()}:00 Asia/Ulaanbaatar`,
+  );
 };

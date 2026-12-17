@@ -21,7 +21,10 @@ export function dealerName(dealer: Dealer) {
 /** Most listings first, then by name. */
 export async function getDealers() {
   const res = await apiFetch<ApiListResponse<Dealer>>("/web/dealers");
-  const rows = [...res.data.rows].sort((a, b) => b.car_count - a.car_count || dealerName(a).localeCompare(dealerName(b)));
+  const rows = [...res.data.rows].sort(
+    (a, b) =>
+      b.car_count - a.car_count || dealerName(a).localeCompare(dealerName(b)),
+  );
   return { ...res.data, rows };
 }
 
@@ -32,6 +35,8 @@ export async function getDealer(id: number) {
 
 /** Active ads of the dealer, newest first. */
 export async function getDealerCars(id: number, page = 1, pageSize = 12) {
-  const res = await apiFetch<ApiListResponse<Car>>(`/web/dealers/${id}/cars?take=${pageSize}&skip=${(page - 1) * pageSize}`);
+  const res = await apiFetch<ApiListResponse<Car>>(
+    `/web/dealers/${id}/cars?take=${pageSize}&skip=${(page - 1) * pageSize}`,
+  );
   return res.data;
 }

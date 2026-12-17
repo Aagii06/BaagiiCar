@@ -58,7 +58,8 @@ function LoginInner() {
 
   const requestCode = () =>
     run(async () => {
-      if (!/^\d{8}$/.test(phone)) throw new Error(t("8 оронтой утасны дугаар оруулна уу"));
+      if (!/^\d{8}$/.test(phone))
+        throw new Error(t("8 оронтой утасны дугаар оруулна уу"));
       const res = await sendLoginCode(phone);
       setCode("");
       setCooldown(res.resend_in ?? 60);
@@ -69,7 +70,9 @@ function LoginInner() {
 
   return (
     <Container className="max-w-md py-4 md:py-20">
-      <h1 className="hidden font-display text-[36px] font-bold leading-none md:block md:text-[44px]">{t("Нэвтрэх")}</h1>
+      <h1 className="hidden font-display text-[36px] font-bold leading-none md:block md:text-[44px]">
+        {t("Нэвтрэх")}
+      </h1>
 
       {step === "phone" ? (
         <form
@@ -79,15 +82,26 @@ function LoginInner() {
             requestCode();
           }}
         >
-          <p className="text-sm text-muted-foreground">{t("Утасны дугаараа оруулна уу. Бид 4 оронтой код илгээнэ.")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("Утасны дугаараа оруулна уу. Бид 4 оронтой код илгээнэ.")}
+          </p>
           <Field label={t("Утасны дугаар")}>
-            <PhoneInput value={phone} onChange={setPhone} autoComplete="tel" placeholder={t("Утасны дугаар")} autoFocus required />
+            <PhoneInput
+              value={phone}
+              onChange={setPhone}
+              autoComplete="tel"
+              placeholder={t("Утасны дугаар")}
+              autoFocus
+              required
+            />
           </Field>
           <button disabled={busy || phone.length !== 8} className={buttonClass}>
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t("Код авах")}
           </button>
-          <p className="text-xs text-muted-foreground">{t("Бүртгэлгүй дугаар бол автоматаар бүртгэгдэнэ.")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("Бүртгэлгүй дугаар бол автоматаар бүртгэгдэнэ.")}
+          </p>
         </form>
       ) : (
         <form
@@ -99,19 +113,31 @@ function LoginInner() {
             });
           }}
         >
-          <p className="text-sm text-muted-foreground">{t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", { phone })}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", {
+              phone,
+            })}
+          </p>
           <Field label={t("Баталгаажуулах код")}>
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
+              onChange={(e) =>
+                setCode(e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))
+              }
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="0000"
               autoFocus
-              className={cn(inputClass, "text-center text-xl font-bold tracking-[0.5em]")}
+              className={cn(
+                inputClass,
+                "text-center text-xl font-bold tracking-[0.5em]",
+              )}
             />
           </Field>
-          <button disabled={busy || code.length !== CODE_LENGTH} className={buttonClass}>
+          <button
+            disabled={busy || code.length !== CODE_LENGTH}
+            className={buttonClass}
+          >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t("Нэвтрэх")}
           </button>
@@ -126,14 +152,25 @@ function LoginInner() {
             >
               {t("← Дугаар солих")}
             </button>
-            <button type="button" onClick={requestCode} disabled={busy || cooldown > 0} className="text-primary disabled:opacity-60">
-              {cooldown > 0 ? t("Код дахин авах ({n})", { n: cooldown }) : t("Код дахин авах")}
+            <button
+              type="button"
+              onClick={requestCode}
+              disabled={busy || cooldown > 0}
+              className="text-primary disabled:opacity-60"
+            >
+              {cooldown > 0
+                ? t("Код дахин авах ({n})", { n: cooldown })
+                : t("Код дахин авах")}
             </button>
           </div>
         </form>
       )}
 
-      {error && <p className="mt-4 rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">{error}</p>}
+      {error && (
+        <p className="mt-4 rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </Container>
   );
 }

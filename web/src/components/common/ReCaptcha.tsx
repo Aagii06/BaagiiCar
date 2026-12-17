@@ -4,7 +4,8 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 
 /** Google reCAPTCHA v2 ("I'm not a robot") site key; the backend checks tokens with the matching RECAPTCHA_SECRET_KEY. */
-export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
+export const RECAPTCHA_SITE_KEY =
+  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 
 interface GreCaptcha {
   ready: (cb: () => void) => void;
@@ -25,7 +26,8 @@ function loadScript(hl: string) {
     const s = document.createElement("script");
     s.src = `https://www.google.com/recaptcha/api.js?render=explicit&hl=${hl}`;
     s.async = true;
-    s.onload = () => window.grecaptcha!.ready(() => resolve(window.grecaptcha!));
+    s.onload = () =>
+      window.grecaptcha!.ready(() => resolve(window.grecaptcha!));
     s.onerror = () => {
       loading = null;
       reject(new Error("reCAPTCHA failed to load"));
@@ -41,10 +43,10 @@ export interface ReCaptchaHandle {
 }
 
 /** "I'm not a robot" checkbox; reports the token on success and `null` when it expires or is reset. */
-const ReCaptcha = forwardRef<ReCaptchaHandle, { onChange: (token: string | null) => void; className?: string }>(function ReCaptcha(
-  { onChange, className },
-  ref
-) {
+const ReCaptcha = forwardRef<
+  ReCaptchaHandle,
+  { onChange: (token: string | null) => void; className?: string }
+>(function ReCaptcha({ onChange, className }, ref) {
   const { locale } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<number | null>(null);
@@ -73,7 +75,7 @@ const ReCaptcha = forwardRef<ReCaptchaHandle, { onChange: (token: string | null)
           "error-callback": () => onChangeRef.current(null),
         });
       },
-      (err) => console.error(err)
+      (err) => console.error(err),
     );
     return () => {
       cancelled = true;

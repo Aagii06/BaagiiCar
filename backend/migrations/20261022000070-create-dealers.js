@@ -111,8 +111,14 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addColumn("users", "dealer_id", { type: Sequelize.INTEGER, after: "role" });
-    await queryInterface.addColumn("cars", "dealer_id", { type: Sequelize.INTEGER, after: "user_id" });
+    await queryInterface.addColumn("users", "dealer_id", {
+      type: Sequelize.INTEGER,
+      after: "role",
+    });
+    await queryInterface.addColumn("cars", "dealer_id", {
+      type: Sequelize.INTEGER,
+      after: "user_id",
+    });
     await queryInterface.addIndex("users", ["dealer_id"]);
     await queryInterface.addIndex("cars", ["dealer_id"]);
 
@@ -121,18 +127,34 @@ module.exports = {
       "SELECT id, firstname, lastname, phonenumber, email, logo, status, created_at FROM users WHERE role = 'DEALER' AND status <> 'deleted'",
     );
     for (const u of dealerUsers) {
-      const name = [u.lastname, u.firstname].filter(Boolean).join(" ") || u.phonenumber || `Дилер #${u.id}`;
+      const name =
+        [u.lastname, u.firstname].filter(Boolean).join(" ") ||
+        u.phonenumber ||
+        `Дилер #${u.id}`;
       await copyLogo(u.logo, "users", "dealers");
       const [dealerId] = await q.query(
         "INSERT INTO dealers (name, logo, phonenumber, email, status, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
         {
-          replacements: [name, u.logo || null, u.phonenumber, u.email, u.status === "active" ? "active" : "inactive", u.id, u.created_at],
+          replacements: [
+            name,
+            u.logo || null,
+            u.phonenumber,
+            u.email,
+            u.status === "active" ? "active" : "inactive",
+            u.id,
+            u.created_at,
+          ],
           type: Sequelize.QueryTypes.INSERT,
         },
       );
-      await q.query("UPDATE users SET dealer_id = ? WHERE id = ?", { replacements: [dealerId, u.id] });
+      await q.query("UPDATE users SET dealer_id = ? WHERE id = ?", {
+        replacements: [dealerId, u.id],
+      });
       // Дилерт хамаарах эсвэл дилерийн өөрийн оруулсан зарууд
-      await q.query("UPDATE cars SET dealer_id = ? WHERE user_id = ? OR created_by = ?", { replacements: [dealerId, u.id, u.id] });
+      await q.query(
+        "UPDATE cars SET dealer_id = ? WHERE user_id = ? OR created_by = ?",
+        { replacements: [dealerId, u.id, u.id] },
+      );
     }
 
     await queryInterface.removeColumn("users", "logo");
@@ -142,11 +164,16 @@ module.exports = {
 
   async down(queryInterface, Sequelize) {
     const q = queryInterface.sequelize;
-    await queryInterface.addColumn("users", "logo", { type: Sequelize.STRING, after: "profile" });
+    await queryInterface.addColumn("users", "logo", {
+      type: Sequelize.STRING,
+      after: "profile",
+    });
     await q.query(
       "UPDATE users u JOIN dealers d ON d.id = u.dealer_id SET u.logo = d.logo WHERE u.role = 'DEALER'",
     );
-    const [logos] = await q.query("SELECT logo FROM users WHERE logo IS NOT NULL AND logo <> ''");
+    const [logos] = await q.query(
+      "SELECT logo FROM users WHERE logo IS NOT NULL AND logo <> ''",
+    );
     for (const { logo } of logos) await copyLogo(logo, "dealers", "users");
 
     await q.query(vwCarsSql(false));

@@ -1,6 +1,12 @@
 "use client";
 
-import { Field, FormError, inputClass, PasswordInput, PhoneInput } from "@/components/common/Field";
+import {
+  Field,
+  FormError,
+  inputClass,
+  PasswordInput,
+  PhoneInput,
+} from "@/components/common/Field";
 import BrandMark from "@/components/layout/BrandMark";
 import SplashScreen from "@/components/layout/SplashScreen";
 import { forgotReset, forgotSend, forgotVerify } from "@/lib/api/admin";
@@ -25,7 +31,9 @@ type Step = "phone" | "code" | "password";
 function ForgotPasswordForm() {
   const { login, status } = useAuth();
   const router = useRouter();
-  const initialPhone = (useSearchParams().get("phone") ?? "").replace(/\D/g, "").slice(0, 8);
+  const initialPhone = (useSearchParams().get("phone") ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 8);
 
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState(initialPhone);
@@ -44,7 +52,10 @@ function ForgotPasswordForm() {
 
   useEffect(() => {
     if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const timer = setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [cooldown]);
 
@@ -61,7 +72,8 @@ function ForgotPasswordForm() {
   };
 
   const sendCode = async () => {
-    if (phone.length !== 8) return setError(tr("Утасны дугаар 8 оронтой байна"));
+    if (phone.length !== 8)
+      return setError(tr("Утасны дугаар 8 оронтой байна"));
     await attempt(async () => {
       await forgotSend(phone);
       setCode("");
@@ -81,7 +93,8 @@ function ForgotPasswordForm() {
         setStep("password");
       });
     }
-    if (password.length < 6) return setError(tr("Нууц үг 6-аас дээш тэмдэгттэй байна"));
+    if (password.length < 6)
+      return setError(tr("Нууц үг 6-аас дээш тэмдэгттэй байна"));
     if (password !== confirm) return setError(tr("Нууц үг таарахгүй байна"));
     await attempt(async () => {
       await forgotReset(resetToken, password, confirm);
@@ -94,23 +107,42 @@ function ForgotPasswordForm() {
 
   const description =
     step === "phone"
-      ? tr("Бүртгэлтэй утасны дугаараа оруулна уу. Тэр дугаарт баталгаажуулах код илгээнэ.")
+      ? tr(
+          "Бүртгэлтэй утасны дугаараа оруулна уу. Тэр дугаарт баталгаажуулах код илгээнэ.",
+        )
       : step === "code"
         ? tr("{phone} дугаарт ирсэн кодыг оруулна уу.", { phone })
         : tr("Дугаар баталгаажлаа. Шинэ нууц үгээ оруулна уу.");
-  const submitLabel = step === "phone" ? tr("Код авах") : step === "code" ? tr("Баталгаажуулах") : tr("Хадгалаад нэвтрэх");
+  const submitLabel =
+    step === "phone"
+      ? tr("Код авах")
+      : step === "code"
+        ? tr("Баталгаажуулах")
+        : tr("Хадгалаад нэвтрэх");
 
   return (
     <div className="flex min-h-screen flex-col justify-center px-5">
       <div className="rounded-3xl bg-dark px-6 pb-8 pt-7 text-white">
         <BrandMark dark />
-        <h1 className="mt-8 font-display text-[28px] font-bold leading-tight tracking-tight">{tr("Нууц үг сэргээх")}</h1>
+        <h1 className="mt-8 font-display text-[28px] font-bold leading-tight tracking-tight">
+          {tr("Нууц үг сэргээх")}
+        </h1>
         <p className="mt-2 text-sm text-white/70">{description}</p>
       </div>
-      <form onSubmit={submit} noValidate className="-mt-4 space-y-4 rounded-3xl bg-white p-5 shadow-xl shadow-black/5">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="-mt-4 space-y-4 rounded-3xl bg-white p-5 shadow-xl shadow-black/5"
+      >
         {step === "phone" && (
           <Field label={tr("Утасны дугаар")}>
-            <PhoneInput autoComplete="tel" placeholder="00000000" value={phone} onChange={setPhone} autoFocus />
+            <PhoneInput
+              autoComplete="tel"
+              placeholder="00000000"
+              value={phone}
+              onChange={setPhone}
+              autoFocus
+            />
           </Field>
         )}
 
@@ -118,7 +150,10 @@ function ForgotPasswordForm() {
           <div>
             <Field label={tr("Баталгаажуулах код")}>
               <input
-                className={cn(inputClass, "text-center font-mono tracking-[0.4em]")}
+                className={cn(
+                  inputClass,
+                  "text-center font-mono tracking-[0.4em]",
+                )}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
@@ -155,22 +190,43 @@ function ForgotPasswordForm() {
         {step === "password" && (
           <>
             {/* Lets the browser's password manager pair the new password with this account. */}
-            <input type="text" autoComplete="username" value={phone} readOnly hidden />
+            <input
+              type="text"
+              autoComplete="username"
+              value={phone}
+              readOnly
+              hidden
+            />
             <Field label={tr("Шинэ нууц үг")}>
-              <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+              <PasswordInput
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoFocus
+              />
             </Field>
             <Field label={tr("Шинэ нууц үг давтах")}>
-              <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+              <PasswordInput
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+              />
             </Field>
           </>
         )}
 
         <FormError message={error} />
-        <button disabled={busy} className="h-12 w-full rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+        <button
+          disabled={busy}
+          className="h-12 w-full rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+        >
           {busy ? tr("Түр хүлээнэ үү…") : submitLabel}
         </button>
       </form>
-      <Link href="/login" className="mt-5 flex items-center justify-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+      <Link
+        href="/login"
+        className="mt-5 flex items-center justify-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" />
         {tr("Нэвтрэх хуудас руу буцах")}
       </Link>

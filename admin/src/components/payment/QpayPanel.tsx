@@ -1,7 +1,11 @@
 "use client";
 
 import Img from "@/components/common/Img";
-import { checkTopupInvoice, createTopupInvoice, type QpayInvoice } from "@/lib/api/payments";
+import {
+  checkTopupInvoice,
+  createTopupInvoice,
+  type QpayInvoice,
+} from "@/lib/api/payments";
 import { errorMessage } from "@/components/common/Toast";
 import { formatMoney } from "@/lib/utils";
 import { tr } from "@/lib/i18n/translations";
@@ -89,7 +93,12 @@ export default function QpayPanel({
     <section className="space-y-4 rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold">{tr("QPay-ээр төлөх")}</h2>
-        <button type="button" onClick={onClose} aria-label={tr("Хаах")} className="grid size-9 place-items-center rounded-xl hover:bg-muted">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={tr("Хаах")}
+          className="grid size-9 place-items-center rounded-xl hover:bg-muted"
+        >
           <X className="size-5" />
         </button>
       </div>
@@ -104,17 +113,35 @@ export default function QpayPanel({
         <>
           <div className="flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- QPay returns a base64 PNG */}
-            <img src={`data:image/png;base64,${invoice.qr_image}`} alt="QPay QR" className="size-56 rounded-xl border border-border bg-white p-2" />
-            <p className="text-xl font-bold text-primary">{formatMoney(invoice.amount)}</p>
-            <p className="text-center text-sm text-muted-foreground">{tr("Банкны аппаараа QR кодыг уншуулж төлнө үү")}</p>
+            <img
+              src={`data:image/png;base64,${invoice.qr_image}`}
+              alt="QPay QR"
+              className="size-56 rounded-xl border border-border bg-white p-2"
+            />
+            <p className="text-xl font-bold text-primary">
+              {formatMoney(invoice.amount)}
+            </p>
+            <p className="text-center text-sm text-muted-foreground">
+              {tr("Банкны аппаараа QR кодыг уншуулж төлнө үү")}
+            </p>
           </div>
 
           {/* The admin sends this to the dealer (chat / SMS); it opens the same invoice. */}
           {invoice.short_url && (
             <div className="flex items-center gap-2 rounded-xl bg-muted/60 p-2 pl-3">
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{invoice.short_url}</span>
-              <button type="button" onClick={copyLink} className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold hover:bg-border">
-                {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                {invoice.short_url}
+              </span>
+              <button
+                type="button"
+                onClick={copyLink}
+                className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold hover:bg-border"
+              >
+                {copied ? (
+                  <Check className="size-3.5 text-success" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
                 {copied ? tr("Хуулсан") : tr("Холбоос хуулах")}
               </button>
             </div>
@@ -122,12 +149,24 @@ export default function QpayPanel({
 
           {invoice.urls.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-semibold">{tr("Банкны апп-аар төлөх")}</p>
+              <p className="text-sm font-semibold">
+                {tr("Банкны апп-аар төлөх")}
+              </p>
               <div className="grid grid-cols-4 gap-2">
                 {invoice.urls.map((app) => (
-                  <a key={app.name} href={app.link} className="flex flex-col items-center gap-1 rounded-xl border border-border p-2 text-center hover:border-primary/40">
-                    <Img src={app.logo} className="size-9 rounded-lg" fallback={<span className="size-9 rounded-lg bg-muted" />} />
-                    <span className="line-clamp-2 text-[11px] leading-tight">{app.description || app.name}</span>
+                  <a
+                    key={app.name}
+                    href={app.link}
+                    className="flex flex-col items-center gap-1 rounded-xl border border-border p-2 text-center hover:border-primary/40"
+                  >
+                    <Img
+                      src={app.logo}
+                      className="size-9 rounded-lg"
+                      fallback={<span className="size-9 rounded-lg bg-muted" />}
+                    />
+                    <span className="line-clamp-2 text-[11px] leading-tight">
+                      {app.description || app.name}
+                    </span>
                   </a>
                 ))}
               </div>
@@ -144,7 +183,11 @@ export default function QpayPanel({
               {checking && <Loader2 className="size-4 animate-spin" />}
               {tr("Төлбөр шалгах")}
             </button>
-            {notYet && <p className="text-center text-xs text-muted-foreground">{tr("Төлбөр хараахан орж ирээгүй байна")}</p>}
+            {notYet && (
+              <p className="text-center text-xs text-muted-foreground">
+                {tr("Төлбөр хараахан орж ирээгүй байна")}
+              </p>
+            )}
           </div>
         </>
       )}

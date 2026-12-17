@@ -27,7 +27,13 @@ export default function BrandTabs({
   const rowRef = useWheelScrollX<HTMLDivElement>();
   return (
     // One scrolling row at every width — there are too many brands to wrap.
-    <div ref={rowRef} className={cn("no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0", className)}>
+    <div
+      ref={rowRef}
+      className={cn(
+        "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0",
+        className,
+      )}
+    >
       {loading && <TileRowSkeleton />}
       {items.map((b) => {
         const active = b.id === selectedId;
@@ -42,7 +48,9 @@ export default function BrandTabs({
             onClick={() => onSelect(active ? undefined : b.id)}
             className={cn(
               "group flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-card p-2 transition-colors md:size-[72px]",
-              active ? "border-foreground" : "border-transparent hover:border-border"
+              active
+                ? "border-foreground"
+                : "border-transparent hover:border-border",
             )}
           >
             {/* Square tile, logo only (name is in the label / tooltip). Flex, not grid: a grid's
@@ -51,7 +59,12 @@ export default function BrandTabs({
               src={logo}
               loading="lazy"
               skeletonClassName="bg-foreground/10 rounded-md"
-              className={cn("h-full w-full object-contain transition", active ? "" : "opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0")}
+              className={cn(
+                "h-full w-full object-contain transition",
+                active
+                  ? ""
+                  : "opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0",
+              )}
             />
           </button>
         );

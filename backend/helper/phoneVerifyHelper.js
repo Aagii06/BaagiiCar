@@ -12,15 +12,27 @@ const { phoneVerifyDeadline } = require("./phoneVerifyDeadline");
 // хугацааг сунгасаар байна - SMS асаасан өдрөөс хойш phoneVerifyDays хоног өгөгдөнө.
 
 const now = () => moment().utcOffset("+0800").format("YYYY-MM-DD HH:mm:ss");
-const expired = () => ({ phone_verified_at: null, phone_verify_deadline: { [op.ne]: null, [op.lt]: now() } });
+const expired = () => ({
+  phone_verified_at: null,
+  phone_verify_deadline: { [op.ne]: null, [op.lt]: now() },
+});
 
 module.exports.runPhoneVerifyCleanup = async () => {
   try {
     if (!isSmsConfigured()) {
       const deadline = phoneVerifyDeadline();
-      const pending = { phone_verified_at: null, phone_verify_deadline: { [op.ne]: null, [op.lt]: deadline } };
-      await users.update({ phone_verify_deadline: deadline }, { where: pending, hooks: false });
-      await customers.update({ phone_verify_deadline: deadline }, { where: pending, hooks: false });
+      const pending = {
+        phone_verified_at: null,
+        phone_verify_deadline: { [op.ne]: null, [op.lt]: deadline },
+      };
+      await users.update(
+        { phone_verify_deadline: deadline },
+        { where: pending, hooks: false },
+      );
+      await customers.update(
+        { phone_verify_deadline: deadline },
+        { where: pending, hooks: false },
+      );
       return;
     }
     const at = now();
@@ -33,7 +45,10 @@ module.exports.runPhoneVerifyCleanup = async () => {
     });
     for (const user of staleUsers) {
       try {
-        await users.update({ status: "blocked", updated_at: at }, { where: { id: user.id }, hooks: false });
+        await users.update(
+          { status: "blocked", updated_at: at },
+          { where: { id: user.id }, hooks: false },
+        );
         await saveLog({
           object_name: "users",
           object_id: user.id,
@@ -43,11 +58,18 @@ module.exports.runPhoneVerifyCleanup = async () => {
           created_at: at,
         });
       } catch (error) {
-        console.log(`phone verify cleanup: user ${user.id} блоклож чадсангүй:`, error?.message || error);
+        console.log(
+          `phone verify cleanup: user ${user.id} блоклож чадсангүй:`,
+          error?.message || error,
+        );
       }
     }
 
-    const staleCustomers = await customers.findAll({ where: expired(), attributes: ["id", "phonenumber"], raw: true });
+    const staleCustomers = await customers.findAll({
+      where: expired(),
+      attributes: ["id", "phonenumber"],
+      raw: true,
+    });
     for (const customer of staleCustomers) {
       try {
         await customers.destroy({ where: { id: customer.id } });
@@ -60,11 +82,16 @@ module.exports.runPhoneVerifyCleanup = async () => {
           created_at: at,
         });
       } catch (error) {
-        console.log(`phone verify cleanup: customer ${customer.id} устгаж чадсангүй:`, error?.message || error);
+        console.log(
+          `phone verify cleanup: customer ${customer.id} устгаж чадсангүй:`,
+          error?.message || error,
+        );
       }
     }
     if (staleUsers.length || staleCustomers.length)
-      console.log(`phone verify cleanup: blocked users ${staleUsers.length}, deleted customers ${staleCustomers.length}`);
+      console.log(
+        `phone verify cleanup: blocked users ${staleUsers.length}, deleted customers ${staleCustomers.length}`,
+      );
   } catch (error) {
     console.log("runPhoneVerifyCleanup failed:", error);
   }

@@ -18,11 +18,16 @@ const lookup = list;
 // Дэлгэрэнгүй үзэхэд үзсэн тоог нэмнэ (нэг хүн 6 цагт нэг л удаа, helper/carViewHelper.js)
 const show = async (req, res, next) => {
   const { id } = req.params;
-  const car = await cars.findOne({ where: { id, status: { [op.notIn]: hidden } }, attributes: ["id"] });
+  const car = await cars.findOne({
+    where: { id, status: { [op.notIn]: hidden } },
+    attributes: ["id"],
+  });
   if (!car)
-    return res
-      .status(200)
-      .json({ success: false, data: null, message: "Зарын мэдээлэл олдсонгүй" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: "Зарын мэдээлэл олдсонгүй",
+    });
   // Тоолж чадаагүй ч зарыг харуулна
   await countCarView(req, car.id, "view").catch(console.log);
   next();

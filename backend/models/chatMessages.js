@@ -4,7 +4,10 @@ const Sequelize = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class chatMessages extends Sequelize.Model {
     static associate({ conversations, cars }) {
-      this.belongsTo(conversations, { as: "conversation", foreignKey: "conversation_id" });
+      this.belongsTo(conversations, {
+        as: "conversation",
+        foreignKey: "conversation_id",
+      });
       this.belongsTo(cars, { as: "car", foreignKey: "car_id" });
     }
   }

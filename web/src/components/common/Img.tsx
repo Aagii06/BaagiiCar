@@ -37,7 +37,12 @@ export default function Img({
   // URLs that failed, so a new src gets its own try.
   const [failed, setFailed] = useState<string[]>([]);
   const original = originalImage(wanted);
-  const src = wanted && !failed.includes(wanted) ? wanted : original && !failed.includes(original) ? original : null;
+  const src =
+    wanted && !failed.includes(wanted)
+      ? wanted
+      : original && !failed.includes(original)
+        ? original
+        : null;
   const missing = !src;
   // Tracks which src finished, so switching src shows the skeleton again.
   const [doneSrc, setDoneSrc] = useState<string | null>(null);
@@ -68,7 +73,15 @@ export default function Img({
         // Callers hear about it only once the original has failed too.
         if (src !== wanted || !original) onError?.(e);
       }}
-      className={cn("transition-opacity duration-300", className, loading && ["animate-pulse text-transparent", skeletonClassName, placeholderClassName])}
+      className={cn(
+        "transition-opacity duration-300",
+        className,
+        loading && [
+          "animate-pulse text-transparent",
+          skeletonClassName,
+          placeholderClassName,
+        ],
+      )}
       {...props}
     />
   );

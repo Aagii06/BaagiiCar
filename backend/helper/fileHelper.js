@@ -22,7 +22,8 @@ module.exports.MAX_UPLOAD_MB = MAX_UPLOAD_MB;
 module.exports.MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 module.exports.TOO_LARGE_MESSAGE = `Зураг ${MAX_UPLOAD_MB}MB-аас ихгүй байх ёстой`;
 // formidable-ийн "файл хэт том" алдаа (code 1009 / HTTP 413)
-module.exports.isTooLarge = (error) => error?.code === 1009 || error?.httpCode === 413;
+module.exports.isTooLarge = (error) =>
+  error?.code === 1009 || error?.httpCode === 413;
 
 // Хадгалахдаа шахна: JPG — mozjpeg 80%, PNG — палитр + хамгийн их шахалт, WEBP — 80%.
 // Хэмжээ (px) нь өргөнөөр багасна, эх формат хэвээр (файлын нэр/өргөтгөл өөрчлөгдөхгүй).
@@ -30,7 +31,13 @@ module.exports.isTooLarge = (error) => error?.code === 1009 || error?.httpCode =
 const QUALITY = 80;
 const encode = (image, fileName) => {
   const ext = path.extname(fileName).toLowerCase();
-  if (ext === ".png") return image.png({ compressionLevel: 9, palette: true, quality: QUALITY, effort: 7 });
+  if (ext === ".png")
+    return image.png({
+      compressionLevel: 9,
+      palette: true,
+      quality: QUALITY,
+      effort: 7,
+    });
   if (ext === ".webp") return image.webp({ quality: QUALITY, effort: 4 });
   return image.jpeg({ quality: QUALITY, mozjpeg: true });
 };
@@ -52,9 +59,15 @@ module.exports.IMAGE_SIZES = SIZES;
 module.exports.saveSharpConverter = async (tempPath, uploadPath, fileName) => {
   await Promise.all(
     SIZES.map(({ size, prefix }) =>
-      encode(sharp(tempPath).rotate().resize({ width: size, height: size, fit: "inside", withoutEnlargement: true }), fileName).toFile(
-        path.join(uploadPath, `${prefix}${fileName}`),
-      ),
+      encode(
+        sharp(tempPath).rotate().resize({
+          width: size,
+          height: size,
+          fit: "inside",
+          withoutEnlargement: true,
+        }),
+        fileName,
+      ).toFile(path.join(uploadPath, `${prefix}${fileName}`)),
     ),
   );
 };
@@ -77,7 +90,8 @@ module.exports.saveFile = async (
   const filePath = path.join(uploadPath, fileName);
 
   await fs.promises.mkdir(uploadPath, { recursive: true });
-  if (resize) await this.saveSharpConverter(file.filepath, uploadPath, fileName);
+  if (resize)
+    await this.saveSharpConverter(file.filepath, uploadPath, fileName);
   else await fs.promises.copyFile(file.filepath, filePath);
   // tmpFile дотор түр файл хуримтлагдахгүй байх
   await fs.promises.rm(file.filepath, { force: true });

@@ -24,7 +24,13 @@ export default function BodyTypeTabs({
   const rowRef = useWheelScrollX<HTMLDivElement>();
   return (
     // One scrolling row at every width, like the brands above it.
-    <div ref={rowRef} className={cn("no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0", className)}>
+    <div
+      ref={rowRef}
+      className={cn(
+        "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0",
+        className,
+      )}
+    >
       {items.map((b) => {
         const active = b.id === selectedId;
         const image = catalogImage(b.image, "bodyTypes", "icon");
@@ -36,10 +42,16 @@ export default function BodyTypeTabs({
             onClick={() => onSelect(active ? undefined : b.id)}
             className={cn(
               "flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-xl border-2 bg-card px-1.5 pb-2 pt-2.5 text-xs font-semibold transition-colors md:w-[84px]",
-              active ? "border-foreground" : "border-transparent hover:border-border"
+              active
+                ? "border-foreground"
+                : "border-transparent hover:border-border",
             )}
           >
-            <Img src={image} className="h-7 w-11 rounded-md object-contain" loading="lazy" />
+            <Img
+              src={image}
+              className="h-7 w-11 rounded-md object-contain"
+              loading="lazy"
+            />
             {bodyTypeLabel(b.name, t)}
           </button>
         );

@@ -15,7 +15,11 @@ module.exports = {
       {
         id: { type: Sequelize.INTEGER, primaryKey: true, autoIncrement: true },
         // Дилер 7 хоног хүлээлгүй зараа шинэчлэх нэг удаагийн үнэ (₮)
-        renew_price: { type: Sequelize.DECIMAL(14, 2), allowNull: false, defaultValue: 0 },
+        renew_price: {
+          type: Sequelize.DECIMAL(14, 2),
+          allowNull: false,
+          defaultValue: 0,
+        },
         // Дансаар шилжүүлэх — дилер шилжүүлээд хүсэлт илгээнэ, админ баталгаажуулахад дансанд орно
         bank_enabled: { type: Sequelize.BOOLEAN, defaultValue: false },
         bank_name: { type: Sequelize.STRING },
@@ -47,7 +51,11 @@ module.exports = {
         type: { type: Sequelize.STRING(10), allowNull: false },
         method: { type: Sequelize.STRING(10), allowNull: false },
         amount: { type: Sequelize.DECIMAL(14, 2), allowNull: false },
-        status: { type: Sequelize.STRING(10), allowNull: false, defaultValue: "done" },
+        status: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+          defaultValue: "done",
+        },
         car_id: { type: Sequelize.INTEGER },
         qpay_invoice_id: { type: Sequelize.INTEGER },
         // Дилерийн тайлбар (шилжүүлгийн утга г.м.)
@@ -61,8 +69,14 @@ module.exports = {
       },
       opts,
     );
-    await queryInterface.addIndex("dealerTransactions", ["dealer_id", "status"]);
-    await queryInterface.addIndex("dealerTransactions", ["status", "created_at"]);
+    await queryInterface.addIndex("dealerTransactions", [
+      "dealer_id",
+      "status",
+    ]);
+    await queryInterface.addIndex("dealerTransactions", [
+      "status",
+      "created_at",
+    ]);
 
     // Дилер дансаа QPay-ээр цэнэглэх нэхэмжлэх. Төлөгдсөнийг payment/check-ээр шалгана
     await queryInterface.createTable(
@@ -71,7 +85,11 @@ module.exports = {
         id: { type: Sequelize.INTEGER, primaryKey: true, autoIncrement: true },
         dealer_id: { type: Sequelize.INTEGER, allowNull: false },
         // Манай талын давтагдашгүй дугаар — QPay-ийн callback URL-д мөн орно
-        sender_invoice_no: { type: Sequelize.STRING(45), allowNull: false, unique: true },
+        sender_invoice_no: {
+          type: Sequelize.STRING(45),
+          allowNull: false,
+          unique: true,
+        },
         invoice_id: { type: Sequelize.STRING },
         amount: { type: Sequelize.DECIMAL(14, 2) },
         // pending | paid

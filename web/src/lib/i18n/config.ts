@@ -16,11 +16,16 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 };
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
+  return (
+    typeof value === "string" && (LOCALES as readonly string[]).includes(value)
+  );
 }
 
 /** Chosen cookie first, then the browser's Accept-Language, then Mongolian. */
-export function pickLocale(cookie: string | undefined, acceptLanguage: string | null): Locale {
+export function pickLocale(
+  cookie: string | undefined,
+  acceptLanguage: string | null,
+): Locale {
   if (!LANGUAGE_SWITCHING) return DEFAULT_LOCALE;
   if (isLocale(cookie)) return cookie;
   for (const part of (acceptLanguage ?? "").split(",")) {

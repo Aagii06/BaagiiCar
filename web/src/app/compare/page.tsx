@@ -12,7 +12,13 @@ import { COMPARE_MAX, useCompare } from "@/lib/compare/CompareProvider";
 import { bodyTypeLabel } from "@/lib/constants";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useApi } from "@/lib/useApi";
-import { cn, formatEngine, formatNumber, formatPrice, toNumber } from "@/lib/utils";
+import {
+  cn,
+  formatEngine,
+  formatNumber,
+  formatPrice,
+  toNumber,
+} from "@/lib/utils";
 import { Plus, Trophy, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -38,7 +44,8 @@ function rank(cars: Car[], row: Row) {
   // Everyone equal — nothing stands out.
   if (lo === hi) return none;
   const [good, bad] = row.best === "min" ? [lo, hi] : [hi, lo];
-  const at = (target: number) => new Set(nums.flatMap((n, i) => (n === target ? [i] : [])));
+  const at = (target: number) =>
+    new Set(nums.flatMap((n, i) => (n === target ? [i] : [])));
   return { best: at(good), worst: at(bad) };
 }
 
@@ -50,18 +57,46 @@ export default function ComparePage() {
   const closePicker = useCallback(() => setPicking(false), []);
 
   const key = ready ? [...ids].sort((a, b) => a - b).join(",") : "";
-  const cars = useApi(() => (ready && ids.length ? getCarsByIds(ids) : Promise.resolve([])), key);
+  const cars = useApi(
+    () => (ready && ids.length ? getCarsByIds(ids) : Promise.resolve([])),
+    key,
+  );
   // Keep the order cars were added in.
   const byId = new Map((cars.data ?? []).map((c) => [c.id, c]));
   const rows = ids.map((id) => byId.get(id)).filter((c): c is Car => !!c);
   const loading = !ready || (cars.loading && !cars.data);
 
   const specs: Row[] = [
-    { label: t("Үнэ"), value: (c) => formatPrice(c.price, t), num: (c) => toNumber(c.price) || null, best: "min" },
-    { label: t("Үйлдвэрлэсэн он"), value: (c) => c.manufactured_year, num: (c) => c.manufactured_year, best: "max" },
-    { label: t("Орж ирсэн он"), value: (c) => c.imported_year, num: (c) => c.imported_year, best: "max" },
-    { label: t("Гүйлт"), value: (c) => (c.mileage != null ? t("{n} км", { n: formatNumber(c.mileage) }) : null), num: (c) => c.mileage, best: "min" },
-    { label: t("Хөдөлгүүр"), value: (c) => (c.engine_capacity ? formatEngine(c.engine_capacity, t) : null) },
+    {
+      label: t("Үнэ"),
+      value: (c) => formatPrice(c.price, t),
+      num: (c) => toNumber(c.price) || null,
+      best: "min",
+    },
+    {
+      label: t("Үйлдвэрлэсэн он"),
+      value: (c) => c.manufactured_year,
+      num: (c) => c.manufactured_year,
+      best: "max",
+    },
+    {
+      label: t("Орж ирсэн он"),
+      value: (c) => c.imported_year,
+      num: (c) => c.imported_year,
+      best: "max",
+    },
+    {
+      label: t("Гүйлт"),
+      value: (c) =>
+        c.mileage != null ? t("{n} км", { n: formatNumber(c.mileage) }) : null,
+      num: (c) => c.mileage,
+      best: "min",
+    },
+    {
+      label: t("Хөдөлгүүр"),
+      value: (c) =>
+        c.engine_capacity ? formatEngine(c.engine_capacity, t) : null,
+    },
     { label: t("Түлш"), value: (c) => tv(c.fuel_type) },
     { label: t("Хурдны хайрцаг"), value: (c) => tv(c.transmission) },
     { label: t("Хүрд"), value: (c) => tv(c.steering) },
@@ -70,29 +105,50 @@ export default function ComparePage() {
     { label: t("Зориулалт"), value: (c) => c.vehicle_type },
     { label: t("Гадна өнгө"), value: (c) => c.color },
     { label: t("Дотор өнгө"), value: (c) => c.interior_color },
-    { label: t("Лизинг"), value: (c) => t(Number(c.is_leasing) ? "Боломжтой" : "Боломжгүй") },
+    {
+      label: t("Лизинг"),
+      value: (c) => t(Number(c.is_leasing) ? "Боломжтой" : "Боломжгүй"),
+    },
     { label: t("Байршил"), value: (c) => c.location_name },
   ];
   // Only meaningful with 2+ cars (the toggle is hidden otherwise); left on after "clear" it would hide every row.
   const diff = diffOnly && rows.length > 1;
-  const visible = diff ? specs.filter((r) => new Set(rows.map((c) => String(r.value(c) ?? ""))).size > 1) : specs;
+  const visible = diff
+    ? specs.filter(
+        (r) => new Set(rows.map((c) => String(r.value(c) ?? ""))).size > 1,
+      )
+    : specs;
   // One "add" slot while there is room — also shown on an empty page.
   const slots = rows.length < COMPARE_MAX ? 1 : 0;
   // Label column + one per car and slot. Capped widths so a lone car or "add" slot doesn't stretch
   // across the page; the min width keeps phones scrolling sideways instead of squashing.
   const cols = rows.length + slots;
-  const grid = { gridTemplateColumns: `minmax(110px,180px) repeat(${cols}, minmax(170px, 240px))` };
+  const grid = {
+    gridTemplateColumns: `minmax(110px,180px) repeat(${cols}, minmax(170px, 240px))`,
+  };
 
   return (
     <>
-      <PageBanner title={t("Харьцуулалт")} image="car-lot" imagePosition="object-center" aside={loading ? "…" : t("{n} машин", { n: rows.length })} asideLoading={loading} />
+      <PageBanner
+        title={t("Харьцуулалт")}
+        image="car-lot"
+        imagePosition="object-center"
+        aside={loading ? "…" : t("{n} машин", { n: rows.length })}
+        asideLoading={loading}
+      />
       <Container className="pt-4 md:pt-8">
         <div className="flex flex-wrap items-end justify-end gap-4">
           {rows.length > 1 && (
             // Phones: its own full-width row under the title, "Цэвэрлэх" on the right.
             <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
               <label className="flex cursor-pointer select-none items-center gap-3 text-sm font-semibold">
-                <input type="checkbox" role="switch" className="peer sr-only" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="peer sr-only"
+                  checked={diffOnly}
+                  onChange={(e) => setDiffOnly(e.target.checked)}
+                />
                 <span className="relative h-7 w-12 shrink-0 rounded-full border border-border bg-card transition-colors after:absolute after:left-1 after:top-1/2 after:size-5 after:-translate-y-1/2 after:rounded-full after:bg-muted-foreground/30 after:transition-all peer-checked:border-primary peer-checked:bg-primary peer-checked:after:left-6 peer-checked:after:bg-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
                 {t("Зөвхөн ялгааг харуулах")}
               </label>
@@ -119,7 +175,10 @@ export default function ComparePage() {
               <div className="grid grid-cols-[80px_1fr_1fr] gap-3 md:grid-cols-[160px_1fr_1fr_1fr]">
                 <div />
                 {Array.from({ length: 3 }, (_, i) => (
-                  <div key={i} className={cn("space-y-2", i === 2 && "hidden md:block")}>
+                  <div
+                    key={i}
+                    className={cn("space-y-2", i === 2 && "hidden md:block")}
+                  >
                     <div className="aspect-[4/3] rounded-xl bg-muted" />
                     <div className="h-4 w-3/4 rounded bg-muted" />
                   </div>
@@ -136,7 +195,12 @@ export default function ComparePage() {
           ) : (
             <>
               {!rows.length && (
-                <p className="mb-4 text-sm text-muted-foreground">{t("Машины карт дээрх харьцуулах товчийг дарж {n} хүртэл машин нэмнэ үү.", { n: COMPARE_MAX })}</p>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  {t(
+                    "Машины карт дээрх харьцуулах товчийг дарж {n} хүртэл машин нэмнэ үү.",
+                    { n: COMPARE_MAX },
+                  )}
+                </p>
               )}
               <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
                 <div className="min-w-max overflow-hidden rounded-2xl bg-card">
@@ -146,7 +210,13 @@ export default function ComparePage() {
                     {rows.map((c) => (
                       <div key={c.id} className="relative flex flex-col">
                         <Link href={`/cars/${c.id}`} className="block">
-                          <CarImage id={c.id} image={c.image} bodyType={c.body_type_name} className="aspect-[4/3]" alt={carTitle(c, t)} />
+                          <CarImage
+                            id={c.id}
+                            image={c.image}
+                            bodyType={c.body_type_name}
+                            className="aspect-[4/3]"
+                            alt={carTitle(c, t)}
+                          />
                         </Link>
                         <button
                           type="button"
@@ -157,11 +227,21 @@ export default function ComparePage() {
                         >
                           <X className="size-4" />
                         </button>
-                        <Link href={`/cars/${c.id}`} className="mt-3 px-1 font-bold leading-snug hover:text-primary">
+                        <Link
+                          href={`/cars/${c.id}`}
+                          className="mt-3 px-1 font-bold leading-snug hover:text-primary"
+                        >
                           {carTitle(c, t)}
-                          {c.manufactured_year ? <span className="font-medium text-muted-foreground"> · {c.manufactured_year}</span> : null}
+                          {c.manufactured_year ? (
+                            <span className="font-medium text-muted-foreground">
+                              {" "}
+                              · {c.manufactured_year}
+                            </span>
+                          ) : null}
                         </Link>
-                        <p className="mt-1 px-1 font-display text-lg font-bold text-primary">{formatPrice(c.price, t)}</p>
+                        <p className="mt-1 px-1 font-display text-lg font-bold text-primary">
+                          {formatPrice(c.price, t)}
+                        </p>
                       </div>
                     ))}
                     {Array.from({ length: slots }, (_, i) => (
@@ -181,22 +261,50 @@ export default function ComparePage() {
                   {visible.map((r, ri) => {
                     const { best, worst } = rank(rows, r);
                     return (
-                      <div key={r.label} className={cn("grid items-center gap-3 px-3 py-3", ri % 2 === 0 && "bg-muted/60")} style={grid}>
-                        <div className="px-1 text-xs font-medium text-muted-foreground md:text-sm">{r.label}</div>
+                      <div
+                        key={r.label}
+                        className={cn(
+                          "grid items-center gap-3 px-3 py-3",
+                          ri % 2 === 0 && "bg-muted/60",
+                        )}
+                        style={grid}
+                      >
+                        <div className="px-1 text-xs font-medium text-muted-foreground md:text-sm">
+                          {r.label}
+                        </div>
                         {rows.map((c, i) => {
                           const v = r.value(c);
                           return (
-                            <div key={c.id} className={cn("flex items-center gap-1.5 px-1 text-sm font-semibold", best.has(i) && "text-success", worst.has(i) && "text-destructive")}>
-                              {v || <span className="font-normal text-muted-foreground">—</span>}
-                              {best.has(i) && <Trophy className="size-3.5 shrink-0" />}
+                            <div
+                              key={c.id}
+                              className={cn(
+                                "flex items-center gap-1.5 px-1 text-sm font-semibold",
+                                best.has(i) && "text-success",
+                                worst.has(i) && "text-destructive",
+                              )}
+                            >
+                              {v || (
+                                <span className="font-normal text-muted-foreground">
+                                  —
+                                </span>
+                              )}
+                              {best.has(i) && (
+                                <Trophy className="size-3.5 shrink-0" />
+                              )}
                             </div>
                           );
                         })}
-                        {Array.from({ length: slots }, (_, i) => <div key={i} />)}
+                        {Array.from({ length: slots }, (_, i) => (
+                          <div key={i} />
+                        ))}
                       </div>
                     );
                   })}
-                  {diff && !visible.length && <p className="px-4 py-8 text-center text-sm text-muted-foreground">{t("Ялгаатай үзүүлэлт алга")}</p>}
+                  {diff && !visible.length && (
+                    <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      {t("Ялгаатай үзүүлэлт алга")}
+                    </p>
+                  )}
                 </div>
               </div>
             </>

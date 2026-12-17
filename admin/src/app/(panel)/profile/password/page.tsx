@@ -46,15 +46,29 @@ export default function ChangePasswordPage() {
 
   useEffect(() => {
     if (!cooldown) return;
-    const timer = setTimeout(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const timer = setTimeout(
+      () => setCooldown((n) => Math.max(0, n - 1)),
+      1000,
+    );
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const currentError = submitted && !current ? tr("Одоогийн нууц үгээ оруулна уу") : undefined;
-  const newError = submitted && next.length < MIN_PASSWORD ? tr("Нууц үг 6-аас дээш тэмдэгттэй байна") : undefined;
-  const confirmError = submitted && !newError && confirm !== next ? tr("Нууц үг таарахгүй байна") : undefined;
+  const currentError =
+    submitted && !current ? tr("Одоогийн нууц үгээ оруулна уу") : undefined;
+  const newError =
+    submitted && next.length < MIN_PASSWORD
+      ? tr("Нууц үг 6-аас дээш тэмдэгттэй байна")
+      : undefined;
+  const confirmError =
+    submitted && !newError && confirm !== next
+      ? tr("Нууц үг таарахгүй байна")
+      : undefined;
 
-  const body = { old_password: current, password: next, password_confirm: confirm };
+  const body = {
+    old_password: current,
+    password: next,
+    password_confirm: confirm,
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,7 +79,8 @@ export default function ChangePasswordPage() {
     if (confirm !== next) return confirmRef.current?.focus();
     if (sending) return;
     // Closed the sheet without confirming: reopen it while the code still stands.
-    if (cooldown > 0 && sentFor === `${current}\n${next}`) return setSheetOpen(true);
+    if (cooldown > 0 && sentFor === `${current}\n${next}`)
+      return setSheetOpen(true);
     setSending(true);
     try {
       const sent = await sendPasswordChangeCode(body);
@@ -100,25 +115,62 @@ export default function ChangePasswordPage() {
         />
 
         {hasEmail ? (
-          <p className="mb-4 text-sm text-muted-foreground">{tr("Солихын өмнө бүртгэлтэй имэйл рүү тань баталгаажуулах код илгээнэ.")}</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {tr(
+              "Солихын өмнө бүртгэлтэй имэйл рүү тань баталгаажуулах код илгээнэ.",
+            )}
+          </p>
         ) : (
           <div className="mb-4 rounded-2xl border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm">
-            <p className="font-medium text-amber-700">{tr("Нууц үг солихын тулд эхлээд профайлдаа имэйл хаягаа нэмнэ үү.")}</p>
-            <Link href="/profile/edit" className="mt-1 inline-block font-semibold text-primary hover:underline">
+            <p className="font-medium text-amber-700">
+              {tr(
+                "Нууц үг солихын тулд эхлээд профайлдаа имэйл хаягаа нэмнэ үү.",
+              )}
+            </p>
+            <Link
+              href="/profile/edit"
+              className="mt-1 inline-block font-semibold text-primary hover:underline"
+            >
               {tr("Имэйл нэмэх")}
             </Link>
           </div>
         )}
 
-        <fieldset disabled={!hasEmail} className="space-y-4 rounded-2xl bg-card p-4 disabled:opacity-60">
+        <fieldset
+          disabled={!hasEmail}
+          className="space-y-4 rounded-2xl bg-card p-4 disabled:opacity-60"
+        >
           <Field label={tr("Одоогийн нууц үг")} error={currentError}>
-            <PasswordInput ref={currentRef} autoFocus={hasEmail} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} aria-invalid={Boolean(currentError)} />
+            <PasswordInput
+              ref={currentRef}
+              autoFocus={hasEmail}
+              autoComplete="current-password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              aria-invalid={Boolean(currentError)}
+            />
           </Field>
-          <Field label={tr("Шинэ нууц үг")} error={newError} hint={tr("6-аас дээш тэмдэгт")}>
-            <PasswordInput ref={newRef} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} aria-invalid={Boolean(newError)} />
+          <Field
+            label={tr("Шинэ нууц үг")}
+            error={newError}
+            hint={tr("6-аас дээш тэмдэгт")}
+          >
+            <PasswordInput
+              ref={newRef}
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+              aria-invalid={Boolean(newError)}
+            />
           </Field>
           <Field label={tr("Шинэ нууц үг давтах")} error={confirmError}>
-            <PasswordInput ref={confirmRef} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={Boolean(confirmError)} />
+            <PasswordInput
+              ref={confirmRef}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              aria-invalid={Boolean(confirmError)}
+            />
           </Field>
         </fieldset>
       </form>

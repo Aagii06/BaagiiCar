@@ -12,9 +12,12 @@
 module.exports = {
   async up(queryInterface) {
     await queryInterface.sequelize.transaction(async (transaction) => {
-      const q = (sql, replacements) => queryInterface.sequelize.query(sql, { replacements, transaction });
+      const q = (sql, replacements) =>
+        queryInterface.sequelize.query(sql, { replacements, transaction });
 
-      const [olds] = await q("SELECT * FROM users WHERE role = 'CUSTOMER' ORDER BY id");
+      const [olds] = await q(
+        "SELECT * FROM users WHERE role = 'CUSTOMER' ORDER BY id",
+      );
       if (!olds.length) return;
       const oldIds = olds.map((u) => u.id);
 
@@ -24,7 +27,10 @@ module.exports = {
         [oldIds],
       );
       // Шинэ id-д шилжүүлэх үед хуучин/шинэ id давхцахаас сэргийлж эхлээд сөрөг болгоно
-      await q("UPDATE messages SET created_by = -created_by WHERE created_by IN (?)", [oldIds]);
+      await q(
+        "UPDATE messages SET created_by = -created_by WHERE created_by IN (?)",
+        [oldIds],
+      );
 
       for (const u of olds) {
         const [[existing]] = await q(
@@ -36,18 +42,43 @@ module.exports = {
           await q(
             `INSERT INTO customers (phonenumber, email, firstname, lastname, profile, status, created_at, updated_at, deleted_by, deleted_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [u.phonenumber, u.email, u.firstname, u.lastname, u.profile, u.status, u.created_at, u.updated_at, u.deleted_by, u.deleted_at],
+            [
+              u.phonenumber,
+              u.email,
+              u.firstname,
+              u.lastname,
+              u.profile,
+              u.status,
+              u.created_at,
+              u.updated_at,
+              u.deleted_by,
+              u.deleted_at,
+            ],
           );
           [[{ id }]] = await q("SELECT LAST_INSERT_ID() AS id");
         }
-        await q("UPDATE messages SET created_by = ? WHERE created_by = ?", [id, -u.id]);
+        await q("UPDATE messages SET created_by = ? WHERE created_by = ?", [
+          id,
+          -u.id,
+        ]);
       }
 
-      const [[admin]] = await q("SELECT id FROM users WHERE role = 'ADMIN' AND status = 'active' ORDER BY id LIMIT 1");
-      const [[{ n }]] = await q("SELECT COUNT(*) AS n FROM cars WHERE user_id IN (?)", [oldIds]);
+      const [[admin]] = await q(
+        "SELECT id FROM users WHERE role = 'ADMIN' AND status = 'active' ORDER BY id LIMIT 1",
+      );
+      const [[{ n }]] = await q(
+        "SELECT COUNT(*) AS n FROM cars WHERE user_id IN (?)",
+        [oldIds],
+      );
       if (n) {
-        if (!admin) throw new Error("Идэвхтэй ADMIN олдсонгүй — зочны зарыг шилжүүлэх боломжгүй");
-        await q("UPDATE cars SET user_id = ? WHERE user_id IN (?)", [admin.id, oldIds]);
+        if (!admin)
+          throw new Error(
+            "Идэвхтэй ADMIN олдсонгүй — зочны зарыг шилжүүлэх боломжгүй",
+          );
+        await q("UPDATE cars SET user_id = ? WHERE user_id IN (?)", [
+          admin.id,
+          oldIds,
+        ]);
       }
 
       await q("DELETE FROM users WHERE id IN (?)", [oldIds]);

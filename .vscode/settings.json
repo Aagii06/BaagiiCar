@@ -1,0 +1,28 @@
+{
+  "java.compile.nullAnalysis.mode": "automatic",
+  // Flutter-ийн android/ хавтаснуудыг Java өргөтгөл импортлохгүй: mashinuud_app, sms_gateway_app
+  // хоёулаа "android" гэж зөрчилдөж улаан алдаа өгдөг байсан. Flutter build-д нөлөөлөхгүй.
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/android/**"
+  ],
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  }
+}

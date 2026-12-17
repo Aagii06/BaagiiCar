@@ -18,7 +18,12 @@ export default function AccountMenu() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+      if (
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !ref.current?.contains(e.target as Node)
+      )
+        setOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -29,10 +34,14 @@ export default function AccountMenu() {
   }, [open]);
 
   // Same footprint while the stored session loads, so the header doesn't shift.
-  if (!ready) return <span className="size-11 rounded-xl bg-muted" aria-hidden />;
+  if (!ready)
+    return <span className="size-11 rounded-xl bg-muted" aria-hidden />;
 
   if (!user) {
-    const href = pathname === "/login" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
+    const href =
+      pathname === "/login"
+        ? "/login"
+        : `/login?next=${encodeURIComponent(pathname)}`;
     return (
       <Link
         href={href}
@@ -59,10 +68,14 @@ export default function AccountMenu() {
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-border bg-white p-2 shadow-lg">
           <div className="px-3 py-2">
-            <p className="text-xs text-muted-foreground">{t("Миний бүртгэл")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("Миний бүртгэл")}
+            </p>
             <p className="truncate text-sm font-semibold">{name}</p>
             {user.phonenumber && user.phonenumber !== name && (
-              <p className="truncate text-xs text-muted-foreground">{user.phonenumber}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.phonenumber}
+              </p>
             )}
           </div>
           <Link

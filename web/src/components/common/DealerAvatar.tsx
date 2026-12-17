@@ -21,7 +21,10 @@ export default function DealerAvatar({
   /** Resized cut: thumb (≤120px) fits every avatar; full only for a large view. */
   size?: ImageSize;
   skeletonClassName?: string;
-} & Pick<React.ImgHTMLAttributes<HTMLImageElement>, "loading" | "fetchPriority">) {
+} & Pick<
+  React.ImgHTMLAttributes<HTMLImageElement>,
+  "loading" | "fetchPriority"
+>) {
   const fallback = (
     <span
       role="img"
@@ -29,11 +32,20 @@ export default function DealerAvatar({
       className={cn(
         "@container grid select-none place-items-center rounded-lg",
         className,
-        "bg-primary-soft font-bold text-primary opacity-100 grayscale-0"
+        "bg-primary-soft font-bold text-primary opacity-100 grayscale-0",
       )}
     >
-      <span className="text-[38cqw] leading-none">{initials(name, "start")}</span>
+      <span className="text-[38cqw] leading-none">
+        {initials(name, "start")}
+      </span>
     </span>
   );
-  return <Img src={uploadUrl(logo, size, "dealers")} className={className} fallback={fallback} {...props} />;
+  return (
+    <Img
+      src={uploadUrl(logo, size, "dealers")}
+      className={className}
+      fallback={fallback}
+      {...props}
+    />
+  );
 }

@@ -13,10 +13,18 @@ const THIS_YEAR = new Date().getFullYear();
 export const YEAR_FROM_OPTIONS = [2020, 2015, 2010, 2005, 2000];
 export const PRICE_MAX_OPTIONS = [30, 60, 100, 200]; // сая ₮
 
-function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+function Cell({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block min-w-0 border-border px-4 pt-3 lg:border-r lg:last-of-type:border-r-0">
-      <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</span>
+      <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        {label}
+      </span>
       {children}
     </label>
   );
@@ -36,7 +44,10 @@ export default function HeroSearch() {
   const [priceMax, setPriceMax] = useState("");
 
   const brands = useApi(getBrands);
-  const models = useApi(() => (brandId ? getModels(Number(brandId)) : Promise.resolve([])), brandId);
+  const models = useApi(
+    () => (brandId ? getModels(Number(brandId)) : Promise.resolve([])),
+    brandId,
+  );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +84,14 @@ export default function HeroSearch() {
         </Select>
       </Cell>
       <Cell label={t("Загвар")}>
-        <Select className={cellSelect} title={t("Загвар")} loading={!!brandId && models.loading} value={modelId} onChange={(e) => setModelId(e.target.value)} disabled={!brandId}>
+        <Select
+          className={cellSelect}
+          title={t("Загвар")}
+          loading={!!brandId && models.loading}
+          value={modelId}
+          onChange={(e) => setModelId(e.target.value)}
+          disabled={!brandId}
+        >
           <option value="">{t("Бүгд")}</option>
           {models.data?.map((m) => (
             <option key={m.id} value={m.id}>
@@ -83,7 +101,12 @@ export default function HeroSearch() {
         </Select>
       </Cell>
       <Cell label={t("Он")}>
-        <Select className={cellSelect} title={t("Он")} value={yearFrom} onChange={(e) => setYearFrom(e.target.value)}>
+        <Select
+          className={cellSelect}
+          title={t("Он")}
+          value={yearFrom}
+          onChange={(e) => setYearFrom(e.target.value)}
+        >
           <option value="">{t("Бүгд")}</option>
           {YEAR_FROM_OPTIONS.map((y) => (
             <option key={y} value={y}>
@@ -93,7 +116,12 @@ export default function HeroSearch() {
         </Select>
       </Cell>
       <Cell label={t("Үнэ")}>
-        <Select className={cellSelect} title={t("Үнэ")} value={priceMax} onChange={(e) => setPriceMax(e.target.value)}>
+        <Select
+          className={cellSelect}
+          title={t("Үнэ")}
+          value={priceMax}
+          onChange={(e) => setPriceMax(e.target.value)}
+        >
           <option value="">{t("Сонгох")}</option>
           {PRICE_MAX_OPTIONS.map((p) => (
             <option key={p} value={p}>

@@ -4,7 +4,11 @@ const { subscriptions, vwCars } = require("../models");
 const pushReady = () => {
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return false;
-  webpush.setVapidDetails(VAPID_SUBJECT || "mailto:admin@example.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(
+    VAPID_SUBJECT || "mailto:admin@example.com",
+    VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY,
+  );
   return true;
 };
 
@@ -14,9 +18,18 @@ const formatPrice = (price) => {
 };
 
 const escapeHtml = (text) =>
-  String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(text ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 
-const carTitle = (car) => [car.brand_name, car.model_name].filter(Boolean).join(" ") || car.name || "Машин";
+const carTitle = (car) =>
+  [car.brand_name, car.model_name].filter(Boolean).join(" ") ||
+  car.name ||
+  "Машин";
 
 const carSummary = (car) =>
   [
@@ -30,8 +43,12 @@ const carSummary = (car) =>
     .join(" · ");
 
 const sendPushes = async (car) => {
-  if (!pushReady()) return console.log("notify push skipped: VAPID keys are not set");
-  const rows = await subscriptions.findAll({ where: { kind: "push", status: "active" }, raw: true });
+  if (!pushReady())
+    return console.log("notify push skipped: VAPID keys are not set");
+  const rows = await subscriptions.findAll({
+    where: { kind: "push", status: "active" },
+    raw: true,
+  });
   const payload = JSON.stringify({
     title: `Шинэ зар: ${carTitle(car)} ${car.manufactured_year || ""}`.trim(),
     body: [formatPrice(car.price), carSummary(car)].filter(Boolean).join(" · "),
@@ -39,12 +56,27 @@ const sendPushes = async (car) => {
   });
   for (const row of rows) {
     try {
-      await webpush.sendNotification({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload);
+      await webpush.sendNotification(
+        {
+          endpoint: row.endpoint,
+          keys: { p256dh: row.p256dh, auth: row.auth },
+        },
+        payload,
+      );
     } catch (error) {
       // 404/410: хэрэглэгч мэдэгдлээ унтраасан эсвэл хөтөч subscription-ийг устгасан
       if (error?.statusCode === 404 || error?.statusCode === 410)
-        await subscriptions.update({ status: "expired" }, { where: { id: row.id } });
-      else console.log("notify push failed:", row.id, error?.statusCode, error?.body);
+        await subscriptions.update(
+          { status: "expired" },
+          { where: { id: row.id } },
+        );
+      else
+        console.log(
+          "notify push failed:",
+          row.id,
+          error?.statusCode,
+          error?.body,
+        );
     }
   }
 };

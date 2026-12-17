@@ -26,7 +26,12 @@ export const LEASING = {
   terms: [12, 24, 36, 48],
 };
 
-export function monthlyPayment(price: number, months: number, downRate = LEASING.downPaymentRate, monthlyRate = LEASING.monthlyRate) {
+export function monthlyPayment(
+  price: number,
+  months: number,
+  downRate = LEASING.downPaymentRate,
+  monthlyRate = LEASING.monthlyRate,
+) {
   const principal = price * (1 - downRate);
   const r = monthlyRate;
   if (!principal || !months) return 0;

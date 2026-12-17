@@ -2,7 +2,14 @@
 
 import { TOKEN_REFRESHED_EVENT, UNAUTHORIZED_EVENT } from "@/lib/api/client";
 import { getMe, type Session, type WebUser } from "@/lib/api/auth";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 const STORAGE_KEY = "baagii_car_auth";
 
@@ -21,8 +28,12 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 function readStored(): Session | null {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Session> | null;
-    return typeof parsed?.token === "string" && parsed.user ? (parsed as Session) : null;
+    const parsed = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? "null",
+    ) as Partial<Session> | null;
+    return typeof parsed?.token === "string" && parsed.user
+      ? (parsed as Session)
+      : null;
   } catch {
     return null;
   }
@@ -58,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession((cur) => (cur?.token === stored.token ? next : cur));
         },
         // A 401 is handled by the UNAUTHORIZED_EVENT listener; other failures (offline) keep the cached session.
-        () => {}
+        () => {},
       );
 
     // Any signed-in request rejected with 401 (expired token, removed account): drop the session,
@@ -67,10 +78,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       writeStored(null);
       setSession(null);
     };
-    const onStorage = (e: StorageEvent) => e.key === STORAGE_KEY && setSession(readStored());
+    const onStorage = (e: StorageEvent) =>
+      e.key === STORAGE_KEY && setSession(readStored());
     // Swap in a renewed token, only for the session it was issued to (not after a sign-out).
     const onRefreshed = (e: Event) => {
-      const { oldToken, token } = (e as CustomEvent<{ oldToken: string; token: string }>).detail;
+      const { oldToken, token } = (
+        e as CustomEvent<{ oldToken: string; token: string }>
+      ).detail;
       setSession((cur) => {
         if (cur?.token !== oldToken) return cur;
         const next = { ...cur, token };
@@ -108,8 +122,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user: session?.user ?? null, token: session?.token ?? null, ready, signIn, signOut, setUser }),
-    [session, ready, signIn, signOut, setUser]
+    () => ({
+      user: session?.user ?? null,
+      token: session?.token ?? null,
+      ready,
+      signIn,
+      signOut,
+      setUser,
+    }),
+    [session, ready, signIn, signOut, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

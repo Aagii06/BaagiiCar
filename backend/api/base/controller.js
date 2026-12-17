@@ -110,7 +110,8 @@ exports.show = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-  const { by, at, phone_verified_at, phone_verify_deadline, ...body } = req.body; // баталгаажуулалт зөвхөн /phone-verify-ээр
+  const { by, at, phone_verified_at, phone_verify_deadline, ...body } =
+    req.body; // баталгаажуулалт зөвхөн /phone-verify-ээр
   const { target } = req.params;
   const model = config.targets[target] ? config.targets[target].model : null;
 
@@ -119,7 +120,14 @@ exports.create = async (req, res) => {
     if (model) {
       const item = await model
         .create({ ...body, created_by: by, created_at: at }, { transaction: t })
-        .then(async (item) => await model.findByPk(item.id, { attributes: { exclude: ["password"] }, raw: true, transaction: t }));
+        .then(
+          async (item) =>
+            await model.findByPk(item.id, {
+              attributes: { exclude: ["password"] },
+              raw: true,
+              transaction: t,
+            }),
+        );
 
       await saveLog(
         {
@@ -161,7 +169,8 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   const { id, target } = req.params;
-  const { by, at, phone_verified_at, phone_verify_deadline, ...body } = req.body; // баталгаажуулалт зөвхөн /phone-verify-ээр
+  const { by, at, phone_verified_at, phone_verify_deadline, ...body } =
+    req.body; // баталгаажуулалт зөвхөн /phone-verify-ээр
 
   const t = await sequelize.transaction();
   try {

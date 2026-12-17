@@ -12,7 +12,10 @@ export default function DealerHero({ dealer }: { dealer: Dealer | undefined }) {
   const { t } = useI18n();
   return (
     <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#1b1d24,#23262f_50%,#2e2219)] text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
         <div className="absolute -left-24 -top-24 size-72 rounded-full bg-primary opacity-30 blur-3xl" />
         <div className="absolute -bottom-32 right-0 size-96 rounded-full bg-amber opacity-20 blur-3xl" />
         <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/40 to-transparent" />
@@ -21,7 +24,10 @@ export default function DealerHero({ dealer }: { dealer: Dealer | undefined }) {
         <BackToDealers className="text-white/70 hover:text-white" />
         <div className="flex items-center gap-4 md:mt-6 md:gap-6">
           {dealer ? (
-            <DealerLogo dealer={dealer} className="size-20 rounded-2xl bg-white p-2 shadow-lg shadow-black/30 md:size-28" />
+            <DealerLogo
+              dealer={dealer}
+              className="size-20 rounded-2xl bg-white p-2 shadow-lg shadow-black/30 md:size-28"
+            />
           ) : (
             <div className="size-20 shrink-0 animate-pulse rounded-2xl bg-white/15 md:size-28" />
           )}
@@ -34,8 +40,14 @@ export default function DealerHero({ dealer }: { dealer: Dealer | undefined }) {
                     {t("{n} зар", { n: dealer.car_count })}
                   </span>
                 </h1>
-                {dealer.address && <p className="mt-1.5 text-sm text-white/70">{dealer.address}</p>}
-                {dealer.phonenumber && <DealerPhonePill phone={dealer.phonenumber} />}
+                {dealer.address && (
+                  <p className="mt-1.5 text-sm text-white/70">
+                    {dealer.address}
+                  </p>
+                )}
+                {dealer.phonenumber && (
+                  <DealerPhonePill phone={dealer.phonenumber} />
+                )}
               </>
             ) : (
               <>

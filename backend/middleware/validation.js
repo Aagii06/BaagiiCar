@@ -8,7 +8,7 @@ module.exports = async (req, res, next) => {
     .array()
     .forEach(
       (err) =>
-        err && extractedErrors.push({ field: err.param, message: err.msg })
+        err && extractedErrors.push({ field: err.param, message: err.msg }),
     );
 
   return res

@@ -10,7 +10,10 @@ export interface FeedbackInput {
 }
 
 /** "Бидэнд бичих" form; lands in the admin panel under Профайл → Санал хүсэлт. */
-export async function sendFeedback(input: FeedbackInput, token?: string | null) {
+export async function sendFeedback(
+  input: FeedbackInput,
+  token?: string | null,
+) {
   await apiFetch<ApiItemResponse<null>>("/web/feedbacks", {
     method: "POST",
     body: input,

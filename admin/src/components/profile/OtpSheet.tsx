@@ -89,7 +89,10 @@ export default function OtpSheet<T = User>({
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
       <form
         role="dialog"
         aria-modal="true"
@@ -109,7 +112,21 @@ export default function OtpSheet<T = User>({
             {title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {tr("{target} руу илгээсэн {n} оронтой кодыг оруулна уу", { target: "\u0000", n: CODE_LENGTH }).split("\u0000").flatMap((part, i) => (i ? [<span key={i} className="font-semibold text-foreground">{target}</span>, part] : [part]))}
+            {tr("{target} руу илгээсэн {n} оронтой кодыг оруулна уу", {
+              target: "\u0000",
+              n: CODE_LENGTH,
+            })
+              .split("\u0000")
+              .flatMap((part, i) =>
+                i
+                  ? [
+                      <span key={i} className="font-semibold text-foreground">
+                        {target}
+                      </span>,
+                      part,
+                    ]
+                  : [part],
+              )}
           </p>
         </div>
 
@@ -117,7 +134,9 @@ export default function OtpSheet<T = User>({
           ref={inputRef}
           value={code}
           onChange={(e) => {
-            const next = e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH);
+            const next = e.target.value
+              .replace(/\D/g, "")
+              .slice(0, CODE_LENGTH);
             setCode(next);
             // Submit as soon as the last digit is typed (or a code is pasted).
             if (next.length === CODE_LENGTH) verify(next);
@@ -137,7 +156,12 @@ export default function OtpSheet<T = User>({
           {resendIn > 0 ? (
             tr("Дахин код авах: {n} сек", { n: resendIn })
           ) : (
-            <button type="button" onClick={resend} disabled={resending} className="inline-flex items-center gap-1.5 font-bold text-primary hover:underline disabled:opacity-60">
+            <button
+              type="button"
+              onClick={resend}
+              disabled={resending}
+              className="inline-flex items-center gap-1.5 font-bold text-primary hover:underline disabled:opacity-60"
+            >
               {resending && <Loader2 className="size-3.5 animate-spin" />}
               {tr("Код дахин илгээх")}
             </button>
@@ -145,10 +169,17 @@ export default function OtpSheet<T = User>({
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-12 rounded-xl bg-muted font-bold hover:bg-border">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-12 rounded-xl bg-muted font-bold hover:bg-border"
+          >
             {tr("Болих")}
           </button>
-          <button disabled={busy || code.length !== CODE_LENGTH} className="h-12 rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+          <button
+            disabled={busy || code.length !== CODE_LENGTH}
+            className="h-12 rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+          >
             {busy ? tr("Шалгаж байна…") : tr("Баталгаажуулах")}
           </button>
         </div>

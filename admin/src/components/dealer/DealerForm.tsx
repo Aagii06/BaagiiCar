@@ -2,7 +2,13 @@
 
 import { FormError } from "@/components/common/Field";
 import { errorMessage, useToast } from "@/components/common/Toast";
-import { createDealer, dealerList, updateDealer, type DealerInput, type DealerListField } from "@/lib/api/admin";
+import {
+  createDealer,
+  dealerList,
+  updateDealer,
+  type DealerInput,
+  type DealerListField,
+} from "@/lib/api/admin";
 import type { Dealer } from "@/lib/api/types";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -85,7 +91,10 @@ export default function DealerForm({
   const makeMain = async (field: DealerListField, index: number) => {
     const items = lists[field];
     try {
-      await saveList(field, [items[index], ...items.filter((_, i) => i !== index)]);
+      await saveList(field, [
+        items[index],
+        ...items.filter((_, i) => i !== index),
+      ]);
     } catch (err) {
       toast(errorMessage(err), "error");
     }
@@ -116,12 +125,30 @@ export default function DealerForm({
     <form id={DEALER_FORM_ID} onSubmit={submit} className="space-y-4">
       <DealerInfoSection value={info} onChange={setInfo} />
       {DEALER_LIST_FIELDS.map((field) => (
-        <DealerListSection key={field} field={field} items={lists[field]} onEdit={() => setEditing(field)} onMakeMain={(i) => makeMain(field, i)} />
+        <DealerListSection
+          key={field}
+          field={field}
+          items={lists[field]}
+          onEdit={() => setEditing(field)}
+          onMakeMain={(i) => makeMain(field, i)}
+        />
       ))}
-      {editing && <DealerListSheet field={editing} items={lists[editing]} onSave={(items) => saveList(editing, items)} onClose={() => setEditing(null)} />}
+      {editing && (
+        <DealerListSheet
+          field={editing}
+          items={lists[editing]}
+          onSave={(items) => saveList(editing, items)}
+          onClose={() => setEditing(null)}
+        />
+      )}
 
       <FormError message={error} />
-      {dealer && <DealerActions dealer={dealer} onDeleted={() => router.push(listHref)} />}
+      {dealer && (
+        <DealerActions
+          dealer={dealer}
+          onDeleted={() => router.push(listHref)}
+        />
+      )}
     </form>
   );
 }

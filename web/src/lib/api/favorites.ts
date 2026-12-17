@@ -2,7 +2,9 @@ import { apiFetch, type ApiItemResponse } from "./client";
 
 /** The signed-in visitor's saved ad ids, newest first. */
 export async function getFavoriteIds(token: string) {
-  const res = await apiFetch<ApiItemResponse<number[]>>("/web/favorites", { headers: { Authorization: `Bearer ${token}` } });
+  const res = await apiFetch<ApiItemResponse<number[]>>("/web/favorites", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   return res.data;
 }
 
@@ -17,5 +19,8 @@ export async function addFavorites(carIds: number[], token: string) {
 }
 
 export async function removeFavorite(carId: number, token: string) {
-  await apiFetch(`/web/favorites/${carId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+  await apiFetch(`/web/favorites/${carId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }

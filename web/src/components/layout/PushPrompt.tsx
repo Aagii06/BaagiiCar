@@ -49,10 +49,14 @@ export default function PushPrompt() {
   }, [open]);
 
   // Granted or blocked in the browser dialog: nothing left to ask.
-  if (!open || state === "on" || state === "denied" || state === "unsupported") return null;
+  if (!open || state === "on" || state === "denied" || state === "unsupported")
+    return null;
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4" onClick={dismiss}>
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4"
+      onClick={dismiss}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -75,11 +79,19 @@ export default function PushPrompt() {
           {t("Шинэ зар орохоор мэдэгдэл авах уу?")}
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {t("Шинэ машин зарагдахаар таны хөтөч рүү шууд мэдэгдэл илгээнэ. Хүссэн үедээ унтрааж болно.")}
+          {t(
+            "Шинэ машин зарагдахаар таны хөтөч рүү шууд мэдэгдэл илгээнэ. Хүссэн үедээ унтрааж болно.",
+          )}
         </p>
-        {error && <p className="mt-3 text-xs font-medium text-destructive">{error}</p>}
+        {error && (
+          <p className="mt-3 text-xs font-medium text-destructive">{error}</p>
+        )}
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={dismiss} className="h-11 flex-1 rounded-xl bg-muted text-sm font-bold hover:bg-border">
+          <button
+            type="button"
+            onClick={dismiss}
+            className="h-11 flex-1 rounded-xl bg-muted text-sm font-bold hover:bg-border"
+          >
             {t("Дараа")}
           </button>
           <button

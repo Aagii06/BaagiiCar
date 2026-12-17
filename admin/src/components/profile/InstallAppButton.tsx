@@ -19,8 +19,12 @@ export default function InstallAppButton() {
       title: tr("Нүүр дэлгэцэд нэмэх"),
       icon: isIos() ? Share : Download,
       message: isIos()
-        ? tr("Safari-гийн доод талын Share (□↑) товч → «Add to Home Screen» → «Add» дарна. Chrome-д хаягийн мөрний Share товчноос мөн адил.")
-        : tr("Браузерын ⋮ цэс → «Install app» эсвэл «Add to Home screen» → «Install» дарна."),
+        ? tr(
+            "Safari-гийн доод талын Share (□↑) товч → «Add to Home Screen» → «Add» дарна. Chrome-д хаягийн мөрний Share товчноос мөн адил.",
+          )
+        : tr(
+            "Браузерын ⋮ цэс → «Install app» эсвэл «Add to Home screen» → «Install» дарна.",
+          ),
       confirmLabel: tr("Ойлголоо"),
       cancelLabel: tr("Хаах"),
     });

@@ -1,4 +1,10 @@
-const { checkGatewayToken, touchGateway, waitForSms, takePendingSms, reportSms } = require("../../helper/smsHelper");
+const {
+  checkGatewayToken,
+  touchGateway,
+  waitForSms,
+  takePendingSms,
+  reportSms,
+} = require("../../helper/smsHelper");
 
 // Long-poll-ийн хамгийн их хугацаа (утас ?wait=-ээр багасгаж болно)
 const MAX_WAIT_SECONDS = 25;
@@ -6,7 +12,10 @@ const POLL_MS = 2000;
 
 module.exports.gatewayAuth = (req, res, next) => {
   const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!checkGatewayToken(token)) return res.status(401).json({ success: false, data: null, message: "Token буруу" });
+  if (!checkGatewayToken(token))
+    return res
+      .status(401)
+      .json({ success: false, data: null, message: "Token буруу" });
   touchGateway();
   next();
 };
@@ -16,7 +25,10 @@ module.exports.gatewayAuth = (req, res, next) => {
 module.exports.pending = async (req, res) => {
   let result = { success: false, data: [], message: "" };
   try {
-    const wait = Math.min(Math.max(Number(req.query.wait) || 0, 0), MAX_WAIT_SECONDS);
+    const wait = Math.min(
+      Math.max(Number(req.query.wait) || 0, 0),
+      MAX_WAIT_SECONDS,
+    );
     let items = await takePendingSms();
     // Энэ процессын sendSms шууд сэрээнэ; өөр процесст (pm2 cluster) үүссэн мессежийг DB-ээс POLL_MS тутам шалгана
     const deadline = Date.now() + wait * 1000;
@@ -37,9 +49,14 @@ module.exports.status = async (req, res) => {
   let result = { success: false, data: null, message: "" };
   try {
     const { status, error } = req.body;
-    if (!["sent", "failed"].includes(status)) return res.status(200).json({ ...result, message: "status буруу" });
+    if (!["sent", "failed"].includes(status))
+      return res.status(200).json({ ...result, message: "status буруу" });
     const found = await reportSms(req.params.id, status, error);
-    result = { success: found, data: null, message: found ? "" : "Мессеж олдсонгүй" };
+    result = {
+      success: found,
+      data: null,
+      message: found ? "" : "Мессеж олдсонгүй",
+    };
   } catch (error) {
     result.message = error.message;
   }

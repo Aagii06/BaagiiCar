@@ -49,7 +49,11 @@ const vwCarsSql = (withPhoneViews) => `
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("cars", "phone_view_count", { type: Sequelize.INTEGER, defaultValue: 0, after: "view_count" });
+    await queryInterface.addColumn("cars", "phone_view_count", {
+      type: Sequelize.INTEGER,
+      defaultValue: 0,
+      after: "view_count",
+    });
     await queryInterface.sequelize.query(vwCarsSql(true));
   },
 

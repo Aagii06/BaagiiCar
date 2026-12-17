@@ -33,7 +33,12 @@ export default function CarImage({
   // Which URL finished / which failed, so a new image starts over on the skeleton.
   const [loaded, setLoaded] = useState<string | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
-  const src = wanted && !failed.includes(wanted) ? wanted : original && !failed.includes(original) ? original : null;
+  const src =
+    wanted && !failed.includes(wanted)
+      ? wanted
+      : original && !failed.includes(original)
+        ? original
+        : null;
 
   // Cached photos can finish before hydration attaches onLoad.
   useEffect(() => {
@@ -42,13 +47,23 @@ export default function CarImage({
   }, [src]);
 
   return (
-    <div className={cn("relative overflow-hidden rounded-xl bg-white", className)}>
+    <div
+      className={cn("relative overflow-hidden rounded-xl bg-white", className)}
+    >
       {!src ? (
         // No photo, or it failed to load.
-        <NoImage aria-hidden className="absolute inset-0 size-full object-contain" />
+        <NoImage
+          aria-hidden
+          className="absolute inset-0 size-full object-contain"
+        />
       ) : (
         <>
-          {loaded !== src && <div aria-hidden className="absolute inset-0 animate-pulse bg-foreground/10" />}
+          {loaded !== src && (
+            <div
+              aria-hidden
+              className="absolute inset-0 animate-pulse bg-foreground/10"
+            />
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element -- backend-served uploads, any host */}
           <img
             ref={ref}
@@ -58,7 +73,10 @@ export default function CarImage({
             loading="lazy"
             onLoad={() => setLoaded(src)}
             onError={() => setFailed((f) => [...f, src])}
-            className={cn("absolute inset-0 size-full object-cover transition-opacity duration-300", loaded === src ? "opacity-100" : "opacity-0")}
+            className={cn(
+              "absolute inset-0 size-full object-cover transition-opacity duration-300",
+              loaded === src ? "opacity-100" : "opacity-0",
+            )}
           />
         </>
       )}

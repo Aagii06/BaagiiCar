@@ -26,7 +26,10 @@ export function formatMoney(value: string | number | null | undefined) {
 export function formatPriceShort(value: string | number | null | undefined) {
   const n = toNumber(value);
   if (!n) return tr("Үнэ тохирно");
-  if (n >= 1_000_000) return tr("{n} сая₮", { n: Number((n / 1_000_000).toFixed(1)).toLocaleString("en-US") });
+  if (n >= 1_000_000)
+    return tr("{n} сая₮", {
+      n: Number((n / 1_000_000).toFixed(1)).toLocaleString("en-US"),
+    });
   return formatPrice(n);
 }
 
@@ -44,7 +47,10 @@ export function timeAgo(value: string | null | undefined) {
   if (!value) return "";
   const date = new Date(value.replace(" ", "T") + "+08:00");
   if (Number.isNaN(date.getTime())) return "";
-  const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+  const minutes = Math.max(
+    0,
+    Math.round((Date.now() - date.getTime()) / 60000),
+  );
   if (minutes < 1) return tr("саяхан");
   if (minutes < 60) return tr("{n} минутын өмнө", { n: minutes });
   const hours = Math.round(minutes / 60);
@@ -67,7 +73,10 @@ export function daysUntil(value: string | null | undefined, days: number) {
 export function dealerInitials(name: string | null | undefined) {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
-  const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : Array.from(parts[0]).slice(0, 2).join("");
+  const letters =
+    parts.length > 1
+      ? parts[0][0] + parts[1][0]
+      : Array.from(parts[0]).slice(0, 2).join("");
   return letters.toUpperCase();
 }
 
@@ -81,12 +90,26 @@ export function initials(name: string | null | undefined) {
     .toUpperCase();
 }
 
-export function userName(u: { firstname?: string | null; lastname?: string | null; phonenumber?: string | null } | null) {
+export function userName(
+  u: {
+    firstname?: string | null;
+    lastname?: string | null;
+    phonenumber?: string | null;
+  } | null,
+) {
   if (!u) return "";
-  return [u.lastname, u.firstname].filter(Boolean).join(" ") || u.phonenumber || "";
+  return (
+    [u.lastname, u.firstname].filter(Boolean).join(" ") || u.phonenumber || ""
+  );
 }
 
-const TINTS = ["bg-tint-blue", "bg-tint-peach", "bg-tint-mint", "bg-tint-lavender", "bg-tint-rose"];
+const TINTS = [
+  "bg-tint-blue",
+  "bg-tint-peach",
+  "bg-tint-mint",
+  "bg-tint-lavender",
+  "bg-tint-rose",
+];
 
 /** Stable card tint per car, like the design's pastel image wells. */
 export function tintFor(id: number) {
@@ -94,8 +117,18 @@ export function tintFor(id: number) {
 }
 
 /** "Toyota Aqua 2016/2018": brand, model, then manufactured / imported year (either year alone when the other is missing). */
-export function carTitle(car: { name?: string | null; brand_name?: string | null; model_name?: string | null; manufactured_year?: number | null; imported_year?: number | null }) {
-  const years = [car.manufactured_year, car.imported_year].filter(Boolean).join("/");
-  const title = [car.brand_name, car.model_name, years].filter(Boolean).join(" ");
+export function carTitle(car: {
+  name?: string | null;
+  brand_name?: string | null;
+  model_name?: string | null;
+  manufactured_year?: number | null;
+  imported_year?: number | null;
+}) {
+  const years = [car.manufactured_year, car.imported_year]
+    .filter(Boolean)
+    .join("/");
+  const title = [car.brand_name, car.model_name, years]
+    .filter(Boolean)
+    .join(" ");
   return title || car.name || "";
 }

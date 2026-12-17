@@ -32,8 +32,17 @@ const readToken = (req) => readPayload(req)?.user ?? null;
 
 // Хүчинтэй токен цагаас хуучин бол шинэ 14 хоногийн токен толгойд нэмнэ.
 const refreshSession = (res, payload) => {
-  if (!payload?.user || Date.now() / 1000 - (payload.iat ?? 0) < REFRESH_AFTER_SEC) return;
-  res.setHeader("X-Refresh-Token", jwt.sign({ user: payload.user }, process.env.JWT_SECRET, { expiresIn: SESSION_TTL }));
+  if (
+    !payload?.user ||
+    Date.now() / 1000 - (payload.iat ?? 0) < REFRESH_AFTER_SEC
+  )
+    return;
+  res.setHeader(
+    "X-Refresh-Token",
+    jwt.sign({ user: payload.user }, process.env.JWT_SECRET, {
+      expiresIn: SESSION_TTL,
+    }),
+  );
 };
 
 module.exports.readToken = readToken;
@@ -43,16 +52,22 @@ module.exports.BLOCKED_MESSAGE = BLOCKED_MESSAGE;
 
 // Нууц үг сэргээх: SMS кодоор баталгаажсан хэрэглэгчид 30 минутын токен (api/users forgot-*)
 module.exports.signPasswordReset = (userId) =>
-  jwt.sign({ passwordReset: { id: userId } }, process.env.JWT_SECRET, { expiresIn: "30m" });
+  jwt.sign({ passwordReset: { id: userId } }, process.env.JWT_SECRET, {
+    expiresIn: "30m",
+  });
 module.exports.readPasswordReset = (token) => {
   try {
-    return jwt.verify(String(token ?? ""), process.env.JWT_SECRET).passwordReset?.id ?? null;
+    return (
+      jwt.verify(String(token ?? ""), process.env.JWT_SECRET).passwordReset
+        ?.id ?? null
+    );
   } catch (error) {
     return null;
   }
 };
 
-const unauthorized = (res) => res.status(401).json({ success: false, message: "Систем рүү нэвтэрнэ үү" });
+const unauthorized = (res) =>
+  res.status(401).json({ success: false, message: "Систем рүү нэвтэрнэ үү" });
 
 // Админ / дилер (users хүснэгт). Вэбийн зочны (customers) токен энд хүчингүй:
 // түүний id нь customers-ийнх тул users-ийн ижил id-тай андуурагдах ёсгүй.
@@ -63,7 +78,11 @@ module.exports.protect = async (req, res, next) => {
   if (!user || user.customer) return unauthorized(res);
   try {
     const { users } = require("../models");
-    const row = await users.findOne({ where: { id: user.id }, attributes: ["status", "role"], raw: true });
+    const row = await users.findOne({
+      where: { id: user.id },
+      attributes: ["status", "role"],
+      raw: true,
+    });
     if (row?.status === "blocked")
       return res.status(401).json({ success: false, message: BLOCKED_MESSAGE });
     if (row?.status !== "active") return unauthorized(res);

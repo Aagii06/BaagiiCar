@@ -9,7 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cardealer",
     short_name: "Cardealer",
-    description: translate(DEFAULT_LOCALE, "Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд холбогдох."),
+    description: translate(
+      DEFAULT_LOCALE,
+      "Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд холбогдох.",
+    ),
     id: "/",
     start_url: "/",
     scope: "/",
@@ -19,9 +22,24 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#ffffff",
     lang: DEFAULT_LOCALE,
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
   };
 }

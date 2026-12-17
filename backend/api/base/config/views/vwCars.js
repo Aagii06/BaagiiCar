@@ -6,7 +6,9 @@ const { dealerIdOf } = require("../../../cars/controller");
 const ownScope = async (req) => {
   if (req.loggedUser?.role === roles.admin) return null;
   const dealerId = await dealerIdOf(req.loggedUser);
-  return dealerId ? { [op.or]: [{ dealer_id: dealerId }, { user_id: req.loggedUser?.id }] } : { user_id: req.loggedUser?.id };
+  return dealerId
+    ? { [op.or]: [{ dealer_id: dealerId }, { user_id: req.loggedUser?.id }] }
+    : { user_id: req.loggedUser?.id };
 };
 
 const list = async (req, res, next) => {
@@ -17,8 +19,13 @@ const list = async (req, res, next) => {
 
 const show = async (req, res, next) => {
   const scope = await ownScope(req);
-  if (scope && !(await vwCars.count({ where: { id: req.params.id, ...scope } })))
-    return res.status(200).json({ success: false, data: null, message: "Зар олдсонгүй" });
+  if (
+    scope &&
+    !(await vwCars.count({ where: { id: req.params.id, ...scope } }))
+  )
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Зар олдсонгүй" });
   next();
 };
 

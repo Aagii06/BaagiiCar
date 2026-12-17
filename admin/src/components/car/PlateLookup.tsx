@@ -10,9 +10,34 @@ import { tr } from "@/lib/i18n/translations";
 type SearchType = "plate" | "vin";
 
 /** УБ / Орон нутаг isn't asked here: the form picks it from the found plate (plateTypeOf). */
-const TYPES: Record<SearchType, { label: string; short: string; check: RegExp; error: string }> = {
-  plate: { get label() { return tr("Улсын дугаар"); }, get short() { return tr("Улсын"); }, check: /^\d{4}[А-ЯЁӨҮ]{3}$/, get error() { return tr("Улсын дугаарын формат буруу байна (жш: 1234 УБА)"); } },
-  vin: { get label() { return tr("Арлын дугаар"); }, get short() { return tr("Арлын"); }, check: /^[A-HJ-NPR-Z0-9-]{6,17}$/, get error() { return tr("Арлын дугаарын формат буруу байна"); } },
+const TYPES: Record<
+  SearchType,
+  { label: string; short: string; check: RegExp; error: string }
+> = {
+  plate: {
+    get label() {
+      return tr("Улсын дугаар");
+    },
+    get short() {
+      return tr("Улсын");
+    },
+    check: /^\d{4}[А-ЯЁӨҮ]{3}$/,
+    get error() {
+      return tr("Улсын дугаарын формат буруу байна (жш: 1234 УБА)");
+    },
+  },
+  vin: {
+    get label() {
+      return tr("Арлын дугаар");
+    },
+    get short() {
+      return tr("Арлын");
+    },
+    check: /^[A-HJ-NPR-Z0-9-]{6,17}$/,
+    get error() {
+      return tr("Арлын дугаарын формат буруу байна");
+    },
+  },
 };
 
 /** "1698 уао" → "1698УАО" */
@@ -22,11 +47,18 @@ const normalize = (v: string) => v.replace(/\s+/g, "").toUpperCase();
  * Search the vehicle registry (autobox.mn via the backend) by plate or chassis number;
  * the result is handed to the form to fill itself.
  */
-export default function PlateLookup({ onFound }: { onFound: (info: VehicleInfo) => string | null }) {
+export default function PlateLookup({
+  onFound,
+}: {
+  onFound: (info: VehicleInfo) => string | null;
+}) {
   const [type, setType] = useState<SearchType>("plate");
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [note, setNote] = useState<{
+    tone: "ok" | "error";
+    text: string;
+  } | null>(null);
   const q = normalize(value);
   const t = TYPES[type];
   // The search button stays off until the number has the right format.
@@ -39,10 +71,17 @@ export default function PlateLookup({ onFound }: { onFound: (info: VehicleInfo) 
     try {
       const found = await vehicleLookup({ [type]: q });
       // The registry may leave the plate out; the searched plate still tells УБ / Орон нутаг.
-      const info = { ...found, plate: found.plate || (type === "plate" ? q : null) };
+      const info = {
+        ...found,
+        plate: found.plate || (type === "plate" ? q : null),
+      };
       setNote({ tone: "ok", text: onFound(info) ?? tr("Мэдээлэл бөглөгдлөө") });
     } catch (err) {
-      setNote({ tone: "error", text: err instanceof Error ? err.message : tr("Машины мэдээлэл олдсонгүй") });
+      setNote({
+        tone: "error",
+        text:
+          err instanceof Error ? err.message : tr("Машины мэдээлэл олдсонгүй"),
+      });
     } finally {
       setBusy(false);
     }
@@ -51,7 +90,11 @@ export default function PlateLookup({ onFound }: { onFound: (info: VehicleInfo) 
   return (
     <section className="rounded-2xl bg-card p-4">
       <h2 className="text-lg font-bold">{tr("Машины мэдээлэл хайх")}</h2>
-      <p className="mb-3 text-xs text-muted-foreground">{tr("Бүртгэлээс үйлдвэр, загвар, он, хөдөлгүүр, гүйлт зэргийг автоматаар бөглөнө")}</p>
+      <p className="mb-3 text-xs text-muted-foreground">
+        {tr(
+          "Бүртгэлээс үйлдвэр, загвар, он, хөдөлгүүр, гүйлт зэргийг автоматаар бөглөнө",
+        )}
+      </p>
       {/* Not a <form>: this sits inside the car form, Enter must search instead of submitting it. */}
       <div className="flex h-12 overflow-hidden rounded-xl border border-input bg-white transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
         <span className="relative shrink-0 border-r border-input bg-primary-soft">
@@ -100,12 +143,27 @@ export default function PlateLookup({ onFound }: { onFound: (info: VehicleInfo) 
           aria-label={tr("Хайх")}
           className="grid w-14 shrink-0 place-items-center bg-primary text-white hover:bg-primary-hover disabled:opacity-60"
         >
-          {busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}
+          {busy ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : (
+            <Search className="size-5" />
+          )}
         </button>
       </div>
       {/* Explains the disabled button while the typed number doesn't match yet. */}
-      {!note && q && !valid && <p className="mt-2 text-xs font-semibold text-destructive">{t.error}</p>}
-      {note && <p className={cn("mt-2 text-xs font-semibold", note.tone === "ok" ? "text-success" : "text-destructive")}>{note.text}</p>}
+      {!note && q && !valid && (
+        <p className="mt-2 text-xs font-semibold text-destructive">{t.error}</p>
+      )}
+      {note && (
+        <p
+          className={cn(
+            "mt-2 text-xs font-semibold",
+            note.tone === "ok" ? "text-success" : "text-destructive",
+          )}
+        >
+          {note.text}
+        </p>
+      )}
     </section>
   );
 }

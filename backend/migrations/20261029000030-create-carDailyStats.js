@@ -30,12 +30,22 @@ module.exports = {
         },
         // Улаанбаатарын цагаар "YYYY-MM-DD"
         date: { type: Sequelize.STRING(10), allowNull: false },
-        view_count: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
-        phone_view_count: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
+        view_count: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+        phone_view_count: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("carDailyStats", ["car_id", "date"], { unique: true });
+    await queryInterface.addIndex("carDailyStats", ["car_id", "date"], {
+      unique: true,
+    });
     await queryInterface.addIndex("carDailyStats", ["date"]);
     await queryInterface.sequelize.query(vwSql);
   },

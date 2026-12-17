@@ -9,10 +9,19 @@ const ownScope = async (req) => {
   if (req.loggedUser?.role === roles.admin) return null;
   const dealerId = await dealerIdOf(req.loggedUser);
   if (!dealerId) return { id: null }; // дилергүй бол юу ч харахгүй
-  return { car_id: { [op.in]: sequelize.literal(`(SELECT id FROM cars WHERE dealer_id = ${sequelize.escape(dealerId)})`) } };
+  return {
+    car_id: {
+      [op.in]: sequelize.literal(
+        `(SELECT id FROM cars WHERE dealer_id = ${sequelize.escape(dealerId)})`,
+      ),
+    },
+  };
 };
 
-const denied = (res) => res.status(200).json({ success: false, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
+const denied = (res) =>
+  res
+    .status(200)
+    .json({ success: false, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
 
 const list = async (req, res, next) => {
   const scope = await ownScope(req);
@@ -25,20 +34,29 @@ const list = async (req, res, next) => {
 // Нэг мессеж (show / update) хамрах хүрээнд байгаа эсэх
 const one = async (req, res, next) => {
   const scope = await ownScope(req);
-  if (scope && !(await messages.count({ where: { id: req.params.id, ...scope } }))) return denied(res);
+  if (
+    scope &&
+    !(await messages.count({ where: { id: req.params.id, ...scope } }))
+  )
+    return denied(res);
   next();
 };
 
 // Дилер зөвхөн төлөвийг (шинэ / хариулсан) өөрчилнө. Устгасан мессежийг "new" болгож сэргээнэ.
 const update = async (req, res, next) => {
-  if (req.loggedUser?.role !== roles.admin) req.body = { status: req.body.status };
+  if (req.loggedUser?.role !== roles.admin)
+    req.body = { status: req.body.status };
   return one(req, res, next);
 };
 
 const destroy = async (req, res, next) => {
   const scope = await ownScope(req);
   const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
-  if (scope && (await messages.count({ where: { id: ids, ...scope } })) !== ids.length) return denied(res);
+  if (
+    scope &&
+    (await messages.count({ where: { id: ids, ...scope } })) !== ids.length
+  )
+    return denied(res);
   next();
 };
 
@@ -50,6 +68,11 @@ module.exports = {
   middleware: { show: one, list, create, update, lookup: list, destroy },
   validation: {
     // new → seen (админ / дилер нээж уншсан) → done (хариулсан)
-    update: [body("status").optional().isIn(["new", "seen", "done"]).withMessage("Төлөв буруу байна")],
+    update: [
+      body("status")
+        .optional()
+        .isIn(["new", "seen", "done"])
+        .withMessage("Төлөв буруу байна"),
+    ],
   },
 };

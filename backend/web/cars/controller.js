@@ -28,16 +28,26 @@ module.exports.vehicleLookup = async (req, res) => {
 module.exports.phoneView = async (req, res) => {
   let result = { success: false, data: null, message: "" };
   try {
-    const where = { id: req.params.id, status: { [op.notIn]: nonPublicCarStatuses } };
+    const where = {
+      id: req.params.id,
+      status: { [op.notIn]: nonPublicCarStatuses },
+    };
     if (!(await cars.findOne({ where, attributes: ["id"] }))) {
       result.message = "Зарын мэдээлэл олдсонгүй";
       return res.status(200).json(result);
     }
     await countCarView(req, req.params.id, "phone");
-    const car = await vwCars.findOne({ where, attributes: ["phonenumber", "seller_phone", "phone_view_count"], raw: true });
+    const car = await vwCars.findOne({
+      where,
+      attributes: ["phonenumber", "seller_phone", "phone_view_count"],
+      raw: true,
+    });
     result.success = true;
     result.message = "Амжилттай";
-    result.data = { phone: car.phonenumber || car.seller_phone, phone_view_count: car.phone_view_count };
+    result.data = {
+      phone: car.phonenumber || car.seller_phone,
+      phone_view_count: car.phone_view_count,
+    };
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);

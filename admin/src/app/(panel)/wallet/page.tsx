@@ -1,12 +1,20 @@
 "use client";
 
 import { Field, inputClass } from "@/components/common/Field";
-import { EmptyState, ErrorState, ListSkeleton } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+} from "@/components/common/States";
 import { errorMessage, useToast } from "@/components/common/Toast";
 import PageHeader from "@/components/layout/PageHeader";
 import QpayPanel from "@/components/payment/QpayPanel";
 import TransactionRow from "@/components/payment/TransactionRow";
-import { getPaymentInfo, listTransactions, requestBankTopup } from "@/lib/api/payments";
+import {
+  getPaymentInfo,
+  listTransactions,
+  requestBankTopup,
+} from "@/lib/api/payments";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { ROLES } from "@/lib/constants";
 import { useApi } from "@/lib/useApi";
@@ -40,7 +48,10 @@ function DealerWallet() {
   const { back } = useBackTo("/profile");
   const toast = useToast();
   const info = useApi(getPaymentInfo);
-  const history = useApi(() => listTransactions({ limit: 50 }), String(info.data?.balance ?? ""));
+  const history = useApi(
+    () => listTransactions({ limit: 50 }),
+    String(info.data?.balance ?? ""),
+  );
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<"qpay" | "bank" | null>(null);
   const [qpayAmount, setQpayAmount] = useState<number | null>(null);
@@ -76,13 +87,23 @@ function DealerWallet() {
   };
 
   const copy = (text: string) => {
-    navigator.clipboard?.writeText(text).then(() => toast(tr("Хуулагдлаа")), () => undefined);
+    navigator.clipboard?.writeText(text).then(
+      () => toast(tr("Хуулагдлаа")),
+      () => undefined,
+    );
   };
 
   if (info.loading && !info.data) return <ListSkeleton />;
-  if (info.error) return <ErrorState message={info.error.message} onRetry={info.reload} />;
+  if (info.error)
+    return <ErrorState message={info.error.message} onRetry={info.reload} />;
   const data = info.data!;
-  if (!data.dealer_id) return <EmptyState title={tr("Та дилерт харьяалагдаагүй байна")} description={tr("Админд хандана уу")} />;
+  if (!data.dealer_id)
+    return (
+      <EmptyState
+        title={tr("Та дилерт харьяалагдаагүй байна")}
+        description={tr("Админд хандана уу")}
+      />
+    );
   const noMethod = !data.qpay && !data.bank;
 
   return (
@@ -94,19 +115,28 @@ function DealerWallet() {
           <Wallet className="size-4" />
           {tr("Дансны үлдэгдэл")}
         </p>
-        <p className="mt-1 font-display text-3xl font-bold">{formatMoney(data.balance)}</p>
+        <p className="mt-1 font-display text-3xl font-bold">
+          {formatMoney(data.balance)}
+        </p>
         <p className="mt-2 text-xs text-white/85">
-          {tr("Зарыг {n} хоногт нэг удаа үнэгүй шинэчилнэ. Түүнээс өмнө шинэчлэхэд {price} дансаас хасагдана.", {
-            n: data.renew_days,
-            price: formatMoney(data.renew_price),
-          })}
+          {tr(
+            "Зарыг {n} хоногт нэг удаа үнэгүй шинэчилнэ. Түүнээс өмнө шинэчлэхэд {price} дансаас хасагдана.",
+            {
+              n: data.renew_days,
+              price: formatMoney(data.renew_price),
+            },
+          )}
         </p>
       </section>
 
       <section className="mt-4 space-y-4 rounded-2xl bg-card p-4">
         <h2 className="font-bold">{tr("Данс цэнэглэх")}</h2>
         {noMethod ? (
-          <p className="text-sm text-muted-foreground">{tr("Төлбөр хүлээн авах арга тохируулаагүй байна. Админд хандана уу")}</p>
+          <p className="text-sm text-muted-foreground">
+            {tr(
+              "Төлбөр хүлээн авах арга тохируулаагүй байна. Админд хандана уу",
+            )}
+          </p>
         ) : (
           <>
             <Field label={tr("Дүн (₮)")}>
@@ -130,7 +160,10 @@ function DealerWallet() {
                     setAmount(String(a));
                     setQpayAmount(null);
                   }}
-                  className={cn("rounded-full px-3 py-1.5 text-xs font-bold", value === a ? "bg-primary text-white" : "bg-muted")}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-xs font-bold",
+                    value === a ? "bg-primary text-white" : "bg-muted",
+                  )}
                 >
                   {formatMoney(a)}
                 </button>
@@ -147,7 +180,9 @@ function DealerWallet() {
                   }}
                   className={cn(
                     "flex h-12 items-center justify-center gap-2 rounded-xl font-bold disabled:opacity-50",
-                    method === "qpay" ? "bg-primary text-white" : "bg-primary-soft text-primary",
+                    method === "qpay"
+                      ? "bg-primary text-white"
+                      : "bg-primary-soft text-primary",
                   )}
                 >
                   <QrCode className="size-5" />
@@ -164,7 +199,9 @@ function DealerWallet() {
                   }}
                   className={cn(
                     "flex h-12 items-center justify-center gap-2 rounded-xl font-bold disabled:opacity-50",
-                    method === "bank" ? "bg-primary text-white" : "bg-primary-soft text-primary",
+                    method === "bank"
+                      ? "bg-primary text-white"
+                      : "bg-primary-soft text-primary",
                   )}
                 >
                   <Landmark className="size-5" />
@@ -172,14 +209,23 @@ function DealerWallet() {
                 </button>
               )}
             </div>
-            {!valid && amount !== "" && <p className="text-xs text-destructive">{tr("Хамгийн багадаа 100₮")}</p>}
+            {!valid && amount !== "" && (
+              <p className="text-xs text-destructive">
+                {tr("Хамгийн багадаа 100₮")}
+              </p>
+            )}
           </>
         )}
       </section>
 
       {method === "qpay" && qpayAmount && (
         <div className="mt-4">
-          <QpayPanel key={qpayAmount} amount={qpayAmount} onPaid={onPaid} onClose={() => setMethod(null)} />
+          <QpayPanel
+            key={qpayAmount}
+            amount={qpayAmount}
+            onPaid={onPaid}
+            onClose={() => setMethod(null)}
+          />
         </div>
       )}
 
@@ -187,7 +233,10 @@ function DealerWallet() {
         <section className="mt-4 space-y-3 rounded-2xl bg-card p-4">
           <h2 className="font-bold">{tr("Дансаар шилжүүлэх")}</h2>
           <p className="text-sm text-muted-foreground">
-            {tr("Доорх данс руу {amount} шилжүүлээд «Шилжүүлсэн» товчийг дарна уу. Админ шалгаад дансанд тань оруулна.", { amount: formatMoney(value) })}
+            {tr(
+              "Доорх данс руу {amount} шилжүүлээд «Шилжүүлсэн» товчийг дарна уу. Админ шалгаад дансанд тань оруулна.",
+              { amount: formatMoney(value) },
+            )}
           </p>
           <dl className="divide-y divide-border rounded-xl bg-muted/60">
             {[
@@ -198,16 +247,33 @@ function DealerWallet() {
               [tr("Дүн"), String(value)],
             ].map(([label, v]) => (
               <div key={label} className="flex items-center gap-2 px-3 py-2.5">
-                <dt className="w-28 shrink-0 text-xs text-muted-foreground">{label}</dt>
-                <dd className="min-w-0 flex-1 truncate font-semibold">{label === tr("Дүн") ? formatMoney(v) : v}</dd>
-                <button type="button" onClick={() => copy(v)} aria-label={tr("Хуулах")} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-white">
+                <dt className="w-28 shrink-0 text-xs text-muted-foreground">
+                  {label}
+                </dt>
+                <dd className="min-w-0 flex-1 truncate font-semibold">
+                  {label === tr("Дүн") ? formatMoney(v) : v}
+                </dd>
+                <button
+                  type="button"
+                  onClick={() => copy(v)}
+                  aria-label={tr("Хуулах")}
+                  className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-white"
+                >
                   <Copy className="size-4" />
                 </button>
               </div>
             ))}
           </dl>
-          <Field label={tr("Гүйлгээний утга / тайлбар")} hint={tr("Шилжүүлэхдээ бичсэн утгаа оруулбал админ хурдан олно")}>
-            <input className={inputClass} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
+          <Field
+            label={tr("Гүйлгээний утга / тайлбар")}
+            hint={tr("Шилжүүлэхдээ бичсэн утгаа оруулбал админ хурдан олно")}
+          >
+            <input
+              className={inputClass}
+              value={note}
+              maxLength={500}
+              onChange={(e) => setNote(e.target.value)}
+            />
           </Field>
           <button
             type="button"
@@ -215,7 +281,11 @@ function DealerWallet() {
             disabled={sending || !valid}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
           >
-            {sending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" strokeWidth={3} />}
+            {sending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Check className="size-4" strokeWidth={3} />
+            )}
             {tr("Шилжүүлсэн")}
           </button>
         </section>

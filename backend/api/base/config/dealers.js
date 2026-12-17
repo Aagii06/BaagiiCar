@@ -18,7 +18,13 @@ const lookup = (req, res, next) => {
 // Массивыг давхардалгүй JSON болгож, эхнийхийг ганц утгын баганад хадгална
 const normalizeList = (body, listField, singleField, clean = (v) => v) => {
   if (body[listField] === undefined) return;
-  const list = [...new Set((body[listField] || []).map((v) => clean(String(v).trim())).filter(Boolean))];
+  const list = [
+    ...new Set(
+      (body[listField] || [])
+        .map((v) => clean(String(v).trim()))
+        .filter(Boolean),
+    ),
+  ];
   body[listField] = list.length ? JSON.stringify(list) : null;
   body[singleField] = list[0] || null;
 };
@@ -62,10 +68,7 @@ const customValidation = [
     .optional({ nullable: true })
     .isArray({ max: dealers.maxContacts })
     .withMessage(`И-мэйл ${dealers.maxContacts}-аас ихгүй байна`),
-  body("emails.*")
-    .trim()
-    .isEmail()
-    .withMessage("И-мэйл формат буруу байна"),
+  body("emails.*").trim().isEmail().withMessage("И-мэйл формат буруу байна"),
   // Дилер хэдэн ч салбартай байж болох тул хаягийн тоо хязгааргүй
   body("addresses")
     .optional({ nullable: true })

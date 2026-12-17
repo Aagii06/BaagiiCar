@@ -42,13 +42,18 @@ export interface MyMessage {
 
 /** The signed-in visitor's own messages, newest first. */
 export async function getMyMessages(token: string) {
-  const res = await apiFetch<ApiListResponse<MyMessage>>("/web/messages", { headers: { Authorization: `Bearer ${token}` } });
+  const res = await apiFetch<ApiListResponse<MyMessage>>("/web/messages", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   return res.data.rows;
 }
 
 /** Answers from the team / dealers the visitor hasn't opened yet, across all their messages. */
 export async function getUnreadCount(token: string) {
-  const res = await apiFetch<ApiItemResponse<{ count: number }>>("/web/messages/unread", { headers: { Authorization: `Bearer ${token}` } });
+  const res = await apiFetch<ApiItemResponse<{ count: number }>>(
+    "/web/messages/unread",
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
   return res.data.count;
 }
 

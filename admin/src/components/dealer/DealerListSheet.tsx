@@ -36,10 +36,12 @@ export default function DealerListSheet({
   const { dirty } = useDirty(draft);
   // The row being typed in: its format error waits until the user leaves it.
   const [focused, setFocused] = useState<number | null>(null);
-  const rowError = (value: string, i: number) => (value.trim() && i !== focused ? (cfg.rowError?.(value) ?? null) : null);
+  const rowError = (value: string, i: number) =>
+    value.trim() && i !== focused ? (cfg.rowError?.(value) ?? null) : null;
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !busy && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, onClose]);
@@ -71,7 +73,10 @@ export default function DealerListSheet({
   // Portaled out of the dealer form so Enter here saves this list, not the dealer.
   return createPortal(
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]" onClick={() => !busy && onClose()} />
+      <div
+        className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]"
+        onClick={() => !busy && onClose()}
+      />
       <form
         onSubmit={save}
         role="dialog"
@@ -84,32 +89,68 @@ export default function DealerListSheet({
           <h2 id="dealer-list-title" className="text-lg font-bold">
             {cfg.title}
           </h2>
-          <p className="text-xs text-muted-foreground">{cfg.hint}. {tr("Сумаар эрэмбэлнэ")}</p>
+          <p className="text-xs text-muted-foreground">
+            {cfg.hint}. {tr("Сумаар эрэмбэлнэ")}
+          </p>
         </div>
         <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-1">
           {draft.map((value, i) => {
             const rowProblem = rowError(value, i);
             return (
-              <div key={i} onFocus={() => setFocused(i)} onBlur={() => setFocused(null)}>
-                <OrderedRow index={i} count={draft.length} onMove={(dir) => move(i, dir)} onRemove={value.trim() ? () => setDraft(draft.filter((_, j) => j !== i)) : undefined}>
-                  {cfg.input(value, (v) => setDraft(draft.map((p, j) => (j === i ? v : p))), i)}
+              <div
+                key={i}
+                onFocus={() => setFocused(i)}
+                onBlur={() => setFocused(null)}
+              >
+                <OrderedRow
+                  index={i}
+                  count={draft.length}
+                  onMove={(dir) => move(i, dir)}
+                  onRemove={
+                    value.trim()
+                      ? () => setDraft(draft.filter((_, j) => j !== i))
+                      : undefined
+                  }
+                >
+                  {cfg.input(
+                    value,
+                    (v) => setDraft(draft.map((p, j) => (j === i ? v : p))),
+                    i,
+                  )}
                 </OrderedRow>
-                {rowProblem && <p className="mt-1 px-1 text-xs font-medium text-destructive">{rowProblem}</p>}
+                {rowProblem && (
+                  <p className="mt-1 px-1 text-xs font-medium text-destructive">
+                    {rowProblem}
+                  </p>
+                )}
               </div>
             );
           })}
           {(cfg.max === undefined || draft.length < cfg.max) && (
             // One row at a time: fill it in correctly before adding another.
-            <AddRowButton label={cfg.addLabel} disabled={draft.some((v) => !v.trim() || cfg.rowError?.(v))} onClick={() => setDraft([...draft, ""])} />
+            <AddRowButton
+              label={cfg.addLabel}
+              disabled={draft.some((v) => !v.trim() || cfg.rowError?.(v))}
+              onClick={() => setDraft([...draft, ""])}
+            />
           )}
         </div>
         <div className="shrink-0 px-5 pt-3">
           <FormError message={error} />
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={onClose} disabled={busy} className="h-12 flex-1 rounded-xl bg-muted font-bold hover:bg-border disabled:opacity-60">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={busy}
+              className="h-12 flex-1 rounded-xl bg-muted font-bold hover:bg-border disabled:opacity-60"
+            >
               {tr("Болих")}
             </button>
-            <button type="submit" disabled={busy || !dirty} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={busy || !dirty}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+            >
               {busy && <Loader2 className="size-4 animate-spin" />}
               {tr("Хадгалах")}
             </button>

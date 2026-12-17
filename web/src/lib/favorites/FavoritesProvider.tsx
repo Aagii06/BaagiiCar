@@ -1,8 +1,20 @@
 "use client";
 
-import { addFavorites, getFavoriteIds, removeFavorite } from "@/lib/api/favorites";
+import {
+  addFavorites,
+  getFavoriteIds,
+  removeFavorite,
+} from "@/lib/api/favorites";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 const STORAGE_KEY = "baagii_car_saved";
 
@@ -31,14 +43,22 @@ const FavoritesContext = createContext<FavoritesValue | null>(null);
 function readStored(): Stored {
   const empty = { ids: [], addedAt: Date.now() };
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Stored> | null;
-    const ids = Array.isArray(parsed?.ids) ? parsed.ids.filter((n): n is number => Number.isInteger(n)) : [];
+    const parsed = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? "null",
+    ) as Partial<Stored> | null;
+    const ids = Array.isArray(parsed?.ids)
+      ? parsed.ids.filter((n): n is number => Number.isInteger(n))
+      : [];
     const addedAt = typeof parsed?.addedAt === "number" ? parsed.addedAt : 0;
     if (!ids.length || Date.now() - addedAt > TTL_MS) {
       localStorage.removeItem(STORAGE_KEY);
       return empty;
     }
-    return { ids, addedAt, owner: typeof parsed?.owner === "number" ? parsed.owner : undefined };
+    return {
+      ids,
+      addedAt,
+      owner: typeof parsed?.owner === "number" ? parsed.owner : undefined,
+    };
   } catch {
     return empty;
   }
@@ -46,7 +66,8 @@ function readStored(): Stored {
 
 function writeStored(value: Stored) {
   try {
-    if (value.ids.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    if (value.ids.length)
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
     // storage blocked — the heart still works for this visit
@@ -66,8 +87,9 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   const save = useCallback(
-    (next: Set<number>) => writeStored({ ids: [...next], addedAt: addedAt.current, owner: userId }),
-    [userId]
+    (next: Set<number>) =>
+      writeStored({ ids: [...next], addedAt: addedAt.current, owner: userId }),
+    [userId],
   );
 
   // Read after mount (so the server render and first client render match), and again on sign-in / sign-out.
@@ -76,8 +98,14 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     const stored = readStored();
     addedAt.current = stored.addedAt;
-    const local = stored.owner === userId ? stored.ids : stored.owner === undefined && userId ? stored.ids : [];
-    if (stored.owner !== undefined && stored.owner !== userId) writeStored({ ids: [], addedAt: 0 });
+    const local =
+      stored.owner === userId
+        ? stored.ids
+        : stored.owner === undefined && userId
+          ? stored.ids
+          : [];
+    if (stored.owner !== undefined && stored.owner !== userId)
+      writeStored({ ids: [], addedAt: 0 });
 
     Promise.resolve().then(() => {
       if (cancelled) return;
@@ -88,7 +116,10 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
     if (token && userId) {
       // A guest list (no owner) is handed to the account; the account's own copy just refreshes.
       const guestIds = stored.owner === undefined ? stored.ids : [];
-      (guestIds.length ? addFavorites(guestIds, token) : getFavoriteIds(token)).then(
+      (guestIds.length
+        ? addFavorites(guestIds, token)
+        : getFavoriteIds(token)
+      ).then(
         (serverIds) => {
           if (cancelled) return;
           const next = new Set(serverIds);
@@ -96,7 +127,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
           setIds(next);
           setReady(true);
         },
-        () => !cancelled && setReady(true)
+        () => !cancelled && setReady(true),
       );
     }
 
@@ -127,17 +158,28 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
         });
       apply(adding);
       // Signed in: keep the account in step; undo the heart if the server refused.
-      if (token) (adding ? addFavorites([id], token) : removeFavorite(id, token)).catch(() => apply(!adding));
+      if (token)
+        (adding ? addFavorites([id], token) : removeFavorite(id, token)).catch(
+          () => apply(!adding),
+        );
     },
-    [ids, token, save]
+    [ids, token, save],
   );
 
-  const value = useMemo(() => ({ ids, ready, isFavorite: (id: number) => ids.has(id), toggle }), [ids, ready, toggle]);
-  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
+  const value = useMemo(
+    () => ({ ids, ready, isFavorite: (id: number) => ids.has(id), toggle }),
+    [ids, ready, toggle],
+  );
+  return (
+    <FavoritesContext.Provider value={value}>
+      {children}
+    </FavoritesContext.Provider>
+  );
 }
 
 export function useFavorites() {
   const ctx = useContext(FavoritesContext);
-  if (!ctx) throw new Error("useFavorites must be used inside <FavoritesProvider>");
+  if (!ctx)
+    throw new Error("useFavorites must be used inside <FavoritesProvider>");
   return ctx;
 }

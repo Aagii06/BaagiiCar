@@ -60,7 +60,10 @@ export default function CarPicker({
   const [take, setTake] = useState(PAGE);
   const [f, setF] = useState<Filters>({});
   const brands = useApi(getBrands);
-  const models = useApi(() => (f.brand ? getModels(f.brand) : Promise.resolve([])), String(f.brand ?? ""));
+  const models = useApi(
+    () => (f.brand ? getModels(f.brand) : Promise.resolve([])),
+    String(f.brand ?? ""),
+  );
   const dealers = useApi(getDealers);
   const filter = (next: Filters) => {
     setF((prev) => ({ ...prev, ...next }));
@@ -101,13 +104,16 @@ export default function CarPicker({
         featuredFirst: true,
         pageSize: take,
       }),
-    `${text}|${f.brand}|${f.model}|${f.dealer}|${f.price}|${take}`
+    `${text}|${f.brand}|${f.model}|${f.dealer}|${f.price}|${take}`,
   );
   const list = cars.data?.rows ?? [];
   const more = (cars.data?.count ?? 0) > list.length;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -119,7 +125,9 @@ export default function CarPicker({
           <h2 id="car-picker-title" className="text-lg font-bold">
             {title}
           </h2>
-          {counter != null && <span className="text-sm text-muted-foreground">{counter}</span>}
+          {counter != null && (
+            <span className="text-sm text-muted-foreground">{counter}</span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -142,7 +150,15 @@ export default function CarPicker({
             />
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <Select value={f.brand ?? ""} onChange={(e) => filter({ brand: num(e.target.value), model: undefined })} aria-label={t("Үйлдвэр")} loading={brands.loading} className="h-10 px-3 text-sm">
+            <Select
+              value={f.brand ?? ""}
+              onChange={(e) =>
+                filter({ brand: num(e.target.value), model: undefined })
+              }
+              aria-label={t("Үйлдвэр")}
+              loading={brands.loading}
+              className="h-10 px-3 text-sm"
+            >
               <option value="">{t("Бүх үйлдвэр")}</option>
               {brands.data?.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -165,7 +181,13 @@ export default function CarPicker({
                 </option>
               ))}
             </Select>
-            <Select value={f.dealer ?? ""} onChange={(e) => filter({ dealer: num(e.target.value) })} aria-label={t("Дилер")} loading={dealers.loading} className="h-10 px-3 text-sm">
+            <Select
+              value={f.dealer ?? ""}
+              onChange={(e) => filter({ dealer: num(e.target.value) })}
+              aria-label={t("Дилер")}
+              loading={dealers.loading}
+              className="h-10 px-3 text-sm"
+            >
               <option value="">{t("Бүх дилер")}</option>
               {dealers.data?.rows.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -173,17 +195,37 @@ export default function CarPicker({
                 </option>
               ))}
             </Select>
-            <Select value={f.price ?? ""} onChange={(e) => filter({ price: num(e.target.value) })} aria-label={t("Үнэ")} className="h-10 px-3 text-sm">
+            <Select
+              value={f.price ?? ""}
+              onChange={(e) => filter({ price: num(e.target.value) })}
+              aria-label={t("Үнэ")}
+              className="h-10 px-3 text-sm"
+            >
               <option value="">{t("Бүх үнэ")}</option>
               {PRICES.map((p, i) => (
                 <option key={i} value={i}>
-                  {!p.min ? t("{n} сая хүртэл", { n: p.max }) : !p.max ? t("{n} сая +", { n: p.min }) : t("{a} – {b} сая", { a: p.min, b: p.max })}
+                  {!p.min
+                    ? t("{n} сая хүртэл", { n: p.max })
+                    : !p.max
+                      ? t("{n} сая +", { n: p.min })
+                      : t("{a} – {b} сая", { a: p.min, b: p.max })}
                 </option>
               ))}
             </Select>
           </div>
           {filtered && (
-            <button type="button" onClick={() => filter({ brand: undefined, model: undefined, dealer: undefined, price: undefined })} className="mt-2 text-xs font-semibold text-muted-foreground hover:text-destructive">
+            <button
+              type="button"
+              onClick={() =>
+                filter({
+                  brand: undefined,
+                  model: undefined,
+                  dealer: undefined,
+                  price: undefined,
+                })
+              }
+              className="mt-2 text-xs font-semibold text-muted-foreground hover:text-destructive"
+            >
               {t("Цэвэрлэх")}
             </button>
           )}
@@ -193,9 +235,13 @@ export default function CarPicker({
           {cars.loading && !cars.data ? (
             <RowsSkeleton count={6} />
           ) : cars.error ? (
-            <p className="px-3 py-10 text-center text-sm text-destructive">{cars.error.message}</p>
+            <p className="px-3 py-10 text-center text-sm text-destructive">
+              {cars.error.message}
+            </p>
           ) : !list.length ? (
-            <p className="px-3 py-10 text-center text-sm text-muted-foreground">{t("Тохирох зар олдсонгүй")}</p>
+            <p className="px-3 py-10 text-center text-sm text-muted-foreground">
+              {t("Тохирох зар олдсонгүй")}
+            </p>
           ) : (
             <ul>
               {list.map((c) => {
@@ -209,27 +255,54 @@ export default function CarPicker({
                       aria-pressed={onUnpick ? added : undefined}
                       className="group flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-muted disabled:hover:bg-transparent"
                     >
-                      <CarImage id={c.id} image={c.image} bodyType={c.body_type_name} size="thumb" className="h-14 w-20 shrink-0 rounded-lg" artClassName="w-12" />
+                      <CarImage
+                        id={c.id}
+                        image={c.image}
+                        bodyType={c.body_type_name}
+                        size="thumb"
+                        className="h-14 w-20 shrink-0 rounded-lg"
+                        artClassName="w-12"
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">
                           {carTitle(c, t)}
-                          {c.manufactured_year ? <span className="font-normal text-muted-foreground"> · {c.manufactured_year}</span> : null}
+                          {c.manufactured_year ? (
+                            <span className="font-normal text-muted-foreground">
+                              {" "}
+                              · {c.manufactured_year}
+                            </span>
+                          ) : null}
                         </span>
                         <span className="mt-0.5 block text-xs text-muted-foreground">
                           {c.is_featured ? (
-                            <span className="mr-1.5 rounded-full bg-success-soft px-1.5 py-px text-[10px] font-bold text-success">{t("Онцлох")}</span>
+                            <span className="mr-1.5 rounded-full bg-success-soft px-1.5 py-px text-[10px] font-bold text-success">
+                              {t("Онцлох")}
+                            </span>
                           ) : null}
-                          <span className="font-bold text-primary">{formatPriceShort(c.price, t)}</span>
-                          {c.mileage != null && ` · ${t("{n} км", { n: formatNumber(c.mileage) })}`}
+                          <span className="font-bold text-primary">
+                            {formatPriceShort(c.price, t)}
+                          </span>
+                          {c.mileage != null &&
+                            ` · ${t("{n} км", { n: formatNumber(c.mileage) })}`}
                         </span>
                       </span>
                       <span
                         className={cn(
                           "grid size-9 shrink-0 place-items-center rounded-full",
-                          added ? cn("bg-success-soft text-success", onUnpick && "group-hover:bg-destructive-soft group-hover:text-destructive") : "border-[1.5px] border-primary text-primary"
+                          added
+                            ? cn(
+                                "bg-success-soft text-success",
+                                onUnpick &&
+                                  "group-hover:bg-destructive-soft group-hover:text-destructive",
+                              )
+                            : "border-[1.5px] border-primary text-primary",
                         )}
                       >
-                        {added ? <Check className="size-4" /> : <Plus className="size-4" />}
+                        {added ? (
+                          <Check className="size-4" />
+                        ) : (
+                          <Plus className="size-4" />
+                        )}
                       </span>
                     </button>
                   </li>
@@ -245,7 +318,14 @@ export default function CarPicker({
               aria-busy={cars.loading}
               className="mx-2 mt-2 flex h-10 w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-xl bg-muted text-sm font-bold hover:bg-border disabled:cursor-wait"
             >
-              {cars.loading ? <Loader2 aria-label={t("Цааш үзэх")} className="size-4 animate-spin text-primary" /> : t("Цааш үзэх")}
+              {cars.loading ? (
+                <Loader2
+                  aria-label={t("Цааш үзэх")}
+                  className="size-4 animate-spin text-primary"
+                />
+              ) : (
+                t("Цааш үзэх")
+              )}
             </button>
           )}
         </div>

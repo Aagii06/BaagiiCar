@@ -31,14 +31,21 @@ module.exports.add = async (req, res) => {
   const customerId = req.loggedUser?.id ?? 0;
   try {
     const existing = await cars.findAll({
-      where: { id: { [op.in]: [...new Set(req.body.car_ids)] }, deleted_at: { [op.is]: null } },
+      where: {
+        id: { [op.in]: [...new Set(req.body.car_ids)] },
+        deleted_at: { [op.is]: null },
+      },
       attributes: ["id"],
       raw: true,
     });
     const at = moment().utcOffset("+0800").format("YYYY-MM-DD HH:mm:ss");
     if (existing.length)
       await favorites.bulkCreate(
-        existing.map((c) => ({ customer_id: customerId, car_id: c.id, created_at: at })),
+        existing.map((c) => ({
+          customer_id: customerId,
+          car_id: c.id,
+          created_at: at,
+        })),
         { ignoreDuplicates: true },
       );
     result.success = true;
@@ -54,7 +61,9 @@ module.exports.add = async (req, res) => {
 module.exports.remove = async (req, res) => {
   let result = { success: false, data: null, message: "Амжилттай" };
   try {
-    await favorites.destroy({ where: { customer_id: req.loggedUser?.id ?? 0, car_id: req.params.carId } });
+    await favorites.destroy({
+      where: { customer_id: req.loggedUser?.id ?? 0, car_id: req.params.carId },
+    });
     result.success = true;
     return res.status(200).json(result);
   } catch (error) {

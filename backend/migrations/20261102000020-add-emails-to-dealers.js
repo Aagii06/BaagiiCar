@@ -6,7 +6,10 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("dealers", "emails", { type: Sequelize.TEXT, after: "email" });
+    await queryInterface.addColumn("dealers", "emails", {
+      type: Sequelize.TEXT,
+      after: "email",
+    });
     await queryInterface.sequelize.query(`
       UPDATE dealers SET emails = JSON_ARRAY(email)
       WHERE email IS NOT NULL AND email <> ''

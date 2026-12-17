@@ -65,9 +65,14 @@ module.exports = (sequelize, DataTypes) => {
   users.beforeSave(async (data, options) => {
     // Дугаар солигдвол дахин баталгаажуулна. ADMIN-аас бусад нь хугацаандаа баталгаажуулаагүй бол блоклогдоно;
     // админ блокоос гаргавал (blocked → active) дахин шинэ хугацаа өгнө.
-    if (!data.isNewRecord && data.changed("phonenumber") && !data.changed("phone_verified_at"))
+    if (
+      !data.isNewRecord &&
+      data.changed("phonenumber") &&
+      !data.changed("phone_verified_at")
+    )
       data.phone_verified_at = null;
-    if (data.role === roles.admin || data.phone_verified_at) data.phone_verify_deadline = null;
+    if (data.role === roles.admin || data.phone_verified_at)
+      data.phone_verify_deadline = null;
     else if (
       !data.phone_verify_deadline ||
       data.changed("phonenumber") ||
@@ -78,16 +83,30 @@ module.exports = (sequelize, DataTypes) => {
 
     // Бүртгэлтэй хэрэглэгчийг (DEALER г.м.) шууд ADMIN болгохгүй - устгасны дараа (status = deleted)
     // ижил дугаараар админаар бүртгэхэд тэр бүртгэл нь сэргэж ADMIN болно (api/users/controller.js)
-    if (!data.isNewRecord && data.changed("role") && data.role === roles.admin && data.previous("status") !== "deleted")
+    if (
+      !data.isNewRecord &&
+      data.changed("role") &&
+      data.role === roles.admin &&
+      data.previous("status") !== "deleted"
+    )
       throw "Бүртгэлтэй хэрэглэгчийг админ болгох боломжгүй. Устгаад дахин админаар бүртгэнэ үү";
 
     // ADMIN эрхтэй хэрэглэгч maxAdmins-аас хэтрэхгүй
-    if (data.role === roles.admin && data.status !== "deleted" && (data.isNewRecord || data.changed("role") || data.changed("status"))) {
+    if (
+      data.role === roles.admin &&
+      data.status !== "deleted" &&
+      (data.isNewRecord || data.changed("role") || data.changed("status"))
+    ) {
       const admins = await users.count({
-        where: { role: roles.admin, status: { [Op.ne]: "deleted" }, ...(data.id && { id: { [Op.ne]: data.id } }) },
+        where: {
+          role: roles.admin,
+          status: { [Op.ne]: "deleted" },
+          ...(data.id && { id: { [Op.ne]: data.id } }),
+        },
         transaction: options.transaction,
       });
-      if (admins >= maxAdmins) throw `Админ эрхтэй хэрэглэгч ${maxAdmins}-аас олон байж болохгүй`;
+      if (admins >= maxAdmins)
+        throw `Админ эрхтэй хэрэглэгч ${maxAdmins}-аас олон байж болохгүй`;
     }
     // Зөвхөн нууц үг өөрчлөгдсөн үед hash хийнэ (давхар hash хийхээс сэргийлнэ)
     if (data.password && data.changed("password")) {

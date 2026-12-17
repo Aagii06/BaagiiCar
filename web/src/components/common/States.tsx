@@ -6,17 +6,35 @@ import { cn } from "@/lib/utils";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn("size-6 animate-spin text-primary", className)} />;
+  return (
+    <Loader2 className={cn("size-6 animate-spin text-primary", className)} />
+  );
 }
 
-export function ErrorState({ message, onRetry, className }: { message: string; onRetry?: () => void; className?: string }) {
+export function ErrorState({
+  message,
+  onRetry,
+  className,
+}: {
+  message: string;
+  onRetry?: () => void;
+  className?: string;
+}) {
   const { t } = useI18n();
   return (
-    <div className={cn("flex flex-col items-center gap-3 rounded-2xl bg-card px-6 py-12 text-center", className)}>
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-2xl bg-card px-6 py-12 text-center",
+        className,
+      )}
+    >
       <AlertCircle className="size-8 text-destructive" />
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       {onRetry && (
-        <button onClick={onRetry} className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-bold hover:bg-muted">
+        <button
+          onClick={onRetry}
+          className="rounded-xl border-[1.5px] border-foreground px-4 py-2 text-sm font-bold hover:bg-muted"
+        >
           {t("Дахин оролдох")}
         </button>
       )}
@@ -36,9 +54,16 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-2xl bg-card px-6 py-14 text-center", className)}>
+    <div
+      className={cn(
+        "flex flex-col items-center gap-2 rounded-2xl bg-card px-6 py-14 text-center",
+        className,
+      )}
+    >
       <p className="font-bold">{title}</p>
-      {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
+      {description && (
+        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+      )}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );
@@ -93,14 +118,38 @@ export function PageSkeleton() {
 }
 
 /** Rows of a car picker / dealer menu: car thumb or round avatar, two lines. */
-export function RowsSkeleton({ count = 5, thumb = "car", className }: { count?: number; thumb?: "car" | "avatar"; className?: string }) {
+export function RowsSkeleton({
+  count = 5,
+  thumb = "car",
+  className,
+}: {
+  count?: number;
+  thumb?: "car" | "avatar";
+  className?: string;
+}) {
   return (
     <div className={cn("animate-pulse", className)} aria-hidden>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={cn("flex items-center gap-3", thumb === "car" ? "p-2" : "px-4 py-2.5")}>
-          <div className={cn("shrink-0 bg-muted", thumb === "car" ? "h-14 w-20 rounded-lg" : "size-10 rounded-full")} />
+        <div
+          key={i}
+          className={cn(
+            "flex items-center gap-3",
+            thumb === "car" ? "p-2" : "px-4 py-2.5",
+          )}
+        >
+          <div
+            className={cn(
+              "shrink-0 bg-muted",
+              thumb === "car" ? "h-14 w-20 rounded-lg" : "size-10 rounded-full",
+            )}
+          />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className={cn("h-3.5 rounded bg-muted", ["w-3/5", "w-1/2", "w-2/3"][i % 3])} />
+            <div
+              className={cn(
+                "h-3.5 rounded bg-muted",
+                ["w-3/5", "w-1/2", "w-2/3"][i % 3],
+              )}
+            />
             <div className="h-3 w-1/3 rounded bg-muted" />
           </div>
         </div>
@@ -112,19 +161,31 @@ export function RowsSkeleton({ count = 5, thumb = "car", className }: { count?: 
 /** Placeholder tiles for the brand / dealer logo rows while they load. */
 export function TileRowSkeleton({ count = 10 }: { count?: number }) {
   return Array.from({ length: count }, (_, i) => (
-    <div key={i} className="size-16 shrink-0 animate-pulse rounded-xl bg-card md:size-[72px]">
+    <div
+      key={i}
+      className="size-16 shrink-0 animate-pulse rounded-xl bg-card md:size-[72px]"
+    >
       <div className="m-3 h-[calc(100%-1.5rem)] rounded-md bg-muted" />
     </div>
   ));
 }
 
 /** Grey placeholder grid shown while car lists load. */
-export function CardGridSkeleton({ count = 6, className }: { count?: number; className?: string }) {
+export function CardGridSkeleton({
+  count = 6,
+  className,
+}: {
+  count?: number;
+  className?: string;
+}) {
   return (
     <div className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {Array.from({ length: count }, (_, i) => (
         // Same shape as CarCard: a compact row on phones, the tall card from sm up.
-        <div key={i} className="flex animate-pulse gap-3 rounded-2xl bg-card p-2.5 sm:flex-col sm:gap-0 sm:p-3">
+        <div
+          key={i}
+          className="flex animate-pulse gap-3 rounded-2xl bg-card p-2.5 sm:flex-col sm:gap-0 sm:p-3"
+        >
           <div className="aspect-[4/3] w-[42%] max-w-44 shrink-0 self-start rounded-xl bg-muted sm:w-auto sm:max-w-none" />
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="h-4 w-3/4 rounded bg-muted sm:mt-4 sm:w-2/3" />

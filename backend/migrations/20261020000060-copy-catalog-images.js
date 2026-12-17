@@ -18,7 +18,8 @@ module.exports = {
       await fs.promises.mkdir(target(folder), { recursive: true });
       for (const file of await fs.promises.readdir(source(folder))) {
         const to = path.join(target(folder), file);
-        if (!fs.existsSync(to)) await fs.promises.copyFile(path.join(source(folder), file), to);
+        if (!fs.existsSync(to))
+          await fs.promises.copyFile(path.join(source(folder), file), to);
       }
     }
   },

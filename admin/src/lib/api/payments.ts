@@ -22,8 +22,20 @@ export interface PaymentInfo {
 
 export interface PaymentSettings {
   renew_price: number;
-  bank: { enabled: boolean; bank_name: string; account_name: string; account_number: string; iban: string };
-  qpay: { enabled: boolean; sandbox: boolean; username: string; has_password: boolean; invoice_code: string };
+  bank: {
+    enabled: boolean;
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    iban: string;
+  };
+  qpay: {
+    enabled: boolean;
+    sandbox: boolean;
+    username: string;
+    has_password: boolean;
+    invoice_code: string;
+  };
 }
 
 export type PaymentSettingsInput = Omit<PaymentSettings, "qpay"> & {
@@ -76,49 +88,97 @@ export interface QpayInvoice {
 }
 
 export async function getPaymentInfo() {
-  return (await apiFetch<ApiItemResponse<PaymentInfo>>("/api/payments/info")).data;
+  return (await apiFetch<ApiItemResponse<PaymentInfo>>("/api/payments/info"))
+    .data;
 }
 
 export async function getPaymentSettings() {
-  return (await apiFetch<ApiItemResponse<PaymentSettings>>("/api/payments/settings")).data;
+  return (
+    await apiFetch<ApiItemResponse<PaymentSettings>>("/api/payments/settings")
+  ).data;
 }
 
 export async function savePaymentSettings(body: PaymentSettingsInput) {
-  return (await apiFetch<ApiItemResponse<PaymentSettings>>("/api/payments/settings", { method: "PUT", body })).data;
+  return (
+    await apiFetch<ApiItemResponse<PaymentSettings>>("/api/payments/settings", {
+      method: "PUT",
+      body,
+    })
+  ).data;
 }
 
-export async function listTransactions(query: { dealer_id?: number; status?: TxStatus; limit?: number; offset?: number } = {}) {
+export async function listTransactions(
+  query: {
+    dealer_id?: number;
+    status?: TxStatus;
+    limit?: number;
+    offset?: number;
+  } = {},
+) {
   const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(query)) if (v !== undefined) params.set(k, String(v));
+  for (const [k, v] of Object.entries(query))
+    if (v !== undefined) params.set(k, String(v));
   const qs = params.toString();
-  return (await apiFetch<ApiItemResponse<{ rows: Transaction[]; count: number }>>(`/api/payments/transactions${qs ? `?${qs}` : ""}`)).data;
+  return (
+    await apiFetch<ApiItemResponse<{ rows: Transaction[]; count: number }>>(
+      `/api/payments/transactions${qs ? `?${qs}` : ""}`,
+    )
+  ).data;
 }
 
 export async function getDealerBalances() {
-  return (await apiFetch<ApiItemResponse<DealerBalance[]>>("/api/payments/balances")).data;
+  return (
+    await apiFetch<ApiItemResponse<DealerBalance[]>>("/api/payments/balances")
+  ).data;
 }
 
 /** A dealer tops up their own balance; an admin passes `dealerId` to bill that dealer. */
 export async function createTopupInvoice(amount: number, dealerId?: number) {
-  return (await apiFetch<ApiItemResponse<QpayInvoice>>("/api/payments/topup/qpay", { method: "POST", body: { amount, dealer_id: dealerId } })).data;
+  return (
+    await apiFetch<ApiItemResponse<QpayInvoice>>("/api/payments/topup/qpay", {
+      method: "POST",
+      body: { amount, dealer_id: dealerId },
+    })
+  ).data;
 }
 
 export async function checkTopupInvoice(id: number) {
-  return (await apiFetch<ApiItemResponse<{ paid: boolean; balance: number }>>("/api/payments/topup/qpay/check", { method: "POST", body: { id } })).data;
+  return (
+    await apiFetch<ApiItemResponse<{ paid: boolean; balance: number }>>(
+      "/api/payments/topup/qpay/check",
+      { method: "POST", body: { id } },
+    )
+  ).data;
 }
 
 export async function requestBankTopup(amount: number, note: string) {
-  await apiFetch("/api/payments/topup/bank", { method: "POST", body: { amount, note } });
+  await apiFetch("/api/payments/topup/bank", {
+    method: "POST",
+    body: { amount, note },
+  });
 }
 
 export async function approveTopup(id: number) {
-  await apiFetch("/api/payments/transactions/approve", { method: "POST", body: { id } });
+  await apiFetch("/api/payments/transactions/approve", {
+    method: "POST",
+    body: { id },
+  });
 }
 
 export async function rejectTopup(id: number, reason: string) {
-  await apiFetch("/api/payments/transactions/reject", { method: "POST", body: { id, reason } });
+  await apiFetch("/api/payments/transactions/reject", {
+    method: "POST",
+    body: { id, reason },
+  });
 }
 
-export async function adjustBalance(dealer_id: number, amount: number, note: string) {
-  await apiFetch("/api/payments/adjust", { method: "POST", body: { dealer_id, amount, note } });
+export async function adjustBalance(
+  dealer_id: number,
+  amount: number,
+  note: string,
+) {
+  await apiFetch("/api/payments/adjust", {
+    method: "POST",
+    body: { dealer_id, amount, note },
+  });
 }

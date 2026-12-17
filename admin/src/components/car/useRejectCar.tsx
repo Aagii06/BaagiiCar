@@ -39,7 +39,13 @@ export function useRejectCar() {
 }
 
 /** The admin's note on a returned ad, shown on its preview and edit pages. */
-export function RejectNote({ car, className }: { car: Car; className?: string }) {
+export function RejectNote({
+  car,
+  className,
+}: {
+  car: Car;
+  className?: string;
+}) {
   if (car.status !== "rejected" || !car.reject_reason) return null;
   return (
     <div className={className}>
@@ -48,8 +54,12 @@ export function RejectNote({ car, className }: { car: Car; className?: string })
           <Undo2 className="size-4" />
           {tr("Буцаасан шалтгаан")}
         </p>
-        <p className="mt-1 whitespace-pre-line text-sm text-foreground">{car.reject_reason}</p>
-        <p className="mt-1.5 text-xs text-muted-foreground">{tr("Эзэн нь засаад хадгалахад дахин батлуулахаар илгээгдэнэ.")}</p>
+        <p className="mt-1 whitespace-pre-line text-sm text-foreground">
+          {car.reject_reason}
+        </p>
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          {tr("Эзэн нь засаад хадгалахад дахин батлуулахаар илгээгдэнэ.")}
+        </p>
       </div>
     </div>
   );

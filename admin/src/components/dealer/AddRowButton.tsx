@@ -1,7 +1,15 @@
 import { Plus } from "lucide-react";
 
 /** Dashed "+ …" button that appends an empty row in `DealerListSheet`. */
-export default function AddRowButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
+export default function AddRowButton({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"

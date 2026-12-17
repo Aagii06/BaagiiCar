@@ -7,7 +7,10 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsTo(customers, { as: "customer", foreignKey: "customer_id" });
       this.belongsTo(users, { as: "user", foreignKey: "user_id" });
       this.belongsTo(cars, { as: "car", foreignKey: "car_id" });
-      this.hasMany(chatMessages, { as: "messages", foreignKey: "conversation_id" });
+      this.hasMany(chatMessages, {
+        as: "messages",
+        foreignKey: "conversation_id",
+      });
     }
   }
 

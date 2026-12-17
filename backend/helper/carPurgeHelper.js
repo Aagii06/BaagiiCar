@@ -20,14 +20,27 @@ const imageSizes = ["icon_", "thumb_", "grid_", ""];
 const removeImages = async (names) => {
   const dir = path.join(__dirname, "../public/uploads/cars");
   for (const name of names)
-    for (const prefix of imageSizes) await fs.promises.rm(path.join(dir, prefix + name), { force: true }).catch(console.log);
+    for (const prefix of imageSizes)
+      await fs.promises
+        .rm(path.join(dir, prefix + name), { force: true })
+        .catch(console.log);
 };
 
 module.exports.runCarPurge = async () => {
   try {
     const stale = await cars.findAll({
-      where: { status: carStatuses.deleted, deleted_at: { [op.ne]: null, [op.lt]: purgeDeadline() } },
-      attributes: ["id", "code", "user_id", "dealer_id", "deleted_by", "deleted_at"],
+      where: {
+        status: carStatuses.deleted,
+        deleted_at: { [op.ne]: null, [op.lt]: purgeDeadline() },
+      },
+      attributes: [
+        "id",
+        "code",
+        "user_id",
+        "dealer_id",
+        "deleted_by",
+        "deleted_at",
+      ],
       raw: true,
     });
     const at = format(now());
@@ -40,7 +53,10 @@ module.exports.runCarPurge = async () => {
           raw: true,
           transaction: t,
         });
-        await allFiles.destroy({ where: { object_name: "cars", data_id: car.id }, transaction: t });
+        await allFiles.destroy({
+          where: { object_name: "cars", data_id: car.id },
+          transaction: t,
+        });
         await cars.destroy({ where: { id: car.id }, transaction: t });
         await saveLog(
           {
@@ -57,10 +73,14 @@ module.exports.runCarPurge = async () => {
         await removeImages(files.map((f) => f.generated_name).filter(Boolean));
       } catch (error) {
         await t.rollback();
-        console.log(`car purge: зар ${car.id} устгаж чадсангүй:`, error?.message || error);
+        console.log(
+          `car purge: зар ${car.id} устгаж чадсангүй:`,
+          error?.message || error,
+        );
       }
     }
-    if (stale.length) console.log(`car purge: ${stale.length} зар бүр мөсөн устлаа`);
+    if (stale.length)
+      console.log(`car purge: ${stale.length} зар бүр мөсөн устлаа`);
   } catch (error) {
     console.log("runCarPurge failed:", error);
   }

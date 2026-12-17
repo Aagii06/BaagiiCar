@@ -1,7 +1,10 @@
 "use client";
 
 import { Field, inputClass, PhoneInput } from "@/components/common/Field";
-import ReCaptcha, { RECAPTCHA_SITE_KEY, type ReCaptchaHandle } from "@/components/common/ReCaptcha";
+import ReCaptcha, {
+  RECAPTCHA_SITE_KEY,
+  type ReCaptchaHandle,
+} from "@/components/common/ReCaptcha";
 import { sendFeedback } from "@/lib/api/feedbacks";
 import { displayName, useAuth } from "@/lib/auth/AuthProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -50,7 +53,12 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
   const captcha = useRef<ReCaptchaHandle>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captchaOk = !RECAPTCHA_SITE_KEY || !!captchaToken;
-  const canSend = !busy && captchaOk && car.trim().length > 0 && Number(price) > 0 && phone.length === 8;
+  const canSend =
+    !busy &&
+    captchaOk &&
+    car.trim().length > 0 &&
+    Number(price) > 0 &&
+    phone.length === 8;
 
   const send = async () => {
     if (!canSend) return;
@@ -63,10 +71,16 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
           phonenumber: phone,
           email: "",
           // Always in Mongolian: the admin reads it.
-          message: [`Үнийн санал: ${price} сая ₮`, `Машин: ${car.trim()}`, note.trim()].filter(Boolean).join("\n"),
+          message: [
+            `Үнийн санал: ${price} сая ₮`,
+            `Машин: ${car.trim()}`,
+            note.trim(),
+          ]
+            .filter(Boolean)
+            .join("\n"),
           recaptchaToken: captchaToken ?? "",
         },
-        token
+        token,
       );
       setSent(true);
     } catch (err) {
@@ -79,7 +93,10 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 text-foreground sm:items-center sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 text-foreground sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       <section
         role="dialog"
         aria-modal="true"
@@ -91,7 +108,12 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
           <h2 id="price-offer-title" className="text-lg font-bold">
             {t("Үнийн санал")}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t("Хаах")} className="-m-2 grid size-10 place-items-center rounded-full hover:bg-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("Хаах")}
+            className="-m-2 grid size-10 place-items-center rounded-full hover:bg-muted"
+          >
             <X className="size-5" />
           </button>
         </div>
@@ -99,9 +121,15 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
           <>
             <p className="flex items-start gap-2 text-sm font-semibold">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-              {t("Үнийн санал илгээгдлээ. Бид {phone} дугаарт холбогдоно.", { phone })}
+              {t("Үнийн санал илгээгдлээ. Бид {phone} дугаарт холбогдоно.", {
+                phone,
+              })}
             </p>
-            <button type="button" onClick={onClose} className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-white hover:bg-primary-hover">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-white hover:bg-primary-hover"
+            >
               {t("Хаах")}
             </button>
           </>
@@ -113,28 +141,59 @@ function PriceOfferDialog({ onClose }: { onClose: () => void }) {
               send();
             }}
           >
-            <p className="text-sm text-muted-foreground">{t("Сонирхсон машин, санал болгох үнээ үлдээгээрэй. Бид тантай холбогдоно.")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t(
+                "Сонирхсон машин, санал болгох үнээ үлдээгээрэй. Бид тантай холбогдоно.",
+              )}
+            </p>
             <Field label={t("Машин")}>
-              <input value={car} onChange={(e) => setCar(e.target.value)} maxLength={200} placeholder="Toyota Prius 2015" autoFocus className={inputClass} />
+              <input
+                value={car}
+                onChange={(e) => setCar(e.target.value)}
+                maxLength={200}
+                placeholder="Toyota Prius 2015"
+                autoFocus
+                className={inputClass}
+              />
             </Field>
             <Field label={t("Үнэ (сая ₮)")}>
               <input
                 value={price}
-                onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}
+                onChange={(e) =>
+                  setPrice(e.target.value.replace(/[^\d.]/g, ""))
+                }
                 inputMode="decimal"
                 placeholder="35"
                 className={inputClass}
               />
             </Field>
             <Field label={t("Утасны дугаар")}>
-              <PhoneInput value={phone} onChange={setPhone} placeholder="00000000" autoComplete="tel" />
+              <PhoneInput
+                value={phone}
+                onChange={setPhone}
+                placeholder="00000000"
+                autoComplete="tel"
+              />
             </Field>
             <Field label={t("Нэмэлт тайлбар")}>
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} className={`${inputClass} h-auto py-3`} />
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={1000}
+                rows={3}
+                className={`${inputClass} h-auto py-3`}
+              />
             </Field>
             <ReCaptcha ref={captcha} onChange={setCaptchaToken} />
-            {error && <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">{error}</p>}
-            <button disabled={!canSend} className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+            {error && (
+              <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+            <button
+              disabled={!canSend}
+              className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+            >
               {busy ? t("Илгээж байна…") : t("Илгээх")}
             </button>
           </form>

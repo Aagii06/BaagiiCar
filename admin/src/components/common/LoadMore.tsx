@@ -15,13 +15,21 @@ export default function LoadMore({ onMore }: { onMore: () => void }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && onMoreRef.current(), { rootMargin: "300px" });
+    const io = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && onMoreRef.current(),
+      { rootMargin: "300px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={ref} role="status" aria-label={tr("Ачаалж байна")} className="flex justify-center py-4">
+    <div
+      ref={ref}
+      role="status"
+      aria-label={tr("Ачаалж байна")}
+      className="flex justify-center py-4"
+    >
       <Spinner className="size-5" />
     </div>
   );

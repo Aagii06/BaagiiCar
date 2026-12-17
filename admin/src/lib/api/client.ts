@@ -47,11 +47,12 @@ function statusMessage(status: number) {
 // tells them apart via `success`, so that flag is checked with `response.ok`.
 export async function apiFetch<T>(
   path: string,
-  { body, auth = true, headers, ...options }: RequestOptions = {}
+  { body, auth = true, headers, ...options }: RequestOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
-  if (!isForm && body !== undefined) requestHeaders.set("Content-Type", "application/json");
+  if (!isForm && body !== undefined)
+    requestHeaders.set("Content-Type", "application/json");
 
   if (auth) {
     const token = getAuthToken();
@@ -63,10 +64,15 @@ export async function apiFetch<T>(
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers: requestHeaders,
-      body: isForm ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm
+        ? (body as FormData)
+        : body !== undefined
+          ? JSON.stringify(body)
+          : undefined,
     });
   } catch (err) {
-    if (err instanceof TypeError) throw new ApiError(0, tr("Сервертэй холбогдож чадсангүй"));
+    if (err instanceof TypeError)
+      throw new ApiError(0, tr("Сервертэй холбогдож чадсангүй"));
     throw err;
   }
 
@@ -75,17 +81,26 @@ export async function apiFetch<T>(
   const refreshed = response.headers.get("X-Refresh-Token");
   if (auth && refreshed) replaceAuthToken(refreshed);
 
-  const isJson = response.headers.get("content-type")?.includes("application/json");
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
   const data = isJson ? await response.json() : undefined;
 
   if (!response.ok || data?.success === false) {
     if (auth && response.status === 401) {
       clearSession();
-      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
+      if (typeof window !== "undefined")
+        window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
     }
     // express-validator failures come as `{ type: "validation", errors: [{ field, message }] }`.
-    const firstError = Array.isArray(data?.errors) ? data.errors[0]?.message : undefined;
-    throw new ApiError(response.status, data?.message || firstError || statusMessage(response.status), data?.data);
+    const firstError = Array.isArray(data?.errors)
+      ? data.errors[0]?.message
+      : undefined;
+    throw new ApiError(
+      response.status,
+      data?.message || firstError || statusMessage(response.status),
+      data?.data,
+    );
   }
 
   return data as T;

@@ -11,7 +11,9 @@ module.exports = {
   async up(queryInterface) {
     const { ADMIN_PHONENUMBER, ADMIN_PASSWORD } = process.env;
     if (!ADMIN_PHONENUMBER || !ADMIN_PASSWORD) {
-      console.log("ADMIN_PHONENUMBER / ADMIN_PASSWORD тохируулаагүй тул админ үүсгэсэнгүй");
+      console.log(
+        "ADMIN_PHONENUMBER / ADMIN_PASSWORD тохируулаагүй тул админ үүсгэсэнгүй",
+      );
       return;
     }
 
@@ -20,7 +22,9 @@ module.exports = {
       { replacements: [ADMIN_PHONENUMBER] },
     );
     if (existing.length) {
-      console.log(`${ADMIN_PHONENUMBER} дугаартай хэрэглэгч бүртгэлтэй тул алгаслаа`);
+      console.log(
+        `${ADMIN_PHONENUMBER} дугаартай хэрэглэгч бүртгэлтэй тул алгаслаа`,
+      );
       return;
     }
 

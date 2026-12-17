@@ -20,7 +20,14 @@ interface Picked {
   bags: Location[];
 }
 
-const EMPTY: Picked = { aimagId: null, soumId: null, bagId: null, detail: "", soums: [], bags: [] };
+const EMPTY: Picked = {
+  aimagId: null,
+  soumId: null,
+  bagId: null,
+  detail: "",
+  soums: [],
+  bags: [],
+};
 
 /** Reads a saved address back into the selects; one typed in before the picker lands in the detail field whole. */
 async function parse(value: string, aimags: Location[]): Promise<Picked> {
@@ -29,19 +36,41 @@ async function parse(value: string, aimags: Location[]): Promise<Picked> {
   if (!aimag) return { ...EMPTY, detail: value };
   const soums = await getAreas(aimag.id);
   const soum = soums.find((s) => s.name === parts[1]);
-  if (!soum) return { ...EMPTY, aimagId: aimag.id, soums, detail: parts.slice(1).join(SEP) };
+  if (!soum)
+    return {
+      ...EMPTY,
+      aimagId: aimag.id,
+      soums,
+      detail: parts.slice(1).join(SEP),
+    };
   const bags = await getAreas(soum.id);
   const bag = bags.find((b) => b.name === parts[2]);
-  return { aimagId: aimag.id, soumId: soum.id, bagId: bag?.id ?? null, detail: parts.slice(bag ? 3 : 2).join(SEP), soums, bags };
+  return {
+    aimagId: aimag.id,
+    soumId: soum.id,
+    bagId: bag?.id ?? null,
+    detail: parts.slice(bag ? 3 : 2).join(SEP),
+    soums,
+    bags,
+  };
 }
 
-const nameOf = (list: Location[], id: number | null) => list.find((a) => a.id === id)?.name;
+const nameOf = (list: Location[], id: number | null) =>
+  list.find((a) => a.id === id)?.name;
 
 /**
  * An address picked from the locations tree — Аймаг/Нийслэл → Сум/Дүүрэг → Баг/Хороо — with the rest typed in
  * under it. `value` is the address as one line; `onChange` gets `""` until the aimag and soum are picked (bag and detail are optional).
  */
-export default function AddressPicker({ value, onChange, index }: { value: string; onChange: (value: string) => void; index: number }) {
+export default function AddressPicker({
+  value,
+  onChange,
+  index,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  index: number;
+}) {
   const [aimags, setAimags] = useState<Location[]>([]);
   const [picked, setPicked] = useState<Picked>(EMPTY);
   // What this picker last sent up: a different `value` was set from outside (rows reordered or removed).
@@ -57,7 +86,9 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
   const soum = nameOf(soums, soumId);
   const bag = nameOf(bags, bagId);
   const complete = Boolean(aimag && soum);
-  const line = complete ? [aimag, soum, bag, detail.trim()].filter(Boolean).join(SEP) : "";
+  const line = complete
+    ? [aimag, soum, bag, detail.trim()].filter(Boolean).join(SEP)
+    : "";
   const partial = !complete && Boolean(aimagId || detail.trim());
 
   // A new (empty) row starts on Улаанбаатар, as most branches are there.
@@ -68,10 +99,12 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
         setAimags(list);
         if (!startedEmpty.current) return;
         startedEmpty.current = false;
-        const ub = list.find((a) => a.name.replace(/\s+/g, "").toLowerCase() === "улаанбаатар");
+        const ub = list.find(
+          (a) => a.name.replace(/\s+/g, "").toLowerCase() === "улаанбаатар",
+        );
         if (ub) pickAimag(ub.id);
       },
-      () => setAimags([])
+      () => setAimags([]),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
@@ -86,9 +119,12 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
     if (value === sent.current) return;
     sent.current = value;
     let live = true;
-    (value ? getAreas(null).then((all) => parse(value, all)) : Promise.resolve(EMPTY)).then(
+    (value
+      ? getAreas(null).then((all) => parse(value, all))
+      : Promise.resolve(EMPTY)
+    ).then(
       (next) => live && setPicked(next),
-      () => live && setPicked({ ...EMPTY, detail: value })
+      () => live && setPicked({ ...EMPTY, detail: value }),
     );
     return () => {
       live = false;
@@ -114,8 +150,17 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
   const idOf = (v: string) => (v ? Number(v) : null);
 
   return (
-    <div role="group" aria-label={tr("Хаяг {n}", { n: index + 1 })} className="space-y-2">
-      <Select title={tr("Аймаг / Нийслэл")} value={aimagId ?? ""} onChange={(e) => pickAimag(idOf(e.target.value))} valueLabel={aimag ?? tr("Аймаг / Нийслэл")}>
+    <div
+      role="group"
+      aria-label={tr("Хаяг {n}", { n: index + 1 })}
+      className="space-y-2"
+    >
+      <Select
+        title={tr("Аймаг / Нийслэл")}
+        value={aimagId ?? ""}
+        onChange={(e) => pickAimag(idOf(e.target.value))}
+        valueLabel={aimag ?? tr("Аймаг / Нийслэл")}
+      >
         <option value="">{tr("Аймаг / Нийслэл")}</option>
         {aimags.map((a) => (
           <option key={a.id} value={a.id}>
@@ -123,7 +168,13 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
           </option>
         ))}
       </Select>
-      <Select title={tr("Сум / Дүүрэг")} value={soumId ?? ""} disabled={!aimagId} onChange={(e) => pickSoum(idOf(e.target.value))} valueLabel={soum ?? tr("Сум / Дүүрэг")}>
+      <Select
+        title={tr("Сум / Дүүрэг")}
+        value={soumId ?? ""}
+        disabled={!aimagId}
+        onChange={(e) => pickSoum(idOf(e.target.value))}
+        valueLabel={soum ?? tr("Сум / Дүүрэг")}
+      >
         <option value="">{tr("Сум / Дүүрэг")}</option>
         {soums.map((s) => (
           <option key={s.id} value={s.id}>
@@ -135,7 +186,9 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
         title={tr("Баг / Хороо")}
         value={bagId ?? ""}
         disabled={!soumId || bags.length === 0}
-        onChange={(e) => setPicked((p) => ({ ...p, bagId: idOf(e.target.value) }))}
+        onChange={(e) =>
+          setPicked((p) => ({ ...p, bagId: idOf(e.target.value) }))
+        }
         valueLabel={bag ?? tr("Баг / Хороо")}
       >
         <option value="">{tr("Баг / Хороо")}</option>
@@ -155,7 +208,11 @@ export default function AddressPicker({ value, onChange, index }: { value: strin
         placeholder={tr("Дэлгэрэнгүй хаяг (байр, орц, тоот…)")}
       />
       {/* Until it's complete the row saves as empty, i.e. is dropped. */}
-      {partial && <p className="px-1 text-xs text-muted-foreground">{tr("Аймаг/нийслэл, сум/дүүргээ заавал сонгоно уу")}</p>}
+      {partial && (
+        <p className="px-1 text-xs text-muted-foreground">
+          {tr("Аймаг/нийслэл, сум/дүүргээ заавал сонгоно уу")}
+        </p>
+      )}
     </div>
   );
 }

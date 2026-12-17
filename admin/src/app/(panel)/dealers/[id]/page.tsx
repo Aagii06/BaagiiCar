@@ -3,7 +3,11 @@
 import DealerForm, { DEALER_FORM_ID } from "@/components/dealer/DealerForm";
 import DealerView from "@/components/dealer/DealerView";
 import DealerWalletSection from "@/components/dealer/DealerWalletSection";
-import { EmptyState, ErrorState, FormSkeleton } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  FormSkeleton,
+} from "@/components/common/States";
 import { DetailHeader } from "@/components/layout/PageHeader";
 import { getDealer } from "@/lib/api/admin";
 import { useApi } from "@/lib/useApi";
@@ -33,7 +37,10 @@ function DealerDetail() {
   const editing = isNew || editParam;
   const viewHref = withFrom(`/dealers/${id}`, from);
   const editHref = `/dealers/${id}?edit=1${from ? `&from=${from}` : ""}`;
-  const data = useApi(() => (isNew ? Promise.resolve(null) : getDealer(id)), `${id}:${editing}`); // refetched on view ↔ edit, so a save shows up
+  const data = useApi(
+    () => (isNew ? Promise.resolve(null) : getDealer(id)),
+    `${id}:${editing}`,
+  ); // refetched on view ↔ edit, so a save shows up
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const formShown = isNew || (data.data && data.data.status !== "deleted");
@@ -47,7 +54,12 @@ function DealerDetail() {
         aside={
           formShown &&
           (!editing ? (
-            <Link href={editHref} aria-label={tr("Засах")} title={tr("Засах")} className="grid size-10 place-items-center rounded-xl bg-primary text-white hover:bg-primary-hover">
+            <Link
+              href={editHref}
+              aria-label={tr("Засах")}
+              title={tr("Засах")}
+              className="grid size-10 place-items-center rounded-xl bg-primary text-white hover:bg-primary-hover"
+            >
               <Pencil className="size-4" />
             </Link>
           ) : (
@@ -59,13 +71,22 @@ function DealerDetail() {
               title={saveLabel}
               className="grid size-10 place-items-center rounded-xl bg-primary text-white hover:bg-primary-hover disabled:opacity-60"
             >
-              {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+              {saving ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Save className="size-4" />
+              )}
             </button>
           ))
         }
       />
       {isNew ? (
-        <DealerForm dealer={null} listHref={listHref} onBusyChange={setSaving} onDirtyChange={setDirty} />
+        <DealerForm
+          dealer={null}
+          listHref={listHref}
+          onBusyChange={setSaving}
+          onDirtyChange={setDirty}
+        />
       ) : data.loading && !data.data ? (
         <FormSkeleton sections={[7]} />
       ) : data.error ? (
@@ -73,13 +94,25 @@ function DealerDetail() {
       ) : !data.data || data.data.status === "deleted" ? (
         <EmptyState title={tr("Дилер олдсонгүй")} />
       ) : editing ? (
-        <DealerForm key={data.data.id} dealer={data.data} listHref={listHref} savedHref={viewHref} onBusyChange={setSaving} onDirtyChange={setDirty} />
+        <DealerForm
+          key={data.data.id}
+          dealer={data.data}
+          listHref={listHref}
+          savedHref={viewHref}
+          onBusyChange={setSaving}
+          onDirtyChange={setDirty}
+        />
       ) : (
         <DealerView
           key={data.data.id}
           dealer={data.data}
           onChanged={data.reload}
-          wallet={<DealerWalletSection dealerId={data.data.id} dealerName={data.data.name} />}
+          wallet={
+            <DealerWalletSection
+              dealerId={data.data.id}
+              dealerName={data.data.name}
+            />
+          }
         />
       )}
     </>

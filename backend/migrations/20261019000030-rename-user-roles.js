@@ -10,10 +10,12 @@ const mapping = [
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    for (const [from, to] of mapping) await queryInterface.bulkUpdate("users", { role: to }, { role: from });
+    for (const [from, to] of mapping)
+      await queryInterface.bulkUpdate("users", { role: to }, { role: from });
   },
 
   async down(queryInterface) {
-    for (const [from, to] of mapping) await queryInterface.bulkUpdate("users", { role: from }, { role: to });
+    for (const [from, to] of mapping)
+      await queryInterface.bulkUpdate("users", { role: from }, { role: to });
   },
 };

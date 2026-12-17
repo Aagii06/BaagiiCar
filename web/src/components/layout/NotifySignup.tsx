@@ -1,6 +1,12 @@
 "use client";
 
-import { getPushKey, subscribeEmail, subscribePush, unsubscribePush, verifyEmail } from "@/lib/api/subscriptions";
+import {
+  getPushKey,
+  subscribeEmail,
+  subscribePush,
+  unsubscribePush,
+  verifyEmail,
+} from "@/lib/api/subscriptions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { Bell, BellOff, CheckCircle2, Loader2 } from "lucide-react";
@@ -8,7 +14,8 @@ import { useEffect, useState } from "react";
 
 const fieldClass =
   "h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-dark-2 px-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-primary";
-const buttonClass = "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60";
+const buttonClass =
+  "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60";
 
 /** Email → 6-digit code → confirmed. Listings then arrive as a periodic digest. Styled for a dark background. */
 export function EmailSignup() {
@@ -91,7 +98,11 @@ export function EmailSignup() {
             });
           }}
         >
-          <p className="text-xs text-white/70">{t("{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.", { email })}</p>
+          <p className="text-xs text-white/70">
+            {t("{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.", {
+              email,
+            })}
+          </p>
           <div className="flex gap-2">
             <input
               value={code}
@@ -103,28 +114,46 @@ export function EmailSignup() {
               aria-label={t("Баталгаажуулах код")}
               className={cn(fieldClass, "tracking-[0.3em]")}
             />
-            <button disabled={busy || code.length !== 6} className={buttonClass}>
+            <button
+              disabled={busy || code.length !== 6}
+              className={buttonClass}
+            >
               {busy && <Loader2 className="size-4 animate-spin" />}
               {t("Баталгаажуулах")}
             </button>
           </div>
           <div className="flex gap-4 text-xs font-semibold">
-            <button type="button" onClick={() => setStep("email")} className="text-white/60 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setStep("email")}
+              className="text-white/60 hover:text-white"
+            >
               {t("← Имэйл солих")}
             </button>
-            <button type="button" onClick={requestCode} disabled={busy || cooldown > 0} className="text-primary disabled:opacity-60">
-              {cooldown > 0 ? t("Код дахин авах ({n})", { n: cooldown }) : t("Код дахин авах")}
+            <button
+              type="button"
+              onClick={requestCode}
+              disabled={busy || cooldown > 0}
+              className="text-primary disabled:opacity-60"
+            >
+              {cooldown > 0
+                ? t("Код дахин авах ({n})", { n: cooldown })
+                : t("Код дахин авах")}
             </button>
           </div>
         </form>
       )}
-      {error && <p className="mt-2 text-xs font-medium text-[#ff8a80]">{error}</p>}
+      {error && (
+        <p className="mt-2 text-xs font-medium text-[#ff8a80]">{error}</p>
+      )}
     </div>
   );
 }
 
 function urlBase64ToUint8Array(base64: string) {
-  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4))
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
   const raw = atob(padded);
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
@@ -141,7 +170,11 @@ export function usePush() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    if (
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !("Notification" in window)
+    ) {
       Promise.resolve().then(() => setState("unsupported"));
       return;
     }
@@ -149,7 +182,15 @@ export function usePush() {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then((reg) => reg.pushManager.getSubscription())
-        .then((sub) => setState(sub ? "on" : Notification.permission === "denied" ? "denied" : "off"))
+        .then((sub) =>
+          setState(
+            sub
+              ? "on"
+              : Notification.permission === "denied"
+                ? "denied"
+                : "off",
+          ),
+        )
         .catch(() => setState("unsupported"));
     check();
     window.addEventListener(PUSH_CHANGED, check);
@@ -170,7 +211,10 @@ export function usePush() {
       const key = await getPushKey();
       if (!key) throw new Error(t("Мэдэгдэл одоогоор боломжгүй байна"));
       const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(key),
+      });
       await subscribePush(sub.toJSON());
       setState("on");
       changed();
@@ -215,7 +259,9 @@ function PushToggle() {
       {state === "denied" ? (
         <p className="flex items-center gap-2 text-xs text-white/60">
           <BellOff className="size-4" />
-          {t("Хөтөч дээр мэдэгдэл хаалттай байна. Хөтчийн тохиргооноос зөвшөөрнө үү.")}
+          {t(
+            "Хөтөч дээр мэдэгдэл хаалттай байна. Хөтчийн тохиргооноос зөвшөөрнө үү.",
+          )}
         </p>
       ) : (
         <button
@@ -223,14 +269,24 @@ function PushToggle() {
           disabled={state === "loading"}
           className={cn(
             "flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold disabled:opacity-60",
-            state === "on" ? "bg-dark-2 text-white hover:bg-white/15" : "bg-white text-dark hover:bg-white/90"
+            state === "on"
+              ? "bg-dark-2 text-white hover:bg-white/15"
+              : "bg-white text-dark hover:bg-white/90",
           )}
         >
-          {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : state === "on" ? <BellOff className="size-4" /> : <Bell className="size-4" />}
+          {state === "loading" ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : state === "on" ? (
+            <BellOff className="size-4" />
+          ) : (
+            <Bell className="size-4" />
+          )}
           {state === "on" ? t("Мэдэгдэл унтраах") : t("Хөтчийн мэдэгдэл асаах")}
         </button>
       )}
-      {error && <p className="mt-2 text-xs font-medium text-[#ff8a80]">{error}</p>}
+      {error && (
+        <p className="mt-2 text-xs font-medium text-[#ff8a80]">{error}</p>
+      )}
     </div>
   );
 }
@@ -241,8 +297,12 @@ export default function NotifySignup() {
   return (
     <div className="grid gap-6 rounded-2xl bg-white/5 p-5 md:grid-cols-[1fr_1.2fr_auto] md:items-center md:p-6">
       <div>
-        <p className="font-display text-xl font-bold">{t("Шинэ зарын мэдээлэл")}</p>
-        <p className="mt-1 text-sm text-white/70">{t("Шинээр орсон машинуудыг цаг алдалгүй мэдээрэй.")}</p>
+        <p className="font-display text-xl font-bold">
+          {t("Шинэ зарын мэдээлэл")}
+        </p>
+        <p className="mt-1 text-sm text-white/70">
+          {t("Шинээр орсон машинуудыг цаг алдалгүй мэдээрэй.")}
+        </p>
       </div>
       <EmailSignup />
       <PushToggle />

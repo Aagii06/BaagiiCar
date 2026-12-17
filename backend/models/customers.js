@@ -7,7 +7,10 @@ module.exports = (sequelize, DataTypes) => {
   class customers extends Sequelize.Model {
     static associate({ favorites, conversations }) {
       this.hasMany(favorites, { as: "favorites", foreignKey: "customer_id" });
-      this.hasMany(conversations, { as: "conversations", foreignKey: "customer_id" });
+      this.hasMany(conversations, {
+        as: "conversations",
+        foreignKey: "customer_id",
+      });
     }
   }
 
@@ -45,7 +48,11 @@ module.exports = (sequelize, DataTypes) => {
 
   // Дугаар солигдвол дахин баталгаажуулна; хугацаандаа баталгаажуулаагүй бол устна
   customers.beforeSave((data) => {
-    if (!data.isNewRecord && data.changed("phonenumber") && !data.changed("phone_verified_at"))
+    if (
+      !data.isNewRecord &&
+      data.changed("phonenumber") &&
+      !data.changed("phone_verified_at")
+    )
       data.phone_verified_at = null;
     if (data.phone_verified_at) data.phone_verify_deadline = null;
     else if (!data.phone_verify_deadline || data.changed("phonenumber"))

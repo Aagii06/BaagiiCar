@@ -18,10 +18,16 @@ export function formatPrice(value: string | number | null | undefined, t: T) {
 }
 
 /** "45.5 сая₮" — compact price for cards. */
-export function formatPriceShort(value: string | number | null | undefined, t: T) {
+export function formatPriceShort(
+  value: string | number | null | undefined,
+  t: T,
+) {
   const n = toNumber(value);
   if (!n) return t("Үнэ тохирно");
-  if (n >= 1_000_000) return t("{n} сая₮", { n: Number((n / 1_000_000).toFixed(1)).toLocaleString("en-US") });
+  if (n >= 1_000_000)
+    return t("{n} сая₮", {
+      n: Number((n / 1_000_000).toFixed(1)).toLocaleString("en-US"),
+    });
   return formatPrice(n, t);
 }
 
@@ -39,7 +45,10 @@ export function timeAgo(value: string | null | undefined, t: T) {
   if (!value) return "";
   const date = new Date(value.replace(" ", "T") + "+08:00");
   if (Number.isNaN(date.getTime())) return "";
-  const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+  const minutes = Math.max(
+    0,
+    Math.round((Date.now() - date.getTime()) / 60000),
+  );
   if (minutes < 1) return t("саяхан");
   if (minutes < 60) return t("{n} минутын өмнө", { n: minutes });
   const hours = Math.round(minutes / 60);
@@ -50,7 +59,10 @@ export function timeAgo(value: string | null | undefined, t: T) {
 }
 
 /** Two-letter avatar text; `from: "start"` takes the first two words (dealers), else the last two. */
-export function initials(name: string | null | undefined, from: "start" | "end" = "end") {
+export function initials(
+  name: string | null | undefined,
+  from: "start" | "end" = "end",
+) {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "?";
   return (from === "start" ? parts.slice(0, 2) : parts.slice(-2))
@@ -59,7 +71,13 @@ export function initials(name: string | null | undefined, from: "start" | "end" 
     .toUpperCase();
 }
 
-const TINTS = ["bg-tint-blue", "bg-tint-peach", "bg-tint-mint", "bg-tint-lavender", "bg-tint-rose"];
+const TINTS = [
+  "bg-tint-blue",
+  "bg-tint-peach",
+  "bg-tint-mint",
+  "bg-tint-lavender",
+  "bg-tint-rose",
+];
 
 /** Stable card tint per car, like the design's pastel image wells. */
 export function tintFor(id: number) {

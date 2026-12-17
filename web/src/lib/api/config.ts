@@ -1,9 +1,13 @@
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5011").replace(/\/$/, "");
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5011"
+).replace(/\/$/, "");
 
 /** Admin panel: `next dev` → local admin, builds → production; override with NEXT_PUBLIC_ADMIN_URL. */
 export const ADMIN_URL =
   process.env.NEXT_PUBLIC_ADMIN_URL ||
-  (process.env.NODE_ENV === "production" ? "https://admin.cardealer.mn/" : "http://localhost:3881/");
+  (process.env.NODE_ENV === "production"
+    ? "https://admin.cardealer.mn/"
+    : "http://localhost:3881/");
 
 /**
  * Uploaded images (cars, brands, body types, dealers, users) are kept in four sizes, each fit into a square box:
@@ -13,7 +17,11 @@ export const ADMIN_URL =
  */
 export type ImageSize = "icon" | "thumb" | "grid" | "full";
 
-export function uploadUrl(fileName: string | null | undefined, size: ImageSize = "full", folder = "cars") {
+export function uploadUrl(
+  fileName: string | null | undefined,
+  size: ImageSize = "full",
+  folder = "cars",
+) {
   if (!fileName) return null;
   if (/^https?:\/\//.test(fileName)) return fileName;
   const prefix = size === "full" || /\.svg$/i.test(fileName) ? "" : `${size}_`;
@@ -27,7 +35,11 @@ export function originalImage(url: string | null | undefined) {
 }
 
 /** Brand logos, body-type icons, dealer logos, profile photos: the DB keeps only the file name, stored in `<backend>/uploads/<folder>`; absolute URLs pass through. */
-export function catalogImage(fileName: string | null | undefined, folder: "brands" | "bodyTypes" | "dealers" | "users", size: ImageSize = "full") {
+export function catalogImage(
+  fileName: string | null | undefined,
+  folder: "brands" | "bodyTypes" | "dealers" | "users",
+  size: ImageSize = "full",
+) {
   return uploadUrl(fileName?.trim(), size, folder);
 }
 

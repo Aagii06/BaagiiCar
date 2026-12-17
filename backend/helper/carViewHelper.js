@@ -12,7 +12,13 @@ const format = (m) => m.utcOffset("+0800").format("YYYY-MM-DD HH:mm:ss");
 
 // Proxy (nginx) ард бол X-Forwarded-For-ийн эхний хаяг жинхэнэ хэрэглэгчийнх
 const clientIp = (req) =>
-  (req.headers["x-forwarded-for"]?.split(",")[0] || req.socket?.remoteAddress || "").trim().slice(0, 45) || null;
+  (
+    req.headers["x-forwarded-for"]?.split(",")[0] ||
+    req.socket?.remoteAddress ||
+    ""
+  )
+    .trim()
+    .slice(0, 45) || null;
 
 /**
  * Зар (type "view") эсвэл утасны дугаар (type "phone") үзсэнийг тоолно.
@@ -28,11 +34,17 @@ module.exports.countCarView = async (req, carId, type) => {
 
   if (Date.now() - lastCleanup > CLEANUP_MS) {
     lastCleanup = Date.now();
-    carViews.destroy({ where: { created_at: { [op.lt]: since } } }).catch(console.log);
+    carViews
+      .destroy({ where: { created_at: { [op.lt]: since } } })
+      .catch(console.log);
   }
 
   // Нэвтэрсэн бол зөвхөн өөрийнх нь бүртгэл: нэг IP-аас өөр customer орвол тоологдоно
-  const who = customerId ? { customer_id: customerId } : ip ? { customer_id: null, ip } : null;
+  const who = customerId
+    ? { customer_id: customerId }
+    : ip
+      ? { customer_id: null, ip }
+      : null;
   if (!who) return false;
 
   const seen = await carViews.findOne({
@@ -41,13 +53,24 @@ module.exports.countCarView = async (req, carId, type) => {
   });
   if (seen) return false;
 
-  await carViews.create({ car_id: carId, customer_id: customerId, ip, type, created_at: format(now) });
+  await carViews.create({
+    car_id: carId,
+    customer_id: customerId,
+    ip,
+    type,
+    created_at: format(now),
+  });
   const column = type === "phone" ? "phone_view_count" : "view_count";
   await cars.increment(column, { where: { id: carId } });
   // Өдрийн тоо (Самбарын "Өнөөдөр хамгийн их ..."): өдөрт нэг мөр, байвал нэмнэ
   await sequelize.query(
     `INSERT INTO carDailyStats (car_id, date, ${column}) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE ${column} = ${column} + 1`,
-    { replacements: [carId, now.clone().utcOffset("+0800").format("YYYY-MM-DD")] },
+    {
+      replacements: [
+        carId,
+        now.clone().utcOffset("+0800").format("YYYY-MM-DD"),
+      ],
+    },
   );
   return true;
 };

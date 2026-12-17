@@ -68,17 +68,29 @@ router.route("/otp-send").post(otpSendValidation, otpSend);
 router.route("/otp-login").post(otpLoginValidation, byAndAt, otpLogin);
 // Имэйл + нэг удаагийн кодоор нэвтрэх
 router.route("/email-otp-send").post(emailOtpSendValidation, emailOtpSend);
-router.route("/email-otp-login").post(emailOtpLoginValidation, byAndAt, emailOtpLogin);
+router
+  .route("/email-otp-login")
+  .post(emailOtpLoginValidation, byAndAt, emailOtpLogin);
 router.route("/register").post(registerValidation, byAndAt, register);
 // Нэвтэрсэн хэрэглэгч имэйлээ солих: шинэ хаяг руу код → кодоор баталгаажуулна
-router.route("/email-change/send").post(protect, emailOtpSendValidation, emailChangeSend);
-router.route("/email-change/verify").post(protect, emailOtpLoginValidation, byAndAt, emailChangeVerify);
+router
+  .route("/email-change/send")
+  .post(protect, emailOtpSendValidation, emailChangeSend);
+router
+  .route("/email-change/verify")
+  .post(protect, emailOtpLoginValidation, byAndAt, emailChangeVerify);
 // Нэвтэрсэн хэрэглэгч бүртгэлтэй утсаа SMS кодоор баталгаажуулах
 router.route("/phone-verify/send").post(protect, phoneVerifySend);
-router.route("/phone-verify/confirm").post(protect, phoneVerifyValidation, byAndAt, phoneVerifyConfirm);
+router
+  .route("/phone-verify/confirm")
+  .post(protect, phoneVerifyValidation, byAndAt, phoneVerifyConfirm);
 // Нэвтэрсэн хэрэглэгч дугаараа солих: шинэ дугаар руу SMS код → кодоор баталгаажсаны дараа л солигдоно
-router.route("/phone-change/send").post(protect, otpSendValidation, phoneChangeSend);
-router.route("/phone-change/verify").post(protect, otpLoginValidation, byAndAt, phoneChangeVerify);
+router
+  .route("/phone-change/send")
+  .post(protect, otpSendValidation, phoneChangeSend);
+router
+  .route("/phone-change/verify")
+  .post(protect, otpLoginValidation, byAndAt, phoneChangeVerify);
 router.route("/logout").post(protect, logout);
 router.route("/get-user-data").post(protect, getUserData);
 router
@@ -86,7 +98,11 @@ router
   .post(protect, changePasswordValidation, byAndAt, changePassword);
 
 // Өөрийн нууц үг солих: хуучин нууц үг шалгаад бүртгэлтэй имэйл рүү код → кодоор баталгаажсаны дараа л солигдоно
-router.route("/password-change/send").post(protect, passwordChangeSendValidation, passwordChangeSend);
-router.route("/password-change/verify").post(protect, passwordChangeVerifyValidation, byAndAt, passwordChangeVerify);
+router
+  .route("/password-change/send")
+  .post(protect, passwordChangeSendValidation, passwordChangeSend);
+router
+  .route("/password-change/verify")
+  .post(protect, passwordChangeVerifyValidation, byAndAt, passwordChangeVerify);
 
 module.exports = router;

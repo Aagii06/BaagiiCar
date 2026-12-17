@@ -10,7 +10,11 @@ function DealersInner() {
   const sp = useSearchParams();
   const id = Number(sp.get("d"));
   const page = Math.max(Number(sp.get("page")) || 1, 1);
-  return Number.isInteger(id) && id > 0 ? <DealerDetail id={id} page={page} /> : <DealerList />;
+  return Number.isInteger(id) && id > 0 ? (
+    <DealerDetail id={id} page={page} />
+  ) : (
+    <DealerList />
+  );
 }
 
 export default function DealersPage() {

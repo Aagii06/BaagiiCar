@@ -1,6 +1,10 @@
 const path = require("path");
 const formidable = require("formidable");
-const { MAX_UPLOAD_BYTES, TOO_LARGE_MESSAGE, isTooLarge } = require("../helper/fileHelper");
+const {
+  MAX_UPLOAD_BYTES,
+  TOO_LARGE_MESSAGE,
+  isTooLarge,
+} = require("../helper/fileHelper");
 
 module.exports.extractFormData = async (req, res, next) => {
   const form = formidable({
@@ -28,7 +32,10 @@ module.exports.extractFormData = async (req, res, next) => {
     });
   }).catch(function (error) {
     console.error({ promiseError: error });
-    res.status(200).json({ success: false, message: isTooLarge(error) ? TOO_LARGE_MESSAGE : "Алдаа" });
+    res.status(200).json({
+      success: false,
+      message: isTooLarge(error) ? TOO_LARGE_MESSAGE : "Алдаа",
+    });
     return false;
   });
 

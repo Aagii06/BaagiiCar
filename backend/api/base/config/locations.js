@@ -4,7 +4,8 @@ const { isAdmin } = require("../../../middleware/auth");
 
 // parent_id-аар шүүгээгүй бол зөвхөн аймаг/нийслэлийг буцаана (сум, баг нь parent_id-аар)
 const list = (req, res, next) => {
-  if (!req.query.filter?.includes("parent_id")) req.where.push({ parent_id: null });
+  if (!req.query.filter?.includes("parent_id"))
+    req.where.push({ parent_id: null });
   next();
 };
 

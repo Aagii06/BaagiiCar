@@ -3,11 +3,21 @@
 import CarForm, { CAR_FORM_ID } from "@/components/car/CarForm";
 import DealerPicker from "@/components/car/DealerPicker";
 import Stepper from "@/components/common/Stepper";
-import { EmptyState, ErrorState, FormSkeleton } from "@/components/common/States";
+import {
+  EmptyState,
+  ErrorState,
+  FormSkeleton,
+} from "@/components/common/States";
 import { useConfirm } from "@/components/common/Confirm";
 import { errorMessage, useToast } from "@/components/common/Toast";
 import { DetailHeader } from "@/components/layout/PageHeader";
-import { getCar, getCarFiles, getDealers, setHidden, type PhotoItem } from "@/lib/api/admin";
+import {
+  getCar,
+  getCarFiles,
+  getDealers,
+  setHidden,
+  type PhotoItem,
+} from "@/lib/api/admin";
 import type { Dealer } from "@/lib/api/types";
 import { uploadUrl } from "@/lib/api/config";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -27,7 +37,12 @@ import { tr } from "@/lib/i18n/translations";
  */
 /** Admin's new-ad steps; the form adds the same list after "Дилер" (dealers start at Мэдээлэл). */
 /** A function so the labels follow the current language. */
-const newAdSteps = () => [tr("Дилер"), tr("Мэдээлэл"), tr("Зураг"), tr("Нийтлэх")];
+const newAdSteps = () => [
+  tr("Дилер"),
+  tr("Мэдээлэл"),
+  tr("Зураг"),
+  tr("Нийтлэх"),
+];
 /** Statuses a dealer's save turns back into "pending" (backend `resubmitStatuses`). */
 const RESUBMIT = ["active", "hidden", "rejected"];
 
@@ -57,11 +72,17 @@ function CarEditInner() {
   /** Admin went back to the Дилер step from the form; the form stays mounted (hidden) so nothing typed is lost. */
   const [repicking, setRepicking] = useState(false);
   // A dealer posts for their own dealer: no picker.
-  const dealers = useApi(() => (isNew && !isAdmin ? getDealers() : Promise.resolve([] as Dealer[])), `${isNew}|${isAdmin}`);
-  const ownDealer = isAdmin ? undefined : dealers.data?.find((d) => d.id === user?.dealer_id);
+  const dealers = useApi(
+    () => (isNew && !isAdmin ? getDealers() : Promise.resolve([] as Dealer[])),
+    `${isNew}|${isAdmin}`,
+  );
+  const ownDealer = isAdmin
+    ? undefined
+    : dealers.data?.find((d) => d.id === user?.dealer_id);
   const dealer = isAdmin ? picked : ownDealer;
   const picking = isNew && isAdmin && (!picked || repicking);
-  const waitingOwnDealer = isNew && !isAdmin && dealers.loading && !dealers.data;
+  const waitingOwnDealer =
+    isNew && !isAdmin && dealers.loading && !dealers.data;
   const noOwnDealer = isNew && !isAdmin && !!dealers.data && !ownDealer;
 
   const data = useApi(async () => {
@@ -71,12 +92,25 @@ function CarEditInner() {
     const files = await getCarFiles(car.id);
     const photos: PhotoItem[] = files
       .filter((f) => f.generated_name)
-      .map((f) => ({ kind: "existing", id: f.id, url: uploadUrl(f.generated_name, "grid")! }));
+      .map((f) => ({
+        kind: "existing",
+        id: f.id,
+        url: uploadUrl(f.generated_name, "grid")!,
+      }));
     return { car, photos };
   }, id);
 
   const publish = async (carId: number) => {
-    if (!(await confirm({ title: tr("Зарыг нийтлэх үү?"), message: tr("Нийтэлсэн зар вэб дээр харагдах боломжтой болно."), confirmLabel: tr("Нийтлэх"), tone: "success", icon: Eye }))) return;
+    if (
+      !(await confirm({
+        title: tr("Зарыг нийтлэх үү?"),
+        message: tr("Нийтэлсэн зар вэб дээр харагдах боломжтой болно."),
+        confirmLabel: tr("Нийтлэх"),
+        tone: "success",
+        icon: Eye,
+      }))
+    )
+      return;
     setPublishing(true);
     try {
       await setHidden(carId, false);
@@ -89,7 +123,13 @@ function CarEditInner() {
     }
   };
 
-  const title = picking ? tr("Шинэ зар · дилер сонгох") : isNew ? (dealer ? `${tr("Шинэ зар")} · ${dealer.name}` : tr("Шинэ зар")) : data.data?.car?.name || tr("Зар");
+  const title = picking
+    ? tr("Шинэ зар · дилер сонгох")
+    : isNew
+      ? dealer
+        ? `${tr("Шинэ зар")} · ${dealer.name}`
+        : tr("Шинэ зар")
+      : data.data?.car?.name || tr("Зар");
 
   return (
     <>
@@ -100,14 +140,29 @@ function CarEditInner() {
           <div className="flex items-center gap-1">
             {!isNew && (
               // Preview works for pending ads too, unlike the public site.
-              <Link href={withFrom(`/cars/${id}/view`, from)} aria-label={tr("Зарыг харах")} className="grid size-10 place-items-center rounded-xl hover:bg-muted">
+              <Link
+                href={withFrom(`/cars/${id}/view`, from)}
+                aria-label={tr("Зарыг харах")}
+                className="grid size-10 place-items-center rounded-xl hover:bg-muted"
+              >
                 <Eye className="size-4" />
               </Link>
             )}
             {/* Same as the save button at the bottom of the form; a new ad uses the wizard's own buttons. */}
             {!isNew && data.data && data.data.car?.status !== "deleted" && (
-              <button type="submit" form={CAR_FORM_ID} disabled={saving || !dirty} aria-label={saving ? tr("Хадгалж байна…") : tr("Хадгалах")} title={tr("Хадгалах")} className="grid size-10 place-items-center rounded-xl bg-primary text-white hover:bg-primary-hover disabled:opacity-60">
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+              <button
+                type="submit"
+                form={CAR_FORM_ID}
+                disabled={saving || !dirty}
+                aria-label={saving ? tr("Хадгалж байна…") : tr("Хадгалах")}
+                title={tr("Хадгалах")}
+                className="grid size-10 place-items-center rounded-xl bg-primary text-white hover:bg-primary-hover disabled:opacity-60"
+              >
+                {saving ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Save className="size-4" />
+                )}
               </button>
             )}
           </div>
@@ -127,7 +182,12 @@ function CarEditInner() {
       {picking && !picked ? null : waitingOwnDealer ? (
         <FormSkeleton sections={[4, 4]} />
       ) : noOwnDealer ? (
-        <EmptyState title={tr("Таны бүртгэл дилерт харьяалагдаагүй байна")} description={tr("Зар нэмэхийн тулд админд хандаж дилерт харьяалуулна уу.")} />
+        <EmptyState
+          title={tr("Таны бүртгэл дилерт харьяалагдаагүй байна")}
+          description={tr(
+            "Зар нэмэхийн тулд админд хандаж дилерт харьяалуулна уу.",
+          )}
+        />
       ) : data.loading && !data.data ? (
         <FormSkeleton sections={[4, 4]} />
       ) : data.error ? (
@@ -136,17 +196,30 @@ function CarEditInner() {
         <EmptyState title={tr("Зар олдсонгүй эсвэл устгагдсан")} />
       ) : (
         <div hidden={picking}>
-          {!isAdmin && (data.data.car?.status === "active" || data.data.car?.status === "hidden") && (
-            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-amber-soft p-3.5 text-amber-ink">
-              <Clock className="size-5 shrink-0" />
-              <p className="min-w-0 flex-1 text-sm font-medium">{tr("Засварыг хадгалахад зар админ дахин батлах хүртэл вэб дээр харагдахгүй.")}</p>
-            </div>
-          )}
+          {!isAdmin &&
+            (data.data.car?.status === "active" ||
+              data.data.car?.status === "hidden") && (
+              <div className="mb-4 flex items-center gap-3 rounded-2xl bg-amber-soft p-3.5 text-amber-ink">
+                <Clock className="size-5 shrink-0" />
+                <p className="min-w-0 flex-1 text-sm font-medium">
+                  {tr(
+                    "Засварыг хадгалахад зар админ дахин батлах хүртэл вэб дээр харагдахгүй.",
+                  )}
+                </p>
+              </div>
+            )}
           {data.data.car?.status === "hidden" && (
             <div className="mb-4 flex items-center gap-3 rounded-2xl bg-amber-soft p-3.5 text-amber-ink">
               <EyeOff className="size-5 shrink-0" />
-              <p className="min-w-0 flex-1 text-sm font-medium">{tr("Энэ зар нуугдсан тул вэб дээр харагдахгүй байна.")}</p>
-              <button type="button" onClick={() => publish(data.data!.car!.id)} disabled={publishing} className="flex shrink-0 items-center gap-1 rounded-xl bg-success px-3 py-2 text-sm font-bold text-white disabled:opacity-60">
+              <p className="min-w-0 flex-1 text-sm font-medium">
+                {tr("Энэ зар нуугдсан тул вэб дээр харагдахгүй байна.")}
+              </p>
+              <button
+                type="button"
+                onClick={() => publish(data.data!.car!.id)}
+                disabled={publishing}
+                className="flex shrink-0 items-center gap-1 rounded-xl bg-success px-3 py-2 text-sm font-bold text-white disabled:opacity-60"
+              >
                 <Eye className="size-4" />
                 {publishing ? tr("Нийтэлж байна…") : tr("Нийтлэх")}
               </button>
@@ -165,7 +238,13 @@ function CarEditInner() {
             onDirtyChange={setDirty}
             onSaved={() => {
               // The backend sends a dealer's edit of a live / hidden / returned ad back for approval.
-              toast(!isNew && !isAdmin && RESUBMIT.includes(data.data?.car?.status ?? "") ? tr("Хадгаллаа. Админ батлах хүртэл хүлээгдэнэ") : tr("Хадгаллаа"));
+              toast(
+                !isNew &&
+                  !isAdmin &&
+                  RESUBMIT.includes(data.data?.car?.status ?? "")
+                  ? tr("Хадгаллаа. Админ батлах хүртэл хүлээгдэнэ")
+                  : tr("Хадгаллаа"),
+              );
               router.push(back);
             }}
           />

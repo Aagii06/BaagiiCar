@@ -11,7 +11,10 @@ module.exports.sendValidation = [
     .isLength({ max: 2000 })
     .withMessage("Мессеж 2000 тэмдэгтээс хэтрэхгүй"),
   // AI туслах холбогдоогүй тул одоохондоо зөвхөн зартай холбоотой мессеж
-  body("type").optional(optional).isIn(["car"]).withMessage("Мессежийн төрөл буруу байна"),
+  body("type")
+    .optional(optional)
+    .isIn(["car"])
+    .withMessage("Мессежийн төрөл буруу байна"),
   body("car_id").optional(optional).isInt({ min: 1 }).toInt(),
   body("page_url").optional(optional).isString().isLength({ max: 500 }),
   validation,

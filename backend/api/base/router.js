@@ -1,14 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const {
-  list,
-  lookup,
-  show,
-  create,
-  update,
-  destroy,
-} = require("./controller");
+const { list, lookup, show, create, update, destroy } = require("./controller");
 
 const baseList = require("../../middleware/base").list;
 const baseShow = require("../../middleware/base").show;
@@ -31,7 +24,7 @@ router
     config.validate("destroy"),
     byAndAt,
     config.middleware("destroy"),
-    destroy
+    destroy,
   );
 
 // show & update & delete

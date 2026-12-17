@@ -21,11 +21,20 @@ const checkDealer = async (req, res, next) => {
   const { role } = req.body;
   // Дилер эрхтэй хэрэглэгч заавал дилерт харьяалагдана
   if (role === roles.dealer && !req.body.dealer_id)
-    return res.status(200).json({ success: false, message: "Дилер эрхтэй хэрэглэгчид дилер сонгоно уу" });
-  if (role && ![roles.admin, roles.dealer].includes(role)) req.body.dealer_id = null;
+    return res.status(200).json({
+      success: false,
+      message: "Дилер эрхтэй хэрэглэгчид дилер сонгоно уу",
+    });
+  if (role && ![roles.admin, roles.dealer].includes(role))
+    req.body.dealer_id = null;
   else if (req.body.dealer_id) {
-    const found = await dealers.count({ where: { id: req.body.dealer_id, status: ["active", "inactive"] } });
-    if (!found) return res.status(200).json({ success: false, message: "Сонгосон дилер олдсонгүй" });
+    const found = await dealers.count({
+      where: { id: req.body.dealer_id, status: ["active", "inactive"] },
+    });
+    if (!found)
+      return res
+        .status(200)
+        .json({ success: false, message: "Сонгосон дилер олдсонгүй" });
   } else if (req.body.dealer_id !== undefined) req.body.dealer_id = null;
   next();
 };
@@ -45,7 +54,9 @@ const update = async (req, res, next) => {
   if (isSelf) delete req.body.phonenumber;
   // Админ бус хэрэглэгч зөвхөн өөрийн нэр, утас, зургаа засна; эрх, төлөв, дилерээ өөрчлөхгүй
   if (isSelf && req.loggedUser?.role !== roles.admin) {
-    ["role", "status", "dealer_id", "password"].forEach((field) => delete req.body[field]);
+    ["role", "status", "dealer_id", "password"].forEach(
+      (field) => delete req.body[field],
+    );
     return next();
   }
   isAdmin(req, res, () => checkDealer(req, res, next));

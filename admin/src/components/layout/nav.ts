@@ -1,4 +1,10 @@
-import { CarFront, ChartNoAxesColumn, MessageCircle, UserRound, type LucideIcon } from "lucide-react";
+import {
+  CarFront,
+  ChartNoAxesColumn,
+  MessageCircle,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   href: string;

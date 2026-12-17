@@ -45,14 +45,23 @@ const viewSql = (extraColumns) => `
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("cars", "reject_reason", { type: Sequelize.TEXT });
-    await queryInterface.addColumn("cars", "rejected_by", { type: Sequelize.INTEGER });
-    await queryInterface.addColumn("cars", "rejected_at", { type: Sequelize.STRING });
-    await queryInterface.sequelize.query(viewSql("\n    c.reject_reason, c.rejected_at,"));
+    await queryInterface.addColumn("cars", "reject_reason", {
+      type: Sequelize.TEXT,
+    });
+    await queryInterface.addColumn("cars", "rejected_by", {
+      type: Sequelize.INTEGER,
+    });
+    await queryInterface.addColumn("cars", "rejected_at", {
+      type: Sequelize.STRING,
+    });
+    await queryInterface.sequelize.query(
+      viewSql("\n    c.reject_reason, c.rejected_at,"),
+    );
   },
 
   async down(queryInterface) {
     await queryInterface.sequelize.query(viewSql(""));
-    for (const column of ["reject_reason", "rejected_by", "rejected_at"]) await queryInterface.removeColumn("cars", column);
+    for (const column of ["reject_reason", "rejected_by", "rejected_at"])
+      await queryInterface.removeColumn("cars", column);
   },
 };

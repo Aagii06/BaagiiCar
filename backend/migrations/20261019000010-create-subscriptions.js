@@ -21,7 +21,11 @@ module.exports = {
 
         // Имэйлийн "бүртгэлээс гарах" холбоост ашиглана
         token: { type: Sequelize.STRING(64), allowNull: false },
-        status: { type: Sequelize.STRING(20), allowNull: false, defaultValue: "active" },
+        status: {
+          type: Sequelize.STRING(20),
+          allowNull: false,
+          defaultValue: "active",
+        },
 
         created_at: { type: Sequelize.STRING },
         updated_at: { type: Sequelize.STRING },
@@ -29,7 +33,9 @@ module.exports = {
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
     await queryInterface.addIndex("subscriptions", ["email"], { unique: true });
-    await queryInterface.addIndex("subscriptions", ["endpoint_hash"], { unique: true });
+    await queryInterface.addIndex("subscriptions", ["endpoint_hash"], {
+      unique: true,
+    });
     await queryInterface.addIndex("subscriptions", ["token"], { unique: true });
   },
 

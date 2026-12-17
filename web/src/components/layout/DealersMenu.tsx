@@ -17,7 +17,10 @@ export default function DealersMenu({ className }: { className?: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState(false);
-  const dealers = useApi(() => (requested ? getDealers() : Promise.resolve(undefined)), requested ? "dealers" : "");
+  const dealers = useApi(
+    () => (requested ? getDealers() : Promise.resolve(undefined)),
+    requested ? "dealers" : "",
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   const show = () => {
@@ -28,7 +31,12 @@ export default function DealersMenu({ className }: { className?: string }) {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+      if (
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !ref.current?.contains(e.target as Node)
+      )
+        setOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -42,7 +50,12 @@ export default function DealersMenu({ className }: { className?: string }) {
   const rows = dealers.data?.rows.slice(0, MENU_DEALERS) ?? [];
 
   return (
-    <div ref={ref} className="relative flex" onMouseEnter={show} onMouseLeave={() => setOpen(false)}>
+    <div
+      ref={ref}
+      className="relative flex"
+      onMouseEnter={show}
+      onMouseLeave={() => setOpen(false)}
+    >
       {/* Clicking goes to the full list; the dropdown is a hover / focus preview. */}
       <Link
         href="/dealers"
@@ -53,7 +66,9 @@ export default function DealersMenu({ className }: { className?: string }) {
         className={cn("gap-1", className)}
       >
         {t("Дилерүүд")}
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+        />
       </Link>
 
       {open && (
@@ -63,7 +78,9 @@ export default function DealersMenu({ className }: { className?: string }) {
               {dealers.loading && !dealers.data ? (
                 <RowsSkeleton count={4} thumb="avatar" />
               ) : dealers.error ? (
-                <p className="px-3 py-4 text-sm text-destructive">{dealers.error.message}</p>
+                <p className="px-3 py-4 text-sm text-destructive">
+                  {dealers.error.message}
+                </p>
               ) : rows.length ? (
                 rows.map((dealer) => {
                   const name = dealerName(dealer) || t("Дилер");
@@ -82,14 +99,20 @@ export default function DealersMenu({ className }: { className?: string }) {
                         />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
-                        <span className="block text-xs font-normal text-muted-foreground">{t("{n} зар", { n: dealer.car_count })}</span>
+                        <span className="block truncate text-sm font-semibold text-foreground">
+                          {name}
+                        </span>
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {t("{n} зар", { n: dealer.car_count })}
+                        </span>
                       </span>
                     </Link>
                   );
                 })
               ) : (
-                <p className="px-3 py-4 text-sm text-muted-foreground">{t("Бүртгэлтэй дилер алга")}</p>
+                <p className="px-3 py-4 text-sm text-muted-foreground">
+                  {t("Бүртгэлтэй дилер алга")}
+                </p>
               )}
             </div>
             <Link

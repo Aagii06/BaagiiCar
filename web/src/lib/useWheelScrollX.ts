@@ -17,7 +17,11 @@ export function useWheelScrollX<T extends HTMLElement>() {
       if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0) return;
-      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+      if (
+        (e.deltaY < 0 && el.scrollLeft <= 0) ||
+        (e.deltaY > 0 && el.scrollLeft >= max - 1)
+      )
+        return;
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     };

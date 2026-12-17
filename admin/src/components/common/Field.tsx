@@ -27,8 +27,14 @@ export function Field({
   return (
     <label className={cn("block", className)}>
       <span className="mb-1.5 block text-[13px] font-semibold">{label}</span>
-      <FieldLabelContext.Provider value={label}>{children}</FieldLabelContext.Provider>
-      {error ? <span className="mt-1 block text-xs text-destructive">{error}</span> : hint ? <span className="mt-1 block text-xs text-muted-foreground">{hint}</span> : null}
+      <FieldLabelContext.Provider value={label}>
+        {children}
+      </FieldLabelContext.Provider>
+      {error ? (
+        <span className="mt-1 block text-xs text-destructive">{error}</span>
+      ) : hint ? (
+        <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>
+      ) : null}
     </label>
   );
 }
@@ -36,18 +42,29 @@ export function Field({
 /** Bottom-sheet select (see Select.tsx); kept exported here so forms import every control from one place. */
 export { default as Select } from "./Select";
 
-export function PasswordInput({ className, ...props }: Omit<React.ComponentProps<"input">, "type">) {
+export function PasswordInput({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"input">, "type">) {
   const [visible, setVisible] = useState(false);
   return (
     <span className="relative block">
-      <input {...props} type={visible ? "text" : "password"} className={cn(inputClass, "pr-12", className)} />
+      <input
+        {...props}
+        type={visible ? "text" : "password"}
+        className={cn(inputClass, "pr-12", className)}
+      />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? tr("Нууц үг нуух") : tr("Нууц үг харуулах")}
         className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
       >
-        {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+        {visible ? (
+          <EyeOff className="size-[18px]" />
+        ) : (
+          <Eye className="size-[18px]" />
+        )}
       </button>
     </span>
   );
@@ -61,7 +78,10 @@ export function PhoneInput({
   onChange,
   className,
   ...props
-}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: string; onChange: (digits: string) => void }) {
+}: Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "value" | "onChange" | "type"
+> & { value: string; onChange: (digits: string) => void }) {
   const [focused, setFocused] = useState(false);
   const shown = value.replace(/\D/g, "").slice(0, PHONE_MASK.length);
   return (
@@ -72,14 +92,25 @@ export function PhoneInput({
         inputMode="numeric"
         maxLength={PHONE_MASK.length}
         value={shown}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, PHONE_MASK.length))}
+        onChange={(e) =>
+          onChange(
+            e.target.value.replace(/\D/g, "").slice(0, PHONE_MASK.length),
+          )
+        }
         onFocus={(e) => (setFocused(true), props.onFocus?.(e))}
         onBlur={(e) => (setFocused(false), props.onBlur?.(e))}
-        className={cn(inputClass, "focus:placeholder:text-transparent", className)}
+        className={cn(
+          inputClass,
+          "focus:placeholder:text-transparent",
+          className,
+        )}
       />
       {focused && (
         // Typed part is invisible so the remaining underscores line up right after the caret.
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[17px] flex items-center whitespace-pre text-base text-muted-foreground/70">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-[17px] flex items-center whitespace-pre text-base text-muted-foreground/70"
+        >
           <span className="invisible">{shown}</span>
           {PHONE_MASK.slice(shown.length)}
         </span>
@@ -90,5 +121,9 @@ export function PhoneInput({
 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
-  return <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">{message}</p>;
+  return (
+    <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">
+      {message}
+    </p>
+  );
 }

@@ -56,12 +56,14 @@ export default function LocationPicker() {
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "hidden h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground xl:flex",
-          open && "bg-muted text-foreground"
+          open && "bg-muted text-foreground",
         )}
       >
         <MapPin className={cn("size-4", current && "text-primary")} />
         {currentLabel}
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+        />
       </button>
       {open && trigger && (
         <OptionMenu

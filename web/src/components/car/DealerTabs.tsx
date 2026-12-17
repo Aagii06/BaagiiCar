@@ -21,7 +21,13 @@ export default function DealerTabs({
 }) {
   const rowRef = useWheelScrollX<HTMLDivElement>();
   return (
-    <div ref={rowRef} className={cn("no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0", className)}>
+    <div
+      ref={rowRef}
+      className={cn(
+        "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0",
+        className,
+      )}
+    >
       {loading && <TileRowSkeleton />}
       {items.map((d) => {
         const name = dealerName(d);
@@ -35,7 +41,9 @@ export default function DealerTabs({
             title={name}
             className={cn(
               "group flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-card p-2 transition-colors md:size-[72px]",
-              active ? "border-foreground" : "border-transparent hover:border-border"
+              active
+                ? "border-foreground"
+                : "border-transparent hover:border-border",
             )}
           >
             <DealerAvatar

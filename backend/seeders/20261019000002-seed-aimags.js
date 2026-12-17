@@ -29,16 +29,27 @@ const locations = [
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    const [rows] = await queryInterface.sequelize.query("SELECT name FROM locations");
+    const [rows] = await queryInterface.sequelize.query(
+      "SELECT name FROM locations",
+    );
     const existing = new Set(rows.map((r) => r.name));
 
     const missing = locations
-      .map((name, i) => ({ name, sort_order: i + 1, status: "active", created_at: "2026-10-19 00:00:00" }))
+      .map((name, i) => ({
+        name,
+        sort_order: i + 1,
+        status: "active",
+        created_at: "2026-10-19 00:00:00",
+      }))
       .filter((r) => !existing.has(r.name));
     if (missing.length) await queryInterface.bulkInsert("locations", missing);
 
     for (const [i, name] of locations.entries()) {
-      await queryInterface.bulkUpdate("locations", { sort_order: i + 1 }, { name });
+      await queryInterface.bulkUpdate(
+        "locations",
+        { sort_order: i + 1 },
+        { name },
+      );
     }
   },
 

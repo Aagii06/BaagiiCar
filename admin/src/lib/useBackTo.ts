@@ -7,7 +7,8 @@ const ORIGINS = { home: "/", messages: "/messages" } as const;
 export type CarOrigin = keyof typeof ORIGINS;
 
 /** `/cars/12` → `/cars/12?from=messages`, so the ad's back button returns to the page it was opened from. */
-export const withFrom = (href: string, from: CarOrigin | null | undefined) => (from ? `${href}?from=${from}` : href);
+export const withFrom = (href: string, from: CarOrigin | null | undefined) =>
+  from ? `${href}?from=${from}` : href;
 
 /**
  * Where an ad page's back button (and save) goes: the page it was opened from, else `fallback`.

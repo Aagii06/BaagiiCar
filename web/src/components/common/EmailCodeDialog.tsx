@@ -24,7 +24,9 @@ export default function EmailCodeDialog({
   return (
     <CodeDialog
       title={t("И-мэйл баталгаажуулах")}
-      description={t("{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.", { email })}
+      description={t("{email} хаяг руу илгээсэн 6 оронтой кодыг оруулна уу.", {
+        email,
+      })}
       length={6}
       resendIn={resendIn}
       onResent={onResent}

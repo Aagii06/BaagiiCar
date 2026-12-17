@@ -8,10 +8,21 @@ import { X } from "lucide-react";
 import { useEffect } from "react";
 
 /** A dealer's settled transactions in a modal, opened from the balance card. */
-export default function TransactionHistorySheet({ dealerName, rows, onClose }: { dealerName: string; rows: Transaction[]; onClose: () => void }) {
+export default function TransactionHistorySheet({
+  dealerName,
+  rows,
+  onClose,
+}: {
+  dealerName: string;
+  rows: Transaction[];
+  onClose: () => void;
+}) {
   // Esc closes (unless a confirm is on top); the page behind doesn't scroll while it's up.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector('[role="alertdialog"]') && onClose();
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" &&
+      !document.querySelector('[role="alertdialog"]') &&
+      onClose();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -24,7 +35,10 @@ export default function TransactionHistorySheet({ dealerName, rows, onClose }: {
   return (
     // z-40: over the panel's bars (z-30), under confirms (z-50).
     <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        className="absolute inset-0 animate-fade-in bg-dark/50 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -36,9 +50,16 @@ export default function TransactionHistorySheet({ dealerName, rows, onClose }: {
             <h2 id="tx-history-title" className="text-lg font-bold">
               {tr("Гүйлгээний түүх")}
             </h2>
-            <p className="truncate text-xs font-semibold text-muted-foreground">{dealerName}</p>
+            <p className="truncate text-xs font-semibold text-muted-foreground">
+              {dealerName}
+            </p>
           </div>
-          <button type="button" onClick={onClose} aria-label={tr("Хаах")} className="grid size-10 shrink-0 place-items-center rounded-xl hover:bg-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={tr("Хаах")}
+            className="grid size-10 shrink-0 place-items-center rounded-xl hover:bg-muted"
+          >
             <X className="size-5" />
           </button>
         </header>

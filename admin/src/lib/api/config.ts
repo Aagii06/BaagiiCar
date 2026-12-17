@@ -1,4 +1,6 @@
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5011").replace(/\/$/, "");
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5011"
+).replace(/\/$/, "");
 
 /**
  * Uploaded images (cars, brands, body types, dealers, users) are kept in four sizes, each fit into a square box:
@@ -8,7 +10,11 @@ export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhos
  */
 export type ImageSize = "icon" | "thumb" | "grid" | "full";
 
-export function uploadUrl(fileName: string | null | undefined, size: ImageSize = "full", folder = "cars") {
+export function uploadUrl(
+  fileName: string | null | undefined,
+  size: ImageSize = "full",
+  folder = "cars",
+) {
   if (!fileName) return null;
   if (/^https?:\/\//.test(fileName)) return fileName;
   const prefix = size === "full" || /\.svg$/i.test(fileName) ? "" : `${size}_`;
@@ -22,9 +28,16 @@ export function originalImage(url: string | null | undefined) {
 }
 
 /** Brand logos, body-type icons, dealer logos, profile photos: the DB keeps only the file name, stored in `<backend>/uploads/<folder>`; absolute URLs pass through. */
-export function catalogImage(fileName: string | null | undefined, folder: "brands" | "bodyTypes" | "users" | "dealers", size: ImageSize = "full") {
+export function catalogImage(
+  fileName: string | null | undefined,
+  folder: "brands" | "bodyTypes" | "users" | "dealers",
+  size: ImageSize = "full",
+) {
   return uploadUrl(fileName?.trim(), size, folder);
 }
 
 /** Public site, for "open on site" links. */
-export const WEB_URL = (process.env.NEXT_PUBLIC_WEB_URL ?? "").replace(/\/$/, "");
+export const WEB_URL = (process.env.NEXT_PUBLIC_WEB_URL ?? "").replace(
+  /\/$/,
+  "",
+);

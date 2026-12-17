@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { LOCALE_COOKIE, pickLocale, type Locale } from "./config";
 import { translate, translateValue, type T } from "./translate";
 
@@ -16,16 +24,28 @@ const I18nContext = createContext<I18nValue | null>(null);
 
 /** The visitor's saved choice, else their browser language (see pickLocale). */
 function browserLocale() {
-  const cookie = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`))?.[1];
+  const cookie = document.cookie.match(
+    new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`),
+  )?.[1];
   return pickLocale(cookie, navigator.languages.join(","));
 }
 
 const subscribeNever = () => () => {};
 
-export function I18nProvider({ locale: initial, children }: { locale: Locale; children: React.ReactNode }) {
+export function I18nProvider({
+  locale: initial,
+  children,
+}: {
+  locale: Locale;
+  children: React.ReactNode;
+}) {
   // The static export is built in the default language (`initial`); switch to
   // the browser's pick after hydration, until the visitor chooses one.
-  const detected = useSyncExternalStore(subscribeNever, browserLocale, () => initial);
+  const detected = useSyncExternalStore(
+    subscribeNever,
+    browserLocale,
+    () => initial,
+  );
   const [chosen, setChosen] = useState<Locale | null>(null);
   const locale = chosen ?? detected;
 
@@ -45,7 +65,7 @@ export function I18nProvider({ locale: initial, children }: { locale: Locale; ch
       tv: (v) => translateValue(locale, v),
       setLocale,
     }),
-    [locale, setLocale]
+    [locale, setLocale],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

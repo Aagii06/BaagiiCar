@@ -37,7 +37,8 @@ const toInt = (value) => {
 const mapFuel = (name) => {
   const s = (name || "").toLowerCase();
   if (!s) return null;
-  if (s.includes("hybrid") || s.includes("хайбрид") || s.includes("хосолсон")) return "Хайбрид";
+  if (s.includes("hybrid") || s.includes("хайбрид") || s.includes("хосолсон"))
+    return "Хайбрид";
   if (s.includes("цахилгаан") || s.includes("electric")) return "Цахилгаан";
   if (s.includes("дизель") || s.includes("diesel")) return "Дизель";
   if (s.includes("газ") || s.includes("lpg")) return "Газ";
@@ -64,16 +65,24 @@ const matchCatalog = async (markName, modelName) => {
     attributes: ["id"],
     raw: true,
   });
-  if (!brand || !modelName) return { brand_id: brand?.id ?? null, car_model_id: null };
+  if (!brand || !modelName)
+    return { brand_id: brand?.id ?? null, car_model_id: null };
   const model = await carModels.findOne({
-    where: { brand_id: brand.id, name: modelName.trim(), status: { [op.ne]: "deleted" } },
+    where: {
+      brand_id: brand.id,
+      name: modelName.trim(),
+      status: { [op.ne]: "deleted" },
+    },
     attributes: ["id"],
     raw: true,
   });
   return { brand_id: brand.id, car_model_id: model?.id ?? null };
 };
 
-const formatPlate = (plate) => (plate && /^\d{4}/.test(plate) ? `${plate.slice(0, 4)} ${plate.slice(4)}` : plate || null);
+const formatPlate = (plate) =>
+  plate && /^\d{4}/.test(plate)
+    ? `${plate.slice(0, 4)} ${plate.slice(4)}`
+    : plate || null;
 
 // Буцаах: { success, message, data } - data нь зарын талбаруудтай ижил нэртэй
 module.exports.getVehicleInfo = async ({ plate, vin }) => {
@@ -85,16 +94,24 @@ module.exports.getVehicleInfo = async ({ plate, vin }) => {
   if (cached) return cached;
 
   const url = `${AUTOBOX_URL}?searchType=${searchType}&searchValue=${encodeURIComponent(searchValue)}`;
-  const response = await fetch(url, { headers: { Accept: "application/json" }, timeout: TIMEOUT_MS });
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    timeout: TIMEOUT_MS,
+  });
   if (!response.ok) throw new Error(`autobox HTTP ${response.status}`);
   const body = await response.json();
-  if (!body?.success) throw new Error(`autobox: ${body?.error?.message || "амжилтгүй"}`);
+  if (!body?.success)
+    throw new Error(`autobox: ${body?.error?.message || "амжилтгүй"}`);
 
   const info = body.result || {};
   const v = info.vehicle;
   if (!v) {
     // Олдоогүй хариуг ч санах ойд хадгална
-    const notFound = { success: false, data: null, message: "Бүртгэлтэй машин олдсонгүй" };
+    const notFound = {
+      success: false,
+      data: null,
+      message: "Бүртгэлтэй машин олдсонгүй",
+    };
     toCache(key, notFound);
     return notFound;
   }

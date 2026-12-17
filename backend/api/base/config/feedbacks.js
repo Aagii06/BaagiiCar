@@ -13,8 +13,16 @@ const update = (req, res, next) => {
 
 module.exports = {
   model: feedbacks,
-  middleware: { show: adminOnly, list: adminOnly, lookup: adminOnly, update, destroy: adminOnly },
+  middleware: {
+    show: adminOnly,
+    list: adminOnly,
+    lookup: adminOnly,
+    update,
+    destroy: adminOnly,
+  },
   validation: {
-    update: [body("status").isIn(["new", "seen"]).withMessage("Төлөв буруу байна")],
+    update: [
+      body("status").isIn(["new", "seen"]).withMessage("Төлөв буруу байна"),
+    ],
   },
 };

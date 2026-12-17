@@ -25,7 +25,12 @@ module.exports = (sequelize, DataTypes) => {
       reviewed_by: { type: DataTypes.INTEGER },
       reviewed_at: { type: DataTypes.STRING },
     },
-    { sequelize, tableName: "dealerTransactions", modelName: "dealerTransactions", timestamps: false },
+    {
+      sequelize,
+      tableName: "dealerTransactions",
+      modelName: "dealerTransactions",
+      timestamps: false,
+    },
   );
 
   return dealerTransactions;

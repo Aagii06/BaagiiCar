@@ -2,7 +2,11 @@ const { body } = require("express-validator");
 const validation = require("../../middleware/validation");
 
 module.exports.replyValidation = [
-  body("id").notEmpty().withMessage("Мессежийн дугаар хоосон байна").isInt({ min: 1 }).toInt(),
+  body("id")
+    .notEmpty()
+    .withMessage("Мессежийн дугаар хоосон байна")
+    .isInt({ min: 1 })
+    .toInt(),
   body("reply")
     .trim()
     .notEmpty()
@@ -13,7 +17,11 @@ module.exports.replyValidation = [
 ];
 
 module.exports.editReplyValidation = [
-  body("reply_id").notEmpty().withMessage("Хариуны дугаар хоосон байна").isInt({ min: 1 }).toInt(),
+  body("reply_id")
+    .notEmpty()
+    .withMessage("Хариуны дугаар хоосон байна")
+    .isInt({ min: 1 })
+    .toInt(),
   body("reply")
     .trim()
     .notEmpty()

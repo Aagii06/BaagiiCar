@@ -25,18 +25,33 @@ function ResultSkeleton() {
 function UnsubscribeInner() {
   const { t } = useI18n();
   const token = useSearchParams().get("token") ?? "";
-  const result = useApi(() => (token ? unsubscribe(token) : Promise.reject(new Error(t("Холбоос хүчингүй байна")))), token);
+  const result = useApi(
+    () =>
+      token
+        ? unsubscribe(token)
+        : Promise.reject(new Error(t("Холбоос хүчингүй байна"))),
+    token,
+  );
 
   if (result.loading) return <ResultSkeleton />;
   const ok = !result.error;
   return (
     <Container className="max-w-md py-20 text-center">
-      {ok ? <CheckCircle2 className="mx-auto size-12 text-success" /> : <XCircle className="mx-auto size-12 text-destructive" />}
-      <h1 className="mt-4 text-xl font-bold">{ok ? t("Та бүртгэлээс гарлаа") : t("Бүртгэлээс гарч чадсангүй")}</h1>
+      {ok ? (
+        <CheckCircle2 className="mx-auto size-12 text-success" />
+      ) : (
+        <XCircle className="mx-auto size-12 text-destructive" />
+      )}
+      <h1 className="mt-4 text-xl font-bold">
+        {ok ? t("Та бүртгэлээс гарлаа") : t("Бүртгэлээс гарч чадсангүй")}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {ok ? t("Цаашид шинэ зарын имэйл ирэхгүй.") : result.error?.message}
       </p>
-      <Link href="/" className="mt-6 inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white">
+      <Link
+        href="/"
+        className="mt-6 inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+      >
         {t("Нүүр хуудас")}
       </Link>
     </Container>

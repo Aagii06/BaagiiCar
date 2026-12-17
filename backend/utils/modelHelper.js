@@ -87,12 +87,19 @@ const getSort = (sorts) => {
 
 // Зөвхөн тухайн хүснэгтийн талбарыг сонгоно. Холбоост хүснэгт ({ createdBy: ["*"] }) дэмжихгүй:
 // түүгээр өөр хэрэглэгчийн нууц үгийн hash, утас гарч ирдэг байсан.
-const secretFields = ["password", "forgot_pass_token", "forgot_pass_expire_date"];
+const secretFields = [
+  "password",
+  "forgot_pass_token",
+  "forgot_pass_expire_date",
+];
 
 const getSelect = (select, model, result) => {
   if (!Array.isArray(select) || select.includes("*")) return;
   const attributes = select.filter(
-    (s) => typeof s === "string" && Object.hasOwn(model.rawAttributes, s) && !secretFields.includes(s),
+    (s) =>
+      typeof s === "string" &&
+      Object.hasOwn(model.rawAttributes, s) &&
+      !secretFields.includes(s),
   );
   if (attributes.length) result.attributes = attributes;
 };

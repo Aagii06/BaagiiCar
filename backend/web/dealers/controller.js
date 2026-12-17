@@ -11,7 +11,9 @@ const publicAttributes = [
   "address",
   "addresses",
   [
-    sequelize.literal(`(SELECT COUNT(*) FROM cars WHERE cars.dealer_id = dealers.id AND cars.status = ${sequelize.escape(carStatuses.active)})`),
+    sequelize.literal(
+      `(SELECT COUNT(*) FROM cars WHERE cars.dealer_id = dealers.id AND cars.status = ${sequelize.escape(carStatuses.active)})`,
+    ),
     "car_count",
   ],
 ];
@@ -26,13 +28,20 @@ module.exports.list = async (req, res) => {
       where: activeDealer,
       attributes: publicAttributes,
       having: sequelize.literal("car_count > 0"),
-      order: [[sequelize.literal("car_count"), "DESC"], ["name", "ASC"]],
+      order: [
+        [sequelize.literal("car_count"), "DESC"],
+        ["name", "ASC"],
+      ],
       raw: true,
     });
-    return res.status(200).json({ success: true, data: { rows, count: rows.length }, message: "" });
+    return res
+      .status(200)
+      .json({ success: true, data: { rows, count: rows.length }, message: "" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: { rows: [], count: 0 }, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: { rows: [], count: 0 }, message: "Алдаа" });
   }
 };
 
@@ -43,11 +52,16 @@ module.exports.show = async (req, res) => {
       attributes: publicAttributes,
       raw: true,
     });
-    if (!dealer) return res.status(200).json({ success: false, data: null, message: "Дилер олдсонгүй" });
+    if (!dealer)
+      return res
+        .status(200)
+        .json({ success: false, data: null, message: "Дилер олдсонгүй" });
     return res.status(200).json({ success: true, data: dealer, message: "" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Алдаа" });
   }
 };
 
@@ -58,19 +72,33 @@ module.exports.cars = async (req, res) => {
   const skip = Math.max(parseInt(req.query.skip, 10) || 0, 0);
   try {
     const dealer = await dealers.count({ where: { id, ...activeDealer } });
-    if (!dealer) return res.status(200).json({ success: false, data: { rows: [], count: 0 }, message: "Дилер олдсонгүй" });
+    if (!dealer)
+      return res.status(200).json({
+        success: false,
+        data: { rows: [], count: 0 },
+        message: "Дилер олдсонгүй",
+      });
 
     const { rows, count } = await vwCars.findAndCountAll({
       where: { status: carStatuses.active, dealer_id: id },
       // Арлын дугаар, autobox-ын мэдээллийг олон нийтэд буцаахгүй
-      attributes: { exclude: ["vin", "autobox_data", "reject_reason", "rejected_at"] },
-      order: [["created_at", "DESC"], ["id", "DESC"]],
+      attributes: {
+        exclude: ["vin", "autobox_data", "reject_reason", "rejected_at"],
+      },
+      order: [
+        ["created_at", "DESC"],
+        ["id", "DESC"],
+      ],
       limit: take,
       offset: skip,
     });
-    return res.status(200).json({ success: true, data: { rows, count }, message: "" });
+    return res
+      .status(200)
+      .json({ success: true, data: { rows, count }, message: "" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: { rows: [], count: 0 }, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: { rows: [], count: 0 }, message: "Алдаа" });
   }
 };

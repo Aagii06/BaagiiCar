@@ -8,7 +8,9 @@ const { replyValidation, editReplyValidation } = require("./validation");
 const { reply, editReply, replies } = require("./controller");
 
 router.route("/reply").post(protect, replyValidation, byAndAt, reply);
-router.route("/reply-edit").post(protect, editReplyValidation, byAndAt, editReply);
+router
+  .route("/reply-edit")
+  .post(protect, editReplyValidation, byAndAt, editReply);
 router.route("/replies").get(protect, replies);
 
 module.exports = router;

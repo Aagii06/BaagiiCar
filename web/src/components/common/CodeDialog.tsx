@@ -79,7 +79,10 @@ export default function CodeDialog({
     });
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      onClick={onClose}
+    >
       {/* A div, not a form: this can sit inside another form. */}
       <section
         role="dialog"
@@ -92,7 +95,12 @@ export default function CodeDialog({
           <h2 id="code-dialog-title" className="text-lg font-bold">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t("Хаах")} className="-m-2 grid size-10 place-items-center rounded-full hover:bg-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("Хаах")}
+            className="-m-2 grid size-10 place-items-center rounded-full hover:bg-muted"
+          >
             <X className="size-5" />
           </button>
         </div>
@@ -113,12 +121,21 @@ export default function CodeDialog({
             autoComplete="one-time-code"
             placeholder={"0".repeat(length)}
             autoFocus
-            className={cn(inputClass, "text-center text-xl font-bold tracking-[0.5em]")}
+            className={cn(
+              inputClass,
+              "text-center text-xl font-bold tracking-[0.5em]",
+            )}
           />
         </Field>
-        {error && <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">{error}</p>}
+        {error && (
+          <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm font-medium text-destructive">
+            {error}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-4 text-sm font-semibold">
-          <span className="text-muted-foreground">{busy && code.length === length ? t("Шалгаж байна…") : ""}</span>
+          <span className="text-muted-foreground">
+            {busy && code.length === length ? t("Шалгаж байна…") : ""}
+          </span>
           <button
             type="button"
             onClick={() =>
@@ -132,7 +149,9 @@ export default function CodeDialog({
             disabled={busy || cooldown > 0}
             className="text-primary disabled:opacity-60"
           >
-            {cooldown > 0 ? t("Код дахин авах ({n})", { n: cooldown }) : t("Код дахин авах")}
+            {cooldown > 0
+              ? t("Код дахин авах ({n})", { n: cooldown })
+              : t("Код дахин авах")}
           </button>
         </div>
       </section>

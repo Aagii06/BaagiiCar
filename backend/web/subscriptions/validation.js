@@ -15,17 +15,28 @@ module.exports.emailValidation = [emailField(), validation];
 
 module.exports.verifyValidation = [
   emailField(),
-  body("code").trim().matches(/^\d{6}$/).withMessage("6 оронтой код оруулна уу"),
+  body("code")
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage("6 оронтой код оруулна уу"),
   validation,
 ];
 
 module.exports.pushValidation = [
-  body("endpoint").isURL({ protocols: ["https"], require_tld: false }).withMessage("Push endpoint буруу байна"),
+  body("endpoint")
+    .isURL({ protocols: ["https"], require_tld: false })
+    .withMessage("Push endpoint буруу байна"),
   body("keys.p256dh").isString().notEmpty().isLength({ max: 255 }),
   body("keys.auth").isString().notEmpty().isLength({ max: 255 }),
   validation,
 ];
 
-module.exports.endpointValidation = [body("endpoint").isString().notEmpty(), validation];
+module.exports.endpointValidation = [
+  body("endpoint").isString().notEmpty(),
+  validation,
+];
 
-module.exports.tokenValidation = [body("token").isString().isLength({ min: 16, max: 64 }), validation];
+module.exports.tokenValidation = [
+  body("token").isString().isLength({ min: 16, max: 64 }),
+  validation,
+];

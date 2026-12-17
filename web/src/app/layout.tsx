@@ -15,10 +15,18 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic"], display: "swap" });
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "cyrillic"],
+  display: "swap",
+});
 
 // Condensed display face for uppercase titles.
-const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin", "cyrillic"], display: "swap" });
+const oswald = Oswald({
+  variable: "--font-oswald",
+  subsets: ["latin", "cyrillic"],
+  display: "swap",
+});
 
 // Static export: rendered once at build time, in the default language.
 const locale = DEFAULT_LOCALE;
@@ -26,8 +34,14 @@ const locale = DEFAULT_LOCALE;
 export const metadata: Metadata = {
   // Public domain: absolute URLs for Open Graph images, canonical links, etc.
   metadataBase: new URL("https://cardealer.mn"),
-  title: { default: `Cardealer — ${translate(locale, "Машин авах, зарах")}`, template: "%s · Cardealer" },
-  description: translate(locale, "Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд холбогдох."),
+  title: {
+    default: `Cardealer — ${translate(locale, "Машин авах, зарах")}`,
+    template: "%s · Cardealer",
+  },
+  description: translate(
+    locale,
+    "Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд холбогдох.",
+  ),
   // iOS "Add to Home Screen": open full-screen without Safari's address bar.
   appleWebApp: { capable: true, title: "Cardealer", statusBarStyle: "default" },
 };
@@ -41,7 +55,9 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang={locale} className={`${inter.variable} ${oswald.variable}`}>
       <body className="font-sans antialiased">
@@ -49,16 +65,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <AuthProvider>
             <FavoritesProvider>
               <CompareProvider>
-              <Header />
-              <main className="min-h-[60vh]">{children}</main>
-              <Footer />
-              {/* Room for the mobile tab bar. */}
-              <div className="h-[calc(5.5rem+env(safe-area-inset-bottom))] md:hidden" />
-              <MobileNav />
-              <ChatWidget />
-              <CarChatDialog />
-              <CompareBar />
-              <PushPrompt />
+                <Header />
+                <main className="min-h-[60vh]">{children}</main>
+                <Footer />
+                {/* Room for the mobile tab bar. */}
+                <div className="h-[calc(5.5rem+env(safe-area-inset-bottom))] md:hidden" />
+                <MobileNav />
+                <ChatWidget />
+                <CarChatDialog />
+                <CompareBar />
+                <PushPrompt />
               </CompareProvider>
             </FavoritesProvider>
           </AuthProvider>

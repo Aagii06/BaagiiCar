@@ -11,13 +11,23 @@ const DAYS = 7;
 module.exports = {
   async up(queryInterface, Sequelize) {
     for (const table of ["users", "customers"]) {
-      await queryInterface.addColumn(table, "phone_verified_at", { type: Sequelize.STRING, after: "phonenumber" });
-      await queryInterface.addColumn(table, "phone_verify_deadline", { type: Sequelize.STRING, after: "phone_verified_at" });
+      await queryInterface.addColumn(table, "phone_verified_at", {
+        type: Sequelize.STRING,
+        after: "phonenumber",
+      });
+      await queryInterface.addColumn(table, "phone_verify_deadline", {
+        type: Sequelize.STRING,
+        after: "phone_verified_at",
+      });
     }
     // Одоо байгаа бүртгэлүүд өнөөдрөөс хойш DAYS хоногийн дотор баталгаажуулна
     const deadline = `DATE_FORMAT(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00') + INTERVAL ${DAYS} DAY, '%Y-%m-%d %H:%i:%s')`;
-    await queryInterface.sequelize.query(`UPDATE users SET phone_verify_deadline = ${deadline} WHERE role <> 'ADMIN'`);
-    await queryInterface.sequelize.query(`UPDATE customers SET phone_verify_deadline = ${deadline}`);
+    await queryInterface.sequelize.query(
+      `UPDATE users SET phone_verify_deadline = ${deadline} WHERE role <> 'ADMIN'`,
+    );
+    await queryInterface.sequelize.query(
+      `UPDATE customers SET phone_verify_deadline = ${deadline}`,
+    );
   },
 
   async down(queryInterface) {

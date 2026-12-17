@@ -17,13 +17,27 @@ const {
 // Вэбийн зочин хэрэглэгч customers хүснэгтэд (users-д зөвхөн ADMIN, DEALER).
 // Токенд customer: true - protectCustomer үүгээр users-ийн токеноос ялгана.
 const findCustomerData = async (id) => {
-  const customer = await customers.findOne({ where: { id, status: "active" }, raw: true });
-  if (customer === null) return { success: false, message: "Хэрэглэгчийн мэдээлэл олдсонгүй" };
+  const customer = await customers.findOne({
+    where: { id, status: "active" },
+    raw: true,
+  });
+  if (customer === null)
+    return { success: false, message: "Хэрэглэгчийн мэдээлэл олдсонгүй" };
   // Энэ дугаараар идэвхтэй админ / дилер бүртгэлтэй бол апп "Админ хэсэг рүү шилжих"-ийг харуулна
   const staff = customer.phonenumber
-    ? await users.count({ where: { phonenumber: customer.phonenumber, role: { [op.in]: ["ADMIN", "DEALER"] }, status: "active" } })
+    ? await users.count({
+        where: {
+          phonenumber: customer.phonenumber,
+          role: { [op.in]: ["ADMIN", "DEALER"] },
+          status: "active",
+        },
+      })
     : 0;
-  return { success: true, user: { ...customer, is_staff: staff > 0 }, message: "" };
+  return {
+    success: true,
+    user: { ...customer, is_staff: staff > 0 },
+    message: "",
+  };
 };
 
 // Утас руу нэвтрэх код илгээнэ (SMS_GATEWAY_TOKEN тохируулаагүй бол production-д алдаа, dev-д консолд - helper/otpHelper.js)
@@ -34,7 +48,9 @@ module.exports.otpSend = async (req, res) => {
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
@@ -85,14 +101,22 @@ module.exports.otpLogin = async (req, res) => {
       {
         last_login_at: at,
         ...(isSmsConfigured() && {
-          phone_verified_at: sequelize.fn("COALESCE", sequelize.col("phone_verified_at"), at),
+          phone_verified_at: sequelize.fn(
+            "COALESCE",
+            sequelize.col("phone_verified_at"),
+            at,
+          ),
           phone_verify_deadline: null,
         }),
       },
       { where: { id: customer.id } },
     );
 
-    const { success, user: loggedUser, message } = await findCustomerData(customer.id);
+    const {
+      success,
+      user: loggedUser,
+      message,
+    } = await findCustomerData(customer.id);
     if (!success) {
       result.message = message;
       return res.status(200).json(result);
@@ -112,12 +136,21 @@ module.exports.otpLogin = async (req, res) => {
 // Хэрэглэгч устгагдсан / идэвхгүй болсон бол 401 - вэб талд гарсан төлөвт оруулна
 module.exports.me = async (req, res) => {
   try {
-    const { success, user, message } = await findCustomerData(req.loggedUser?.id);
-    if (!success) return res.status(401).json({ success: false, data: null, message: "Систем рүү нэвтэрнэ үү" });
+    const { success, user, message } = await findCustomerData(
+      req.loggedUser?.id,
+    );
+    if (!success)
+      return res.status(401).json({
+        success: false,
+        data: null,
+        message: "Систем рүү нэвтэрнэ үү",
+      });
     return res.status(200).json({ success: true, data: user, message });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Алдаа" });
   }
 };
 
@@ -126,19 +159,40 @@ module.exports.me = async (req, res) => {
 module.exports.updateMe = async (req, res) => {
   const { firstname, email, by, at } = req.body;
   if (email)
-    return res.status(200).json({ success: false, data: null, message: "И-мэйлээ кодоор баталгаажуулна уу" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: "И-мэйлээ кодоор баталгаажуулна уу",
+    });
   try {
-    const customer = await customers.findOne({ where: { id: req.loggedUser?.id, status: "active" } });
-    if (customer === null) return res.status(401).json({ success: false, data: null, message: "Систем рүү нэвтэрнэ үү" });
+    const customer = await customers.findOne({
+      where: { id: req.loggedUser?.id, status: "active" },
+    });
+    if (customer === null)
+      return res.status(401).json({
+        success: false,
+        data: null,
+        message: "Систем рүү нэвтэрнэ үү",
+      });
 
-    const values = { firstname: firstname.trim(), updated_by: by, updated_at: at };
+    const values = {
+      firstname: firstname.trim(),
+      updated_by: by,
+      updated_at: at,
+    };
     if (email === null || email === "") values.email = null;
     await customer.update(values);
     const { user: data } = await findCustomerData(customer.id);
-    return res.status(200).json({ success: true, data, message: "Амжилттай хадгаллаа" });
+    return res
+      .status(200)
+      .json({ success: true, data, message: "Амжилттай хадгаллаа" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: typeof error === "string" ? error : "Алдаа" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: typeof error === "string" ? error : "Алдаа",
+    });
   }
 };
 
@@ -149,16 +203,31 @@ const emailChangePurpose = (customerId) => `customer-email:${customerId}`;
 module.exports.emailChangeSend = async (req, res) => {
   const { email } = req.body;
   try {
-    const me = await customers.findOne({ where: { id: req.loggedUser?.id, status: "active" }, attributes: ["id", "email"], raw: true });
-    if (!me) return res.status(200).json({ success: false, data: null, message: "Хэрэглэгчийн мэдээлэл олдсонгүй" });
+    const me = await customers.findOne({
+      where: { id: req.loggedUser?.id, status: "active" },
+      attributes: ["id", "email"],
+      raw: true,
+    });
+    if (!me)
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Хэрэглэгчийн мэдээлэл олдсонгүй",
+      });
     if ((me.email || "").toLowerCase() === email)
-      return res.status(200).json({ success: false, data: null, message: "Одоогийн имэйлтэй ижил байна" });
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Одоогийн имэйлтэй ижил байна",
+      });
 
     const result = await sendEmailOtp(email, emailChangePurpose(me.id));
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
@@ -167,7 +236,11 @@ module.exports.emailChangeVerify = async (req, res) => {
   const { email, code, by, at } = req.body;
   const { loggedUser } = req;
   try {
-    const verified = await verifyEmailOtp(email, emailChangePurpose(loggedUser?.id), code);
+    const verified = await verifyEmailOtp(
+      email,
+      emailChangePurpose(loggedUser?.id),
+      code,
+    );
     if (!verified.success) {
       result.message = verified.message;
       return res.status(200).json(result);
@@ -213,45 +286,79 @@ module.exports.emailChangeVerify = async (req, res) => {
 // Баталгаажуулаагүй бол phone_verify_deadline-ийн дараа бүртгэл устна (helper/phoneVerifyHelper.js)
 module.exports.phoneVerifySend = async (req, res) => {
   try {
-    const result = await sendPhoneVerify(customers, "cust-phone", req.loggedUser?.id);
+    const result = await sendPhoneVerify(
+      customers,
+      "cust-phone",
+      req.loggedUser?.id,
+    );
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
 module.exports.phoneVerifyConfirm = async (req, res) => {
   const { code, at } = req.body;
   try {
-    const { success, message } = await confirmPhoneVerify(customers, "cust-phone", req.loggedUser?.id, code, at);
-    const data = success ? (await findCustomerData(req.loggedUser.id)).user : null;
+    const { success, message } = await confirmPhoneVerify(
+      customers,
+      "cust-phone",
+      req.loggedUser?.id,
+      code,
+      at,
+    );
+    const data = success
+      ? (await findCustomerData(req.loggedUser.id)).user
+      : null;
     return res.status(200).json({ success, data, message });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Алдаа" });
   }
 };
 
 // --- Утасны дугаар солих: шинэ дугаар руу SMS код илгээж, баталгаажуулсны дараа л солино ----
 module.exports.phoneChangeSend = async (req, res) => {
   try {
-    const result = await sendPhoneChange(customers, "cust-phone-new", req.loggedUser?.id, req.body.phonenumber);
+    const result = await sendPhoneChange(
+      customers,
+      "cust-phone-new",
+      req.loggedUser?.id,
+      req.body.phonenumber,
+    );
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
 module.exports.phoneChangeVerify = async (req, res) => {
   const { phonenumber, code, at } = req.body;
   try {
-    const { success, message } = await confirmPhoneChange(customers, "cust-phone-new", req.loggedUser?.id, phonenumber, code, at);
-    const data = success ? (await findCustomerData(req.loggedUser.id)).user : null;
+    const { success, message } = await confirmPhoneChange(
+      customers,
+      "cust-phone-new",
+      req.loggedUser?.id,
+      phonenumber,
+      code,
+      at,
+    );
+    const data = success
+      ? (await findCustomerData(req.loggedUser.id)).user
+      : null;
     return res.status(200).json({ success, data, message });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Алдаа" });
   }
 };

@@ -20,7 +20,11 @@ module.exports = {
         page_url: { type: Sequelize.STRING(500) },
 
         // new → done (админ хариулсны дараа)
-        status: { type: Sequelize.STRING(20), allowNull: false, defaultValue: "new" },
+        status: {
+          type: Sequelize.STRING(20),
+          allowNull: false,
+          defaultValue: "new",
+        },
 
         created_by: { type: Sequelize.INTEGER },
         updated_by: { type: Sequelize.INTEGER },

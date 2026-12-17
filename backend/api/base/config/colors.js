@@ -28,7 +28,9 @@ const destroy = (req, res, next) => {
 };
 
 const customValidation = [
-  body("type").isIn(["exterior", "interior"]).withMessage("Өнгөний төрөл буруу байна"),
+  body("type")
+    .isIn(["exterior", "interior"])
+    .withMessage("Өнгөний төрөл буруу байна"),
   body("name_mn").trim().notEmpty().withMessage("Өнгөний нэр оруулна уу"),
   body("hex")
     .optional({ nullable: true, checkFalsy: true })

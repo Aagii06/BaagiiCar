@@ -24,7 +24,13 @@ export default function CompareBar() {
         </span>
         <span className="hidden gap-1 sm:flex">
           {Array.from({ length: COMPARE_MAX }, (_, i) => (
-            <span key={i} className={cn("h-1.5 w-4 rounded-full", i < ids.length ? "bg-primary" : "bg-white/20")} />
+            <span
+              key={i}
+              className={cn(
+                "h-1.5 w-4 rounded-full",
+                i < ids.length ? "bg-primary" : "bg-white/20",
+              )}
+            />
           ))}
         </span>
         <Link
@@ -34,7 +40,13 @@ export default function CompareBar() {
           {t("Харьцуулалт")}
           <ArrowRight className="size-4" />
         </Link>
-        <button type="button" onClick={clear} title={t("Цэвэрлэх")} aria-label={t("Цэвэрлэх")} className="grid size-9 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white">
+        <button
+          type="button"
+          onClick={clear}
+          title={t("Цэвэрлэх")}
+          aria-label={t("Цэвэрлэх")}
+          className="grid size-9 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white"
+        >
           <X className="size-4" />
         </button>
       </div>

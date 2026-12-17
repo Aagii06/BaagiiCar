@@ -1,6 +1,11 @@
 "use client";
 
-import { Field, FormError, inputClass, Select } from "@/components/common/Field";
+import {
+  Field,
+  FormError,
+  inputClass,
+  Select,
+} from "@/components/common/Field";
 import Img from "@/components/common/Img";
 import PhotoViewer from "@/components/common/PhotoViewer";
 import Stepper from "@/components/common/Stepper";
@@ -9,13 +14,46 @@ import { DealerAvatar } from "./DealerPicker";
 import DealerPhonePicker from "./DealerPhonePicker";
 import PlateLookup from "./PlateLookup";
 import PublishChoiceSheet from "./PublishChoiceSheet";
-import { dealerPhones, getBodyTypes, getBrands, getDealers, getLocations, getModels, parseAutobox, saveCar, type CarInput, type PhotoItem, type VehicleInfo } from "@/lib/api/cars";
+import {
+  dealerPhones,
+  getBodyTypes,
+  getBrands,
+  getDealers,
+  getLocations,
+  getModels,
+  parseAutobox,
+  saveCar,
+  type CarInput,
+  type PhotoItem,
+  type VehicleInfo,
+} from "@/lib/api/cars";
 import type { Car, CarModel, Dealer } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { bodyTypeLabel, CAR_STATUS, DRIVE_TYPES, EXTERIOR_COLORS, FUEL_TYPES, INTERIOR_COLORS, classifyPlate, PLATE_TYPES, plateTypeOf, ROLES, STEERINGS, TRANSMISSIONS, VEHICLE_TYPES } from "@/lib/constants";
+import {
+  bodyTypeLabel,
+  CAR_STATUS,
+  DRIVE_TYPES,
+  EXTERIOR_COLORS,
+  FUEL_TYPES,
+  INTERIOR_COLORS,
+  classifyPlate,
+  PLATE_TYPES,
+  plateTypeOf,
+  ROLES,
+  STEERINGS,
+  TRANSMISSIONS,
+  VEHICLE_TYPES,
+} from "@/lib/constants";
 import { useApi } from "@/lib/useApi";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, ImagePlus, ShieldCheck, Store, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  ShieldCheck,
+  Store,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { tr, trValue } from "@/lib/i18n/translations";
 import { useDirty } from "@/lib/useDirty";
@@ -32,7 +70,9 @@ const THIS_YEAR = new Date().getFullYear();
 const MIN_YEAR = 1950;
 /** Newest first; keeps an out-of-range value already saved on the car selectable. */
 const yearOptions = (current: string) => {
-  const years = Array.from({ length: THIS_YEAR - MIN_YEAR + 1 }, (_, i) => String(THIS_YEAR - i));
+  const years = Array.from({ length: THIS_YEAR - MIN_YEAR + 1 }, (_, i) =>
+    String(THIS_YEAR - i),
+  );
   return current && !years.includes(current) ? [current, ...years] : years;
 };
 
@@ -63,17 +103,25 @@ type FormState = Record<
 > & { is_featured: boolean; is_leasing: boolean };
 
 /** Keeps a value saved before the list existed selectable. */
-const withCurrent = (list: string[], current: string) => (current && !list.includes(current) ? [current, ...list] : list);
+const withCurrent = (list: string[], current: string) =>
+  current && !list.includes(current) ? [current, ...list] : list;
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 /** A new ad's number: the poster's own when the dealer has it, else the dealer's first. */
-function dealerDefaultPhone(dealer: Dealer | null | undefined, own: string | null | undefined) {
+function dealerDefaultPhone(
+  dealer: Dealer | null | undefined,
+  own: string | null | undefined,
+) {
   const phones = dealerPhones(dealer);
   return own && phones.includes(own) ? own : (phones[0] ?? own ?? "");
 }
 
-function initialState(car: Car | null | undefined, phone: string | null | undefined, dealerId: number | undefined): FormState {
+function initialState(
+  car: Car | null | undefined,
+  phone: string | null | undefined,
+  dealerId: number | undefined,
+): FormState {
   return {
     dealer_id: str(car ? car.dealer_id : dealerId),
     brand_id: str(car?.brand_id),
@@ -90,7 +138,9 @@ function initialState(car: Car | null | undefined, phone: string | null | undefi
     steering: str(car?.steering),
     plate_type: str(car?.plate_type),
     vehicle_type: str(car?.vehicle_type),
-    engine_capacity: str(car?.engine_capacity ? Number(car.engine_capacity) : ""),
+    engine_capacity: str(
+      car?.engine_capacity ? Number(car.engine_capacity) : "",
+    ),
     color: str(car?.color),
     interior_color: str(car?.interior_color),
     vin: str(car?.vin),
@@ -107,7 +157,9 @@ const intOrNull = (v: string) => (v.trim() ? Number(v) : null);
 function toInput(f: FormState, car?: Car | null): CarInput {
   return {
     // Засахад дилер өөрчлөгдсөн үед л илгээнэ (хуучин дилер нь идэвхгүй болсон байж болно)
-    ...((!car || f.dealer_id !== str(car.dealer_id)) && { dealer_id: intOrNull(f.dealer_id) }),
+    ...((!car || f.dealer_id !== str(car.dealer_id)) && {
+      dealer_id: intOrNull(f.dealer_id),
+    }),
     brand_id: Number(f.brand_id),
     car_model_id: intOrNull(f.car_model_id),
     body_type_id: intOrNull(f.body_type_id),
@@ -135,7 +187,13 @@ function toInput(f: FormState, car?: Car | null): CarInput {
   };
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-2xl bg-card p-4">
       <h2 className="mb-4 text-lg font-bold">{title}</h2>
@@ -144,7 +202,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Chips({ options, value, onChange, disabled }: { options: string[]; value: string; onChange: (v: string) => void; disabled?: boolean }) {
+function Chips({
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => (
@@ -156,7 +224,9 @@ function Chips({ options, value, onChange, disabled }: { options: string[]; valu
           disabled={disabled}
           className={cn(
             "rounded-xl border-[1.5px] px-3.5 py-2 text-sm font-semibold disabled:cursor-not-allowed",
-            o === value ? "border-foreground bg-foreground text-white" : "border-border bg-white hover:border-foreground/40 disabled:opacity-40 disabled:hover:border-border"
+            o === value
+              ? "border-foreground bg-foreground text-white"
+              : "border-border bg-white hover:border-foreground/40 disabled:opacity-40 disabled:hover:border-border",
           )}
         >
           {trValue(o)}
@@ -195,7 +265,15 @@ function DealerSection({
     <Section title={tr("Дилер")}>
       <div className="flex items-center gap-3">
         {dealer || current ? (
-          <DealerAvatar dealer={dealer ?? { name: car?.dealer_name ?? "", logo: car?.dealer_logo ?? null }} className="size-12" />
+          <DealerAvatar
+            dealer={
+              dealer ?? {
+                name: car?.dealer_name ?? "",
+                logo: car?.dealer_logo ?? null,
+              }
+            }
+            className="size-12"
+          />
         ) : (
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
             <Store className="size-5" />
@@ -211,7 +289,11 @@ function DealerSection({
             >
               {/* Older ads may have no dealer yet: one has to be picked before saving. */}
               {!value && <option value="">{tr("-- Сонгох --")}</option>}
-              {current && <option value={value}>{car.dealer_name || `#${car.dealer_id}`} ({tr("одоогийн")})</option>}
+              {current && (
+                <option value={value}>
+                  {car.dealer_name || `#${car.dealer_id}`} ({tr("одоогийн")})
+                </option>
+              )}
               {dealers.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -228,7 +310,8 @@ function DealerSection({
               : car?.seller_role === ROLES.dealer
                 ? tr("Дилер өөрөө оруулсан тул солих боломжгүй")
                 : tr("Таны дилерийн нэр дээр нийтлэгдэнэ")}
-            {car && ` · ${tr("Оруулсан")}: ${car.seller_name || car.seller_phone || "—"}`}
+            {car &&
+              ` · ${tr("Оруулсан")}: ${car.seller_name || car.seller_phone || "—"}`}
           </p>
         </div>
       </div>
@@ -236,7 +319,8 @@ function DealerSection({
   );
 }
 
-const norm = (s: string | null | undefined) => (s ?? "").toLowerCase().replace(/[\s-]+/g, "");
+const norm = (s: string | null | undefined) =>
+  (s ?? "").toLowerCase().replace(/[\s-]+/g, "");
 
 /** Registry model name → our catalog: exact match, else the longest name one contains the other ("Prius 30" ↔ "Prius"). */
 function matchModel(models: CarModel[], name: string | null) {
@@ -244,7 +328,13 @@ function matchModel(models: CarModel[], name: string | null) {
   if (!n) return undefined;
   return (
     models.find((m) => norm(m.name) === n) ??
-    models.filter((m) => norm(m.name) && (n.startsWith(norm(m.name)) || norm(m.name).startsWith(n))).sort((a, b) => b.name.length - a.name.length)[0]
+    models
+      .filter(
+        (m) =>
+          norm(m.name) &&
+          (n.startsWith(norm(m.name)) || norm(m.name).startsWith(n)),
+      )
+      .sort((a, b) => b.name.length - a.name.length)[0]
   );
 }
 
@@ -280,7 +370,9 @@ export default function CarForm({
 }) {
   const { user: me } = useAuth();
   const isAdmin = me?.role === ROLES.admin;
-  const [f, setF] = useState<FormState>(() => initialState(car, dealerDefaultPhone(dealer, defaultPhone), dealer?.id));
+  const [f, setF] = useState<FormState>(() =>
+    initialState(car, dealerDefaultPhone(dealer, defaultPhone), dealer?.id),
+  );
   const [photos, setPhotos] = useState<PhotoItem[]>(initialPhotos);
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -289,9 +381,15 @@ export default function CarForm({
   /** Registry data saved with the ad: the lookup isn't offered again and its fields stay locked (the server keeps them too). */
   const [savedAutobox] = useState(() => parseAutobox(car));
   /** Fields filled from the registry (autobox) lookup; read-only so they match the official record. */
-  const [locked, setLocked] = useState<ReadonlySet<keyof FormState>>(() => new Set(Object.keys(savedAutobox?.fields ?? {}) as (keyof FormState)[]));
+  const [locked, setLocked] = useState<ReadonlySet<keyof FormState>>(
+    () =>
+      new Set(Object.keys(savedAutobox?.fields ?? {}) as (keyof FormState)[]),
+  );
   /** The number searched in this session; sent with the save so the server records the lookup. */
-  const [lookup, setLookup] = useState<{ plate: string | null; vin: string | null } | null>(null);
+  const [lookup, setLookup] = useState<{
+    plate: string | null;
+    vin: string | null;
+  } | null>(null);
   const isLocked = (k: keyof FormState) => locked.has(k);
   const fileInput = useRef<HTMLInputElement>(null);
   // A new ad is a wizard (Мэдээлэл → Зураг → Нийтлэх); editing keeps one long form.
@@ -301,10 +399,17 @@ export default function CarForm({
   const show = (n: number) => !wizard || step === n;
   const [choosing, setChoosing] = useState(false);
   // Editing: "Хадгалах" stays off until something changes. A new ad's wizard always moves on.
-  const { dirty } = useDirty({ f, photos: photos.map((p) => p.url), locked: [...locked] });
+  const { dirty } = useDirty({
+    f,
+    photos: photos.map((p) => p.url),
+    locked: [...locked],
+  });
 
   const brands = useApi(getBrands);
-  const models = useApi(() => (f.brand_id ? getModels(Number(f.brand_id)) : Promise.resolve([])), f.brand_id);
+  const models = useApi(
+    () => (f.brand_id ? getModels(Number(f.brand_id)) : Promise.resolve([])),
+    f.brand_id,
+  );
   const bodyTypes = useApi(getBodyTypes);
   const locations = useApi(getLocations);
   const dealers = useApi(getDealers);
@@ -314,17 +419,44 @@ export default function CarForm({
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
-  useEffect(() => () => photosRef.current.forEach((p) => p.kind === "new" && URL.revokeObjectURL(p.url)), []);
+  useEffect(
+    () => () =>
+      photosRef.current.forEach(
+        (p) => p.kind === "new" && URL.revokeObjectURL(p.url),
+      ),
+    [],
+  );
 
-  const set = (k: Exclude<keyof FormState, "is_featured" | "is_leasing">, v: string) => setF((prev) => ({ ...prev, [k]: v }));
-  const bind = (k: Exclude<keyof FormState, "is_featured" | "is_leasing">) => ({ value: f[k], disabled: isLocked(k), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => set(k, e.target.value) });
-  const digits = (k: Exclude<keyof FormState, "is_featured" | "is_leasing">) => ({ value: f[k], disabled: isLocked(k), inputMode: "numeric" as const, onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value.replace(/\D/g, "")) });
+  const set = (
+    k: Exclude<keyof FormState, "is_featured" | "is_leasing">,
+    v: string,
+  ) => setF((prev) => ({ ...prev, [k]: v }));
+  const bind = (k: Exclude<keyof FormState, "is_featured" | "is_leasing">) => ({
+    value: f[k],
+    disabled: isLocked(k),
+    onChange: (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >,
+    ) => set(k, e.target.value),
+  });
+  const digits = (
+    k: Exclude<keyof FormState, "is_featured" | "is_leasing">,
+  ) => ({
+    value: f[k],
+    disabled: isLocked(k),
+    inputMode: "numeric" as const,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      set(k, e.target.value.replace(/\D/g, "")),
+  });
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const room = MAX_PHOTOS - photos.length;
     // Over 50MB: refused here with a message, the rest still go in.
-    const picked = [...files].filter((file) => /^image\/(jpeg|png|webp)$/.test(file.type));
+    const picked = [...files].filter((file) =>
+      /^image\/(jpeg|png|webp)$/.test(file.type),
+    );
     picked.forEach((file) => {
       const tooLarge = imageSizeError(file);
       if (tooLarge) toast(tooLarge, "error");
@@ -332,7 +464,11 @@ export default function CarForm({
     const added = picked
       .filter((file) => !imageSizeError(file))
       .slice(0, room)
-      .map((file) => ({ kind: "new" as const, file, url: URL.createObjectURL(file) }));
+      .map((file) => ({
+        kind: "new" as const,
+        file,
+        url: URL.createObjectURL(file),
+      }));
     setPhotos((prev) => [...prev, ...added]);
   };
 
@@ -353,7 +489,11 @@ export default function CarForm({
       ? getModels(brand.id).then((rows) => matchModel(rows, info.model))
       : Promise.resolve(undefined);
     const fill: Partial<FormState> = {};
-    const put = (k: Exclude<keyof FormState, "is_featured" | "is_leasing">, v: string | number | null | undefined, allowed?: string[]) => {
+    const put = (
+      k: Exclude<keyof FormState, "is_featured" | "is_leasing">,
+      v: string | number | null | undefined,
+      allowed?: string[],
+    ) => {
       if (v === null || v === undefined || v === "") return;
       if (allowed && !allowed.includes(String(v))) return;
       fill[k] = String(v);
@@ -372,26 +512,49 @@ export default function CarForm({
     put("vin", info.vin);
     // УБ / Орон нутаг is read off the plate letters; picked but not locked, so it can still be changed.
     const plateType = plateTypeOf(info.plate);
-    setF((p) => ({ ...p, ...fill, ...(plateType ? { plate_type: plateType } : {}), ...(brand && brand.id !== Number(p.brand_id) ? { car_model_id: "" } : {}) }));
+    setF((p) => ({
+      ...p,
+      ...fill,
+      ...(plateType ? { plate_type: plateType } : {}),
+      ...(brand && brand.id !== Number(p.brand_id) ? { car_model_id: "" } : {}),
+    }));
     // A new lookup replaces the previous lock; fields the registry left empty stay editable.
     const lock = new Set(Object.keys(fill) as (keyof FormState)[]);
     setLocked(lock);
     setLookup({ plate: info.plate, vin: info.vin });
     pickModel.then((model) => {
       if (!model) return;
-      setF((p) => (p.brand_id === String(brand!.id) ? { ...p, car_model_id: String(model.id) } : p));
-      setLocked((prev) => (prev === lock ? new Set([...lock, "car_model_id"]) : prev));
+      setF((p) =>
+        p.brand_id === String(brand!.id)
+          ? { ...p, car_model_id: String(model.id) }
+          : p,
+      );
+      setLocked((prev) =>
+        prev === lock ? new Set([...lock, "car_model_id"]) : prev,
+      );
     });
 
     // "1234 ДАА" → "… · Дархан-Уул" at the end of the note.
     const region = classifyPlate(info.plate).region;
-    const name = [info.brand, info.model, info.manufactured_year].filter(Boolean).join(" ") + (region ? ` · ${region}` : "");
-    if (!brand) return tr("{name} олдлоо. \"{brand}\" үйлдвэр каталогид алга, гараар сонгоно уу", { name, brand: info.brand ?? "—" });
-    return tr("{name} — бүртгэлийн мэдээлэл бөглөгдөж түгжигдлээ. Хурдны хайрцгийг сонгоно уу", { name });
+    const name =
+      [info.brand, info.model, info.manufactured_year]
+        .filter(Boolean)
+        .join(" ") + (region ? ` · ${region}` : "");
+    if (!brand)
+      return tr(
+        '{name} олдлоо. "{brand}" үйлдвэр каталогид алга, гараар сонгоно уу',
+        { name, brand: info.brand ?? "—" },
+      );
+    return tr(
+      "{name} — бүртгэлийн мэдээлэл бөглөгдөж түгжигдлээ. Хурдны хайрцгийг сонгоно уу",
+      { name },
+    );
   };
 
   // New ad: location shows / saves as Улаанбаатар until another one is picked.
-  const ubId = locations.data?.find((l) => norm(l.name) === norm("Улаанбаатар"))?.id;
+  const ubId = locations.data?.find(
+    (l) => norm(l.name) === norm("Улаанбаатар"),
+  )?.id;
   const locationId = f.location_id || (wizard && ubId ? String(ubId) : "");
 
   // The admin went back and picked another dealer: switch to it and to its default number.
@@ -401,18 +564,25 @@ export default function CarForm({
     const prev = prevDealer.current;
     prevDealer.current = dealer;
     if (!wizard || !dealerId || prev?.id === dealerId) return;
-    setF((p) => ({ ...p, dealer_id: String(dealerId), phonenumber: dealerDefaultPhone(dealer, defaultPhone) }));
+    setF((p) => ({
+      ...p,
+      dealer_id: String(dealerId),
+      phonenumber: dealerDefaultPhone(dealer, defaultPhone),
+    }));
   }, [wizard, dealer, dealerId, defaultPhone]);
 
   // The ad's dealer, whose numbers the contact phone is picked from.
-  const adDealer = dealers.data?.find((d) => String(d.id) === f.dealer_id) ?? (dealer && String(dealer.id) === f.dealer_id ? dealer : null);
+  const adDealer =
+    dealers.data?.find((d) => String(d.id) === f.dealer_id) ??
+    (dealer && String(dealer.id) === f.dealer_id ? dealer : null);
 
   const errorRef = useRef<HTMLDivElement>(null);
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   // The header button submits from the top; bring the message into view.
   useEffect(() => {
-    if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (error)
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
 
   /** Required fields of the Мэдээлэл step (and of the whole form when editing); returns the first problem. */
@@ -420,7 +590,8 @@ export default function CarForm({
     if (!f.brand_id) return tr("Үйлдвэр сонгоно уу");
     if (!f.manufactured_year) return tr("Үйлдвэрлэсэн он оруулна уу");
     if (!f.imported_year) return tr("Орж ирсэн он оруулна уу");
-    if (Number(f.imported_year) < Number(f.manufactured_year)) return tr("Орж ирсэн он үйлдвэрлэсэн оноос өмнө байж болохгүй");
+    if (Number(f.imported_year) < Number(f.manufactured_year))
+      return tr("Орж ирсэн он үйлдвэрлэсэн оноос өмнө байж болохгүй");
     if (!f.price) return tr("Үнэ оруулна уу");
     if (!f.transmission) return tr("Хурдны хайрцаг сонгоно уу");
     return null;
@@ -458,12 +629,21 @@ export default function CarForm({
       const input: CarInput = {
         ...toInput({ ...f, location_id: locationId }, car),
         ...(featured !== undefined && { is_featured: featured }),
-        ...(lookup && !savedAutobox && locked.size > 0 && { autobox_data: { ...lookup, fields: [...locked] } }),
+        ...(lookup &&
+          !savedAutobox &&
+          locked.size > 0 && {
+            autobox_data: { ...lookup, fields: [...locked] },
+          }),
       };
-      const id = await saveCar({ ...input, ...(car ? { id: car.id } : {}) }, photos);
+      const id = await saveCar(
+        { ...input, ...(car ? { id: car.id } : {}) },
+        photos,
+      );
       onSaved(id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tr("Хадгалах үед алдаа гарлаа"));
+      setError(
+        err instanceof Error ? err.message : tr("Хадгалах үед алдаа гарлаа"),
+      );
       setBusy(false);
     }
   };
@@ -474,9 +654,17 @@ export default function CarForm({
     <form id={CAR_FORM_ID} onSubmit={submit} className="space-y-5">
       {wizard && (
         <Stepper
-          steps={[...leadingSteps, ...formSteps().slice(0, lastStep), finalLabel]}
+          steps={[
+            ...leadingSteps,
+            ...formSteps().slice(0, lastStep),
+            finalLabel,
+          ]}
           current={leadingSteps.length + step}
-          onStepClick={(i) => (i < leadingSteps.length ? onBackToLead?.() : goTo(i - leadingSteps.length))}
+          onStepClick={(i) =>
+            i < leadingSteps.length
+              ? onBackToLead?.()
+              : goTo(i - leadingSteps.length)
+          }
         />
       )}
       {car && <RejectNote car={car} />}
@@ -487,8 +675,13 @@ export default function CarForm({
               <ShieldCheck className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="font-bold">{tr("Бүртгэлээс татсан")}{savedAutobox.plate ? ` · ${savedAutobox.plate}` : ""}</p>
-              <p className="text-xs text-muted-foreground">{tr("Бүртгэлийн мэдээллийг засах боломжгүй")}</p>
+              <p className="font-bold">
+                {tr("Бүртгэлээс татсан")}
+                {savedAutobox.plate ? ` · ${savedAutobox.plate}` : ""}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {tr("Бүртгэлийн мэдээллийг засах боломжгүй")}
+              </p>
             </div>
           </section>
         ) : (
@@ -504,7 +697,14 @@ export default function CarForm({
           editable={isAdmin && car?.seller_role !== ROLES.dealer}
           // Шинэ дилерийн дугааруудаас өгөгдмөлийг сонгоно
           onChange={(id) =>
-            setF((p) => ({ ...p, dealer_id: id, phonenumber: dealerDefaultPhone(dealers.data?.find((d) => String(d.id) === id), me?.phonenumber) }))
+            setF((p) => ({
+              ...p,
+              dealer_id: id,
+              phonenumber: dealerDefaultPhone(
+                dealers.data?.find((d) => String(d.id) === id),
+                me?.phonenumber,
+              ),
+            }))
           }
         />
       )}
@@ -512,12 +712,29 @@ export default function CarForm({
         <Section title={tr("Зураг")}>
           <div className="grid grid-cols-3 gap-2">
             {photos.map((p, i) => (
-              <div key={p.url} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-                <button type="button" onClick={() => setViewing(i)} aria-label={tr("Зураг томоор харах")} className="size-full">
+              <div
+                key={p.url}
+                className="relative aspect-square overflow-hidden rounded-xl bg-muted"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewing(i)}
+                  aria-label={tr("Зураг томоор харах")}
+                  className="size-full"
+                >
                   <Img src={p.url} alt="" className="size-full object-cover" />
                 </button>
-                {i === 0 && <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-dark px-1.5 py-0.5 text-[10px] font-bold text-white">{tr("Нүүр")}</span>}
-                <button type="button" onClick={() => removePhoto(i)} aria-label={tr("Зураг хасах")} className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-dark/80 text-white">
+                {i === 0 && (
+                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-dark px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {tr("Нүүр")}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removePhoto(i)}
+                  aria-label={tr("Зураг хасах")}
+                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-dark/80 text-white"
+                >
                   <X className="size-3.5" strokeWidth={3} />
                 </button>
               </div>
@@ -533,9 +750,27 @@ export default function CarForm({
               </button>
             )}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">{tr("JPG, PNG, WEBP · {n} хүртэл зураг. Эхний зураг нүүр зураг болно.", { n: MAX_PHOTOS })}</p>
-          {viewing !== null && <PhotoViewer urls={photos.map((p) => p.url)} start={viewing} onClose={() => setViewing(null)} />}
-          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))} />
+          <p className="mt-3 text-xs text-muted-foreground">
+            {tr(
+              "JPG, PNG, WEBP · {n} хүртэл зураг. Эхний зураг нүүр зураг болно.",
+              { n: MAX_PHOTOS },
+            )}
+          </p>
+          {viewing !== null && (
+            <PhotoViewer
+              urls={photos.map((p) => p.url)}
+              start={viewing}
+              onClose={() => setViewing(null)}
+            />
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+            onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))}
+          />
         </Section>
       )}
 
@@ -544,7 +779,18 @@ export default function CarForm({
           <div className="grid grid-cols-2 gap-3">
             {/* Both years on one row: buyers compare them. */}
             <Field className="col-span-2" label={tr("Үйлдвэр *")}>
-              <Select value={f.brand_id} onChange={(e) => setF((p) => ({ ...p, brand_id: e.target.value, car_model_id: "" }))} disabled={isLocked("brand_id")} required>
+              <Select
+                value={f.brand_id}
+                onChange={(e) =>
+                  setF((p) => ({
+                    ...p,
+                    brand_id: e.target.value,
+                    car_model_id: "",
+                  }))
+                }
+                disabled={isLocked("brand_id")}
+                required
+              >
                 <option value="">{tr("Сонгох")}</option>
                 {brands.data?.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -554,7 +800,10 @@ export default function CarForm({
               </Select>
             </Field>
             <Field className="col-span-2" label={tr("Загвар")}>
-              <Select {...bind("car_model_id")} disabled={!f.brand_id || isLocked("car_model_id")}>
+              <Select
+                {...bind("car_model_id")}
+                disabled={!f.brand_id || isLocked("car_model_id")}
+              >
                 <option value="">{tr("Сонгох")}</option>
                 {models.data?.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -584,7 +833,10 @@ export default function CarForm({
               </Select>
             </Field>
             <Field label={tr("Байршил")}>
-              <Select value={locationId} onChange={(e) => set("location_id", e.target.value)}>
+              <Select
+                value={locationId}
+                onChange={(e) => set("location_id", e.target.value)}
+              >
                 <option value="">{tr("Сонгох")}</option>
                 {locations.data?.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -594,7 +846,11 @@ export default function CarForm({
               </Select>
             </Field>
             <Field label={tr("Гүйлт (км)")}>
-              <input className={inputClass} {...digits("mileage")} placeholder={tr("Гүйлт")} />
+              <input
+                className={inputClass}
+                {...digits("mileage")}
+                placeholder={tr("Гүйлт")}
+              />
             </Field>
             <Field className="col-span-2" label={tr("Улсын дугаар")}>
               <Select {...bind("plate_type")}>
@@ -606,8 +862,21 @@ export default function CarForm({
                 ))}
               </Select>
             </Field>
-            <Field className="col-span-2" label={tr("Үнэ (₮) *")} hint={f.price ? `${Number(f.price).toLocaleString("en-US")}₮` : undefined}>
-              <input className={inputClass} {...digits("price")} placeholder={tr("Үнэ")} required />
+            <Field
+              className="col-span-2"
+              label={tr("Үнэ (₮) *")}
+              hint={
+                f.price
+                  ? `${Number(f.price).toLocaleString("en-US")}₮`
+                  : undefined
+              }
+            >
+              <input
+                className={inputClass}
+                {...digits("price")}
+                placeholder={tr("Үнэ")}
+                required
+              />
             </Field>
           </div>
         </Section>
@@ -617,20 +886,52 @@ export default function CarForm({
         <Section title={tr("Техникийн үзүүлэлт")}>
           <div className="space-y-5">
             <Field label={tr("Түлш")}>
-              <Chips options={FUEL_TYPES} value={f.fuel_type} onChange={(v) => set("fuel_type", v)} disabled={isLocked("fuel_type")} />
+              <Chips
+                options={FUEL_TYPES}
+                value={f.fuel_type}
+                onChange={(v) => set("fuel_type", v)}
+                disabled={isLocked("fuel_type")}
+              />
             </Field>
             <Field label={tr("Хурдны хайрцаг *")}>
-              <Chips options={TRANSMISSIONS} value={f.transmission} onChange={(v) => set("transmission", v)} disabled={isLocked("transmission")} />
+              <Chips
+                options={TRANSMISSIONS}
+                value={f.transmission}
+                onChange={(v) => set("transmission", v)}
+                disabled={isLocked("transmission")}
+              />
             </Field>
             <Field label={tr("Хөтлөгч")}>
-              <Chips options={DRIVE_TYPES} value={f.drive_type} onChange={(v) => set("drive_type", v)} disabled={isLocked("drive_type")} />
+              <Chips
+                options={DRIVE_TYPES}
+                value={f.drive_type}
+                onChange={(v) => set("drive_type", v)}
+                disabled={isLocked("drive_type")}
+              />
             </Field>
             <Field label={tr("Хүрд")}>
-              <Chips options={STEERINGS} value={f.steering} onChange={(v) => set("steering", v)} disabled={isLocked("steering")} />
+              <Chips
+                options={STEERINGS}
+                value={f.steering}
+                onChange={(v) => set("steering", v)}
+                disabled={isLocked("steering")}
+              />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={tr("Хөдөлгүүр (л)")}>
-                <input className={inputClass} inputMode="decimal" disabled={isLocked("engine_capacity")} value={f.engine_capacity} onChange={(e) => set("engine_capacity", e.target.value.replace(/[^\d.]/g, ""))} placeholder={tr("Багтаамж")} />
+                <input
+                  className={inputClass}
+                  inputMode="decimal"
+                  disabled={isLocked("engine_capacity")}
+                  value={f.engine_capacity}
+                  onChange={(e) =>
+                    set(
+                      "engine_capacity",
+                      e.target.value.replace(/[^\d.]/g, ""),
+                    )
+                  }
+                  placeholder={tr("Багтаамж")}
+                />
               </Field>
             </div>
           </div>
@@ -651,7 +952,11 @@ export default function CarForm({
                 ))}
               </Select>
             </Field>
-            <Field className="col-span-2" label={tr("Зориулалт")} hint={tr("Бүртгэлээс бөглөгдөнө")}>
+            <Field
+              className="col-span-2"
+              label={tr("Зориулалт")}
+              hint={tr("Бүртгэлээс бөглөгдөнө")}
+            >
               <Select {...bind("vehicle_type")}>
                 <option value="">{tr("Сонгох")}</option>
                 {withCurrent(VEHICLE_TYPES, f.vehicle_type).map((v) => (
@@ -682,9 +987,19 @@ export default function CarForm({
               </Select>
             </Field>
             <label className="col-span-2 my-3 flex w-fit cursor-pointer select-none items-center gap-3">
-              <input type="checkbox" role="switch" className="peer sr-only" checked={f.is_leasing} onChange={(e) => setF((p) => ({ ...p, is_leasing: e.target.checked }))} />
+              <input
+                type="checkbox"
+                role="switch"
+                className="peer sr-only"
+                checked={f.is_leasing}
+                onChange={(e) =>
+                  setF((p) => ({ ...p, is_leasing: e.target.checked }))
+                }
+              />
               <span className={switchTrack} />
-              <span className="text-base font-bold">{tr("Лизинг боломжтой эсэх")}</span>
+              <span className="text-base font-bold">
+                {tr("Лизинг боломжтой эсэх")}
+              </span>
             </label>
           </div>
         </Section>
@@ -694,9 +1009,21 @@ export default function CarForm({
         <Section title={tr("Тайлбар, холбоо барих")}>
           <div className="space-y-4">
             <Field label={tr("Тайлбар")}>
-              <textarea className={cn(inputClass, "h-auto min-h-32 py-3")} {...bind("description")} maxLength={5000} placeholder={tr("Машины байдал, засвар үйлчилгээ, нэмэлт тоноглол…")} />
+              <textarea
+                className={cn(inputClass, "h-auto min-h-32 py-3")}
+                {...bind("description")}
+                maxLength={5000}
+                placeholder={tr(
+                  "Машины байдал, засвар үйлчилгээ, нэмэлт тоноглол…",
+                )}
+              />
             </Field>
-            <DealerPhonePicker dealer={adDealer} current={car?.phonenumber} value={f.phonenumber} onChange={(v) => set("phonenumber", v)} />
+            <DealerPhonePicker
+              dealer={adDealer}
+              current={car?.phonenumber}
+              value={f.phonenumber}
+              onChange={(v) => set("phonenumber", v)}
+            />
           </div>
         </Section>
       )}
@@ -706,11 +1033,23 @@ export default function CarForm({
         <Section title={tr("Админ")}>
           <div className="space-y-4">
             <label className="flex w-fit cursor-pointer select-none items-center gap-3">
-              <input type="checkbox" role="switch" className="peer sr-only" checked={f.is_featured} onChange={(e) => setF((p) => ({ ...p, is_featured: e.target.checked }))} />
+              <input
+                type="checkbox"
+                role="switch"
+                className="peer sr-only"
+                checked={f.is_featured}
+                onChange={(e) =>
+                  setF((p) => ({ ...p, is_featured: e.target.checked }))
+                }
+              />
               <span className={switchTrack} />
               <span>
-                <span className="block text-base font-bold">{tr("Онцлох зар")}</span>
-                <span className="block text-xs text-muted-foreground">{tr("Нүүр хуудсанд болон хайлтын эхэнд гарна")}</span>
+                <span className="block text-base font-bold">
+                  {tr("Онцлох зар")}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {tr("Нүүр хуудсанд болон хайлтын эхэнд гарна")}
+                </span>
               </span>
             </label>
             <Field label={tr("Төлөв")}>
@@ -743,14 +1082,26 @@ export default function CarForm({
               {tr("Буцах")}
             </button>
           )}
-          <button disabled={busy} className="flex h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-primary px-6 font-bold text-white hover:bg-primary-hover disabled:opacity-60">
-            {busy ? tr("Хадгалж байна…") : step < lastStep ? tr("Дараах") : isAdmin ? tr("Зар нийтлэх") : tr("Батлуулахаар илгээх")}
+          <button
+            disabled={busy}
+            className="flex h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-primary px-6 font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+          >
+            {busy
+              ? tr("Хадгалж байна…")
+              : step < lastStep
+                ? tr("Дараах")
+                : isAdmin
+                  ? tr("Зар нийтлэх")
+                  : tr("Батлуулахаар илгээх")}
             {!busy && step < lastStep && <ChevronRight className="size-4" />}
           </button>
         </div>
       ) : (
         <div className="flex justify-end">
-          <button disabled={busy || !dirty} className="h-12 w-full rounded-xl bg-primary px-8 font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+          <button
+            disabled={busy || !dirty}
+            className="h-12 w-full rounded-xl bg-primary px-8 font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+          >
             {busy ? tr("Хадгалж байна…") : tr("Хадгалах")}
           </button>
         </div>

@@ -6,7 +6,10 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("users", "logo", { type: Sequelize.STRING, after: "profile" });
+    await queryInterface.addColumn("users", "logo", {
+      type: Sequelize.STRING,
+      after: "profile",
+    });
     await queryInterface.sequelize.query(
       "UPDATE users SET logo = profile, profile = NULL WHERE role = 'DEALER' AND profile IS NOT NULL AND profile <> ''",
     );

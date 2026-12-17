@@ -100,13 +100,21 @@ module.exports.changePasswordValidation = [
 // Өөрийн нууц үг солих: хуучин + шинэ + давталт (код илгээх, баталгаажуулах аль алинд)
 const passwordChangeFields = [
   body("old_password").notEmpty().withMessage("Хуучин нууц үгээ оруулна уу"),
-  body("password").isLength({ min: 6 }).withMessage("Нууц үг 6-аас дээш тэмдэгттэй байна"),
+  body("password")
+    .isLength({ min: 6 })
+    .withMessage("Нууц үг 6-аас дээш тэмдэгттэй байна"),
   passwordConfirmValidation,
 ];
-module.exports.passwordChangeSendValidation = [...passwordChangeFields, validation];
+module.exports.passwordChangeSendValidation = [
+  ...passwordChangeFields,
+  validation,
+];
 module.exports.passwordChangeVerifyValidation = [
   ...passwordChangeFields,
-  body("code").trim().matches(/^\d{6}$/).withMessage("6 оронтой код оруулна уу"),
+  body("code")
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage("6 оронтой код оруулна уу"),
   validation,
 ];
 
@@ -142,7 +150,10 @@ module.exports.emailOtpSendValidation = [emailOtpField(), validation];
 // Имэйл + кодоор нэвтрэх
 module.exports.emailOtpLoginValidation = [
   emailOtpField(),
-  body("code").trim().matches(/^\d{6}$/).withMessage("6 оронтой код оруулна уу"),
+  body("code")
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage("6 оронтой код оруулна уу"),
   validation,
 ];
 
@@ -153,7 +164,10 @@ module.exports.loginValidation = [
 ];
 
 // Нууц үгээ мартсан (нэвтрээгүй)
-module.exports.forgotSendValidation = [phonenumberValidation("Утасны дугаар оруулна уу"), validation];
+module.exports.forgotSendValidation = [
+  phonenumberValidation("Утасны дугаар оруулна уу"),
+  validation,
+];
 module.exports.forgotVerifyValidation = [
   phonenumberValidation("Утасны дугаар оруулна уу"),
   body("code").trim().notEmpty().withMessage("Код оруулна уу"),
@@ -161,7 +175,9 @@ module.exports.forgotVerifyValidation = [
 ];
 module.exports.forgotResetValidation = [
   body("reset_token").notEmpty().withMessage("Дахин код авна уу"),
-  body("password").isLength({ min: 6 }).withMessage("Нууц үг 6-аас дээш тэмдэгттэй байна"),
+  body("password")
+    .isLength({ min: 6 })
+    .withMessage("Нууц үг 6-аас дээш тэмдэгттэй байна"),
   passwordConfirmValidation,
   validation,
 ];

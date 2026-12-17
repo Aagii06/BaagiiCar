@@ -40,7 +40,8 @@ type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
 };
 
-const tr = (key: MessageKey, vars?: Vars) => translate(documentLocale(), key, vars);
+const tr = (key: MessageKey, vars?: Vars) =>
+  translate(documentLocale(), key, vars);
 
 function statusMessage(status: number) {
   if (status === 404) return tr("Хүсэлт олдсонгүй");
@@ -52,10 +53,11 @@ function statusMessage(status: number) {
 // tells them apart via `success`, so that flag is checked with `response.ok`.
 export async function apiFetch<T>(
   path: string,
-  { body, headers, ...options }: RequestOptions = {}
+  { body, headers, ...options }: RequestOptions = {},
 ): Promise<T> {
   const requestHeaders = new Headers(headers);
-  if (body !== undefined) requestHeaders.set("Content-Type", "application/json");
+  if (body !== undefined)
+    requestHeaders.set("Content-Type", "application/json");
 
   let response: Response;
   try {
@@ -65,24 +67,41 @@ export async function apiFetch<T>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
-    if (err instanceof TypeError) throw new ApiError(0, tr("Сервертэй холбогдож чадсангүй"));
+    if (err instanceof TypeError)
+      throw new ApiError(0, tr("Сервертэй холбогдож чадсангүй"));
     throw err;
   }
 
   const refreshed = response.headers.get("X-Refresh-Token");
   const sent = requestHeaders.get("Authorization")?.split(" ")[1];
   if (refreshed && sent && typeof window !== "undefined")
-    window.dispatchEvent(new CustomEvent(TOKEN_REFRESHED_EVENT, { detail: { oldToken: sent, token: refreshed } }));
+    window.dispatchEvent(
+      new CustomEvent(TOKEN_REFRESHED_EVENT, {
+        detail: { oldToken: sent, token: refreshed },
+      }),
+    );
 
-  const isJson = response.headers.get("content-type")?.includes("application/json");
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
   const data = isJson ? await response.json() : undefined;
 
   if (!response.ok || data?.success === false) {
-    if (response.status === 401 && requestHeaders.has("Authorization") && typeof window !== "undefined")
+    if (
+      response.status === 401 &&
+      requestHeaders.has("Authorization") &&
+      typeof window !== "undefined"
+    )
       window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
     // express-validator failures come as `{ type: "validation", errors: [{ field, message }] }`.
-    const firstError = Array.isArray(data?.errors) ? data.errors[0]?.message : undefined;
-    throw new ApiError(response.status, data?.message || firstError || statusMessage(response.status), data?.data);
+    const firstError = Array.isArray(data?.errors)
+      ? data.errors[0]?.message
+      : undefined;
+    throw new ApiError(
+      response.status,
+      data?.message || firstError || statusMessage(response.status),
+      data?.data,
+    );
   }
 
   return data as T;

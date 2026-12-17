@@ -15,21 +15,59 @@ const { notifyNewCar } = require("../../helper/notifyHelper");
 const { saveLog } = require("../../utils/logHelper");
 const { purgeDeadline } = require("../../helper/carPurgeHelper");
 const moment = require("moment");
-const { roles, carStatuses, nonPublicCarStatuses, carRenewDays, carRestoreDays } = require("../../config/constants");
+const {
+  roles,
+  carStatuses,
+  nonPublicCarStatuses,
+  carRenewDays,
+  carRestoreDays,
+} = require("../../config/constants");
 const { charge, renewPrice } = require("../../helper/walletHelper");
 
 // Дилер засахад дахин батлуулах ("pending") төлөвүүд
-const resubmitStatuses = [carStatuses.active, carStatuses.hidden, carStatuses.rejected];
+const resubmitStatuses = [
+  carStatuses.active,
+  carStatuses.hidden,
+  carStatuses.rejected,
+];
 
 // Засаад дахин илгээсэн (өмнө нь нийтлэгдсэн) зар эсэх: батлахад "шинэ зар" мэдэгдэл дахин явуулахгүй
 const wasResubmitted = async (id, transaction) =>
-  (await actionLogs.count({ where: { object_name: "cars", object_id: id, log_action: "resubmitted" }, transaction })) > 0;
+  (await actionLogs.count({
+    where: { object_name: "cars", object_id: id, log_action: "resubmitted" },
+    transaction,
+  })) > 0;
 
 // Зөвхөн админ өөрчилж болох талбарууд
-const adminOnlyFields = ["user_id", "dealer_id", "is_featured", "view_count", "phone_view_count", "status", "sold_at", "reject_reason", "rejected_by", "rejected_at"];
+const adminOnlyFields = [
+  "user_id",
+  "dealer_id",
+  "is_featured",
+  "view_count",
+  "phone_view_count",
+  "status",
+  "sold_at",
+  "reject_reason",
+  "rejected_by",
+  "rejected_at",
+];
 
 // autobox.mn-ээс бөглөгдөж, дараа нь засагдахгүй байж болох талбарууд
-const autoboxFields = ["brand_id", "car_model_id", "manufactured_year", "imported_year", "fuel_type", "transmission", "drive_type", "steering", "vehicle_type", "engine_capacity", "mileage", "color", "vin"];
+const autoboxFields = [
+  "brand_id",
+  "car_model_id",
+  "manufactured_year",
+  "imported_year",
+  "fuel_type",
+  "transmission",
+  "drive_type",
+  "steering",
+  "vehicle_type",
+  "engine_capacity",
+  "mileage",
+  "color",
+  "vin",
+];
 
 const parseAutobox = (value) => {
   if (!value) return null;
@@ -49,23 +87,38 @@ const applyAutobox = (body, prevCar, at) => {
 
   const saved = parseAutobox(prevCar?.autobox_data);
   if (saved?.fields) {
-    for (const k of autoboxFields) if (k in saved.fields) body[k] = saved.fields[k];
+    for (const k of autoboxFields)
+      if (k in saved.fields) body[k] = saved.fields[k];
     return;
   }
   if (!Array.isArray(incoming?.fields)) return;
 
   const fields = {};
   for (const k of autoboxFields)
-    if (incoming.fields.includes(k) && body[k] !== undefined && body[k] !== null && body[k] !== "") fields[k] = body[k];
+    if (
+      incoming.fields.includes(k) &&
+      body[k] !== undefined &&
+      body[k] !== null &&
+      body[k] !== ""
+    )
+      fields[k] = body[k];
   if (!Object.keys(fields).length) return;
   const text = (v) => (v ? String(v).slice(0, 32) : null);
-  body.autobox_data = JSON.stringify({ plate: text(incoming.plate), vin: text(incoming.vin), fetched_at: at, fields });
+  body.autobox_data = JSON.stringify({
+    plate: text(incoming.plate),
+    vin: text(incoming.vin),
+    fetched_at: at,
+    fields,
+  });
 };
 
 // Нэвтэрсэн хэрэглэгчийн дилер (токен хуучин байж болох тул баазаас уншина)
 const dealerIdOf = async (loggedUser) => {
   if (!loggedUser?.id) return null;
-  const user = await users.findByPk(loggedUser.id, { attributes: ["dealer_id"], raw: true });
+  const user = await users.findByPk(loggedUser.id, {
+    attributes: ["dealer_id"],
+    raw: true,
+  });
   return user?.dealer_id || null;
 };
 
@@ -79,7 +132,8 @@ const findOwnCar = async (id, loggedUser) => {
   if (!car) return { error: "Зарын мэдээлэл олдсонгүй" };
   if (loggedUser?.role !== roles.admin && car.user_id !== loggedUser?.id) {
     const dealerId = car.dealer_id ? await dealerIdOf(loggedUser) : null;
-    if (!dealerId || dealerId !== car.dealer_id) return { error: "Зөвхөн өөрийн зарыг засах боломжтой" };
+    if (!dealerId || dealerId !== car.dealer_id)
+      return { error: "Зөвхөн өөрийн зарыг засах боломжтой" };
   }
   return { car };
 };
@@ -92,22 +146,36 @@ const resolveDealer = async (dealerId) => {
     attributes: ["id", "phonenumber", "phonenumbers"],
     raw: true,
   });
-  if (!dealer) return { error: "Сонгосон дилер олдсонгүй эсвэл идэвхгүй байна" };
+  if (!dealer)
+    return { error: "Сонгосон дилер олдсонгүй эсвэл идэвхгүй байна" };
   return { dealer };
 };
 
 // Зарын утас дилерийн бүртгэлтэй дугааруудын нэг байна (засахад хуучин дугаар хэвээр үлдэж болно).
 // Сонгоогүй бол оруулсан хэрэглэгчийн дугаар дилерийнхтэй таарвал түүнийг, үгүй бол эхний дугаарыг авна.
 const pickDealerPhone = async (dealerId, requested, loggedUser, prevPhone) => {
-  const dealer = dealerId ? await dealers.findByPk(dealerId, { attributes: ["phonenumber", "phonenumbers"], raw: true }) : null;
+  const dealer = dealerId
+    ? await dealers.findByPk(dealerId, {
+        attributes: ["phonenumber", "phonenumbers"],
+        raw: true,
+      })
+    : null;
   const phones = dealers.phonesOf(dealer);
-  if (!phones.length) return { phone: requested || loggedUser?.phonenumber || prevPhone || null };
+  if (!phones.length)
+    return { phone: requested || loggedUser?.phonenumber || prevPhone || null };
   if (requested) {
-    if (phones.includes(requested) || requested === prevPhone) return { phone: requested };
-    return { error: "Утасны дугаарыг дилерийн бүртгэлтэй дугааруудаас сонгоно уу" };
+    if (phones.includes(requested) || requested === prevPhone)
+      return { phone: requested };
+    return {
+      error: "Утасны дугаарыг дилерийн бүртгэлтэй дугааруудаас сонгоно уу",
+    };
   }
   if (prevPhone) return { phone: prevPhone };
-  return { phone: phones.includes(loggedUser?.phonenumber) ? loggedUser.phonenumber : phones[0] };
+  return {
+    phone: phones.includes(loggedUser?.phonenumber)
+      ? loggedUser.phonenumber
+      : phones[0],
+  };
 };
 
 // Шинэ зар нэмэх / засах (зурагтай хамт multipart-аар)
@@ -137,11 +205,22 @@ module.exports.save = async (req, res) => {
 
   delete body.user_id;
   // Дилер өөрөө оруулсан зарын дилерийг админ солихгүй
-  if (isAdmin && prevCar && body.dealer_id !== undefined && body.dealer_id !== null) {
-    const seller = await users.findByPk(prevCar.user_id, { attributes: ["role"], raw: true });
+  if (
+    isAdmin &&
+    prevCar &&
+    body.dealer_id !== undefined &&
+    body.dealer_id !== null
+  ) {
+    const seller = await users.findByPk(prevCar.user_id, {
+      attributes: ["role"],
+      raw: true,
+    });
     if (seller?.role === roles.dealer) {
       if (Number(body.dealer_id) !== prevCar.dealer_id)
-        return res.status(200).json({ ...result, message: "Дилер өөрөө оруулсан зарын дилерийг солих боломжгүй" });
+        return res.status(200).json({
+          ...result,
+          message: "Дилер өөрөө оруулсан зарын дилерийг солих боломжгүй",
+        });
       delete body.dealer_id;
     }
   }
@@ -149,19 +228,33 @@ module.exports.save = async (req, res) => {
   let dealer = null;
   if (isAdmin && (!id || body.dealer_id !== undefined)) {
     const resolved = await resolveDealer(body.dealer_id);
-    if (resolved.error) return res.status(200).json({ ...result, message: resolved.error });
+    if (resolved.error)
+      return res.status(200).json({ ...result, message: resolved.error });
     dealer = resolved.dealer;
     body.dealer_id = dealer?.id ?? null;
   } else if (!isAdmin && !id) {
     body.dealer_id = await dealerIdOf(loggedUser);
     if (!body.dealer_id)
-      return res.status(200).json({ ...result, message: "Таны бүртгэл дилерт харьяалагдаагүй байна. Админд хандана уу" });
+      return res.status(200).json({
+        ...result,
+        message: "Таны бүртгэл дилерт харьяалагдаагүй байна. Админд хандана уу",
+      });
   }
 
   // Утас: засахад ирээгүй бөгөөд дилер солигдоогүй бол өөрчлөхгүй
-  if (!id || body.phonenumber !== undefined || (body.dealer_id && body.dealer_id !== prevCar.dealer_id)) {
-    const picked = await pickDealerPhone(body.dealer_id || prevCar?.dealer_id, body.phonenumber, loggedUser, prevCar?.phonenumber);
-    if (picked.error) return res.status(200).json({ ...result, message: picked.error });
+  if (
+    !id ||
+    body.phonenumber !== undefined ||
+    (body.dealer_id && body.dealer_id !== prevCar.dealer_id)
+  ) {
+    const picked = await pickDealerPhone(
+      body.dealer_id || prevCar?.dealer_id,
+      body.phonenumber,
+      loggedUser,
+      prevCar?.phonenumber,
+    );
+    if (picked.error)
+      return res.status(200).json({ ...result, message: picked.error });
     body.phonenumber = picked.phone;
   }
 
@@ -173,14 +266,19 @@ module.exports.save = async (req, res) => {
     if (id) {
       // Дилер (админ биш) зараа засвал дахин батлуулна: идэвхтэй / нуусан / буцаасан зар "pending" болно.
       // Админ засвал төлөв хэвээр (идэвхтэй нь идэвхтэй).
-      const resubmit = !isAdmin && resubmitStatuses.includes(prevStatus) ? { status: carStatuses.pending } : {};
+      const resubmit =
+        !isAdmin && resubmitStatuses.includes(prevStatus)
+          ? { status: carStatuses.pending }
+          : {};
       // update
       item = await cars
         .update(
           { ...body, ...resubmit, updated_by: by, updated_at: at },
           { where: { id }, transaction: t, individualHooks: true },
         )
-        .then(async () => await cars.findByPk(id, { raw: true, transaction: t }));
+        .then(
+          async () => await cars.findByPk(id, { raw: true, transaction: t }),
+        );
       // Өмнө нь нийтлэгдсэн зар: батлахад "шинэ зар" мэдэгдэл дахин явуулахгүйн тулд тэмдэглэнэ
       if (resubmit.status && prevStatus !== carStatuses.rejected)
         await saveLog(
@@ -189,7 +287,10 @@ module.exports.save = async (req, res) => {
             object_id: id,
             log_action: "resubmitted",
             log_action_mn: "Засаад дахин илгээсэн",
-            modify_data: JSON.stringify({ from: prevStatus, status: carStatuses.pending }),
+            modify_data: JSON.stringify({
+              from: prevStatus,
+              status: carStatuses.pending,
+            }),
             created_by: by,
             created_at: at,
           },
@@ -260,7 +361,9 @@ module.exports.save = async (req, res) => {
 
     // Шинэ зар нийтлэгдэх (шууд эсвэл батлагдах) үед мэдэгдлийг ар талд илгээнэ (засаад дахин илгээсэн зарт биш)
     const published = id
-      ? prevStatus === carStatuses.pending && item.status === carStatuses.active && !(await wasResubmitted(id, t))
+      ? prevStatus === carStatuses.pending &&
+        item.status === carStatuses.active &&
+        !(await wasResubmitted(id, t))
       : item.status === carStatuses.active;
     await t.commit();
     if (published) setImmediate(() => notifyNewCar(item.id));
@@ -281,12 +384,21 @@ module.exports.approve = async (req, res) => {
   let result = { success: false, data: null, message: "Амжилттай" };
   const { id, by, at } = req.body;
   if (req.loggedUser?.role !== roles.admin)
-    return res.status(200).json({ ...result, message: "Зөвхөн админ батлах боломжтой" });
+    return res
+      .status(200)
+      .json({ ...result, message: "Зөвхөн админ батлах боломжтой" });
 
   const t = await sequelize.transaction();
   try {
     const [affected] = await cars.update(
-      { status: carStatuses.active, reject_reason: null, rejected_by: null, rejected_at: null, updated_by: by, updated_at: at },
+      {
+        status: carStatuses.active,
+        reject_reason: null,
+        rejected_by: null,
+        rejected_at: null,
+        updated_by: by,
+        updated_at: at,
+      },
       { where: { id, status: carStatuses.pending }, transaction: t },
     );
     if (!affected) {
@@ -325,18 +437,32 @@ module.exports.reject = async (req, res) => {
   const { id, by, at } = req.body;
   const reason = String(req.body.reason || "").trim();
   if (req.loggedUser?.role !== roles.admin)
-    return res.status(200).json({ ...result, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
-  if (!reason) return res.status(200).json({ ...result, message: "Буцаах шалтгаанаа бичнэ үү" });
+    return res
+      .status(200)
+      .json({ ...result, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
+  if (!reason)
+    return res
+      .status(200)
+      .json({ ...result, message: "Буцаах шалтгаанаа бичнэ үү" });
 
   const t = await sequelize.transaction();
   try {
     const [affected] = await cars.update(
-      { status: carStatuses.rejected, reject_reason: reason, rejected_by: by, rejected_at: at, updated_by: by, updated_at: at },
+      {
+        status: carStatuses.rejected,
+        reject_reason: reason,
+        rejected_by: by,
+        rejected_at: at,
+        updated_by: by,
+        updated_at: at,
+      },
       { where: { id, status: carStatuses.pending }, transaction: t },
     );
     if (!affected) {
       await t.rollback();
-      return res.status(200).json({ ...result, message: "Буцаах хүлээгдэж буй зар олдсонгүй" });
+      return res
+        .status(200)
+        .json({ ...result, message: "Буцаах хүлээгдэж буй зар олдсонгүй" });
     }
     await saveLog(
       {
@@ -383,7 +509,9 @@ module.exports.setHidden = async (req, res) => {
       await t.rollback();
       return res.status(200).json({
         ...result,
-        message: hidden ? "Зөвхөн идэвхтэй зарыг нуух боломжтой" : "Нуусан зар олдсонгүй",
+        message: hidden
+          ? "Зөвхөн идэвхтэй зарыг нуух боломжтой"
+          : "Нуусан зар олдсонгүй",
       });
     }
     await saveLog(
@@ -413,7 +541,9 @@ module.exports.markSold = async (req, res) => {
   let result = { success: false, data: null, message: "Амжилттай" };
   const { id, by, at } = req.body;
   if (req.loggedUser?.role !== roles.admin)
-    return res.status(200).json({ ...result, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
+    return res
+      .status(200)
+      .json({ ...result, message: "Танд энэ үйлдлийг хийх эрх байхгүй" });
   try {
     const { car, error } = await findOwnCar(id, req.loggedUser);
     if (error) return res.status(200).json({ ...result, message: error });
@@ -456,10 +586,16 @@ module.exports.renew = async (req, res) => {
     const { car, error } = await findOwnCar(id, req.loggedUser);
     if (error) return res.status(200).json({ ...result, message: error });
     if (car.status !== carStatuses.active)
-      return res.status(200).json({ ...result, message: "Зөвхөн идэвхтэй зарыг шинэчлэх боломжтой" });
+      return res.status(200).json({
+        ...result,
+        message: "Зөвхөн идэвхтэй зарыг шинэчлэх боломжтой",
+      });
 
     const isAdmin = req.loggedUser?.role === roles.admin;
-    const renewableAt = moment(car.renewed_at || car.created_at, "YYYY-MM-DD HH:mm:ss").add(carRenewDays, "days");
+    const renewableAt = moment(
+      car.renewed_at || car.created_at,
+      "YYYY-MM-DD HH:mm:ss",
+    ).add(carRenewDays, "days");
     const now = moment(at, "YYYY-MM-DD HH:mm:ss");
     const free = isAdmin || !now.isBefore(renewableAt);
     const price = free ? 0 : await renewPrice();
@@ -469,18 +605,35 @@ module.exports.renew = async (req, res) => {
       return res.status(200).json({
         ...result,
         message: `${days} хоногийн дараа үнэгүй шинэчлэх боломжтой`,
-        data: { renewable_at: renewableAt.format("YYYY-MM-DD HH:mm:ss"), renew_price: price },
+        data: {
+          renewable_at: renewableAt.format("YYYY-MM-DD HH:mm:ss"),
+          renew_price: price,
+        },
       });
     }
 
     const update = (transaction) =>
-      cars.update({ renewed_at: at, updated_by: by, updated_at: at }, { where: { id }, transaction });
+      cars.update(
+        { renewed_at: at, updated_by: by, updated_at: at },
+        { where: { id }, transaction },
+      );
     let balance = null;
     if (free) await update();
     else {
-      if (!car.dealer_id) return res.status(200).json({ ...result, message: "Зар дилерт харьяалагдаагүй байна" });
+      if (!car.dealer_id)
+        return res
+          .status(200)
+          .json({ ...result, message: "Зар дилерт харьяалагдаагүй байна" });
       balance = await charge(
-        { dealerId: car.dealer_id, amount: price, type: "renew", carId: id, note: `#${car.code ?? id}`, by, at },
+        {
+          dealerId: car.dealer_id,
+          amount: price,
+          type: "renew",
+          carId: id,
+          note: `#${car.code ?? id}`,
+          by,
+          at,
+        },
         update,
       );
     }
@@ -488,7 +641,9 @@ module.exports.renew = async (req, res) => {
       object_name: "cars",
       object_id: id,
       log_action: "renewed",
-      log_action_mn: free ? "Шинэчилсэн (эхэнд гаргасан)" : `Төлбөртэй шинэчилсэн (₮${price})`,
+      log_action_mn: free
+        ? "Шинэчилсэн (эхэнд гаргасан)"
+        : `Төлбөртэй шинэчилсэн (₮${price})`,
       created_by: by,
       created_at: at,
     });
@@ -511,26 +666,49 @@ module.exports.restore = async (req, res) => {
   const { loggedUser } = req;
   const isAdmin = loggedUser?.role === roles.admin;
   try {
-    const car = await cars.findOne({ where: { id, status: carStatuses.deleted }, raw: true });
-    if (!car) return res.status(200).json({ ...result, message: "Устгасан зар олдсонгүй" });
+    const car = await cars.findOne({
+      where: { id, status: carStatuses.deleted },
+      raw: true,
+    });
+    if (!car)
+      return res
+        .status(200)
+        .json({ ...result, message: "Устгасан зар олдсонгүй" });
     if (!isAdmin && car.user_id !== loggedUser?.id) {
       const dealerId = car.dealer_id ? await dealerIdOf(loggedUser) : null;
       if (!dealerId || dealerId !== car.dealer_id)
-        return res.status(200).json({ ...result, message: "Зөвхөн өөрийн зарыг сэргээх боломжтой" });
+        return res.status(200).json({
+          ...result,
+          message: "Зөвхөн өөрийн зарыг сэргээх боломжтой",
+        });
     }
     if (!car.deleted_at || car.deleted_at < purgeDeadline())
-      return res
-        .status(200)
-        .json({ ...result, message: `Устгаснаас хойш ${carRestoreDays} хоног өнгөрсөн тул сэргээх боломжгүй` });
+      return res.status(200).json({
+        ...result,
+        message: `Устгаснаас хойш ${carRestoreDays} хоног өнгөрсөн тул сэргээх боломжгүй`,
+      });
 
-    let status = Object.values(carStatuses).includes(car.restore_status) && car.restore_status !== carStatuses.deleted
-      ? car.restore_status
-      : null;
-    if (!isAdmin && (!status || status === carStatuses.active || status === carStatuses.sold)) status = carStatuses.pending;
+    let status =
+      Object.values(carStatuses).includes(car.restore_status) &&
+      car.restore_status !== carStatuses.deleted
+        ? car.restore_status
+        : null;
+    if (
+      !isAdmin &&
+      (!status || status === carStatuses.active || status === carStatuses.sold)
+    )
+      status = carStatuses.pending;
     if (!status) status = carStatuses.hidden;
 
     await cars.update(
-      { status, restore_status: null, deleted_by: null, deleted_at: null, updated_by: by, updated_at: at },
+      {
+        status,
+        restore_status: null,
+        deleted_by: null,
+        deleted_at: null,
+        updated_by: by,
+        updated_at: at,
+      },
       { where: { id, status: carStatuses.deleted } },
     );
     await saveLog({

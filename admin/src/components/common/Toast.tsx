@@ -12,12 +12,23 @@ interface ToastItem {
   tone: Tone;
 }
 
-const ToastContext = createContext<((message: string, tone?: Tone) => void) | null>(null);
+const ToastContext = createContext<
+  ((message: string, tone?: Tone) => void) | null
+>(null);
 
 /** `aboveNav` lifts the stack clear of PanelShell's bottom nav (and its raised + button). */
-export function ToastProvider({ children, aboveNav = false }: { children: React.ReactNode; aboveNav?: boolean }) {
+export function ToastProvider({
+  children,
+  aboveNav = false,
+}: {
+  children: React.ReactNode;
+  aboveNav?: boolean;
+}) {
   const [items, setItems] = useState<ToastItem[]>([]);
-  const dismiss = useCallback((id: number) => setItems((prev) => prev.filter((t) => t.id !== id)), []);
+  const dismiss = useCallback(
+    (id: number) => setItems((prev) => prev.filter((t) => t.id !== id)),
+    [],
+  );
   const show = useCallback(
     (message: string, tone: Tone = "success") => {
       const id = Date.now() + Math.random();
@@ -32,7 +43,9 @@ export function ToastProvider({ children, aboveNav = false }: { children: React.
       <div
         className={cn(
           "pointer-events-none fixed inset-x-0 z-40 mx-auto flex max-w-md flex-col items-stretch gap-2 px-4",
-          aboveNav ? "bottom-[calc(6.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
+          aboveNav
+            ? "bottom-[calc(6.5rem+env(safe-area-inset-bottom))]"
+            : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
         )}
         aria-live="polite"
       >
@@ -73,4 +86,5 @@ export function useToast() {
   return ctx;
 }
 
-export const errorMessage = (err: unknown) => (err instanceof Error ? err.message : tr("Алдаа гарлаа"));
+export const errorMessage = (err: unknown) =>
+  err instanceof Error ? err.message : tr("Алдаа гарлаа");

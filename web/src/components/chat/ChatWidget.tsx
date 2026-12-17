@@ -49,8 +49,14 @@ export default function ChatWidget() {
               </span>
             </div>
             <p className="mt-3 font-bold">{t("AI туслах")}</p>
-            <p className="mt-1 text-xs text-white/85">{t("Машин сонголт, ерөнхий асуултад хариулна")}</p>
-            <button onClick={() => setOpen(false)} aria-label={t("Хаах")} className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] grid size-9 place-items-center rounded-full hover:bg-white/15 md:top-3 md:size-7">
+            <p className="mt-1 text-xs text-white/85">
+              {t("Машин сонголт, ерөнхий асуултад хариулна")}
+            </p>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label={t("Хаах")}
+              className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] grid size-9 place-items-center rounded-full hover:bg-white/15 md:top-3 md:size-7"
+            >
               <X className="size-4" />
             </button>
           </header>
@@ -61,7 +67,9 @@ export default function ChatWidget() {
               <Bot className="size-7" />
             </span>
             <p className="font-bold">{t("AI чат хүлээгдэж байна")}</p>
-            <p className="text-sm text-muted-foreground">{t("Зарын тухай асуултаа зар дээрх чат товчоор илгээгээрэй.")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("Зарын тухай асуултаа зар дээрх чат товчоор илгээгээрэй.")}
+            </p>
           </div>
         </section>
       )}

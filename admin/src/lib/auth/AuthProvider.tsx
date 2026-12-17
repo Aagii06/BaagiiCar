@@ -2,10 +2,22 @@
 
 import { getUserData, login as loginRequest } from "@/lib/api/admin";
 import { UNAUTHORIZED_EVENT } from "@/lib/api/client";
-import { clearSession, getAuthToken, getStoredUser, setSession } from "@/lib/api/token";
+import {
+  clearSession,
+  getAuthToken,
+  getStoredUser,
+  setSession,
+} from "@/lib/api/token";
 import type { User } from "@/lib/api/types";
 import { ROLES } from "@/lib/constants";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { tr } from "@/lib/i18n/translations";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -22,7 +34,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 /** Admins manage everything; dealers sign in to post and manage their own dealer's ads. */
-const canUsePanel = (u: User | null) => u?.role === ROLES.admin || u?.role === ROLES.dealer;
+const canUsePanel = (u: User | null) =>
+  u?.role === ROLES.admin || u?.role === ROLES.dealer;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
@@ -45,7 +58,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             finish("anonymous", null);
           } else finish("authenticated", u);
         },
-        () => finish(getAuthToken() ? "authenticated" : "anonymous", getStoredUser())
+        () =>
+          finish(
+            getAuthToken() ? "authenticated" : "anonymous",
+            getStoredUser(),
+          ),
       );
     }
     return () => {
@@ -65,7 +82,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Only admins and dealers get a session here; the backend enforces it on every write too.
   const login = useCallback(async (phonenumber: string, password: string) => {
     const { token, loggedUser } = await loginRequest(phonenumber, password);
-    if (!canUsePanel(loggedUser)) throw new Error(tr("Зөвхөн админ, дилер эрхтэй хэрэглэгч нэвтэрнэ"));
+    if (!canUsePanel(loggedUser))
+      throw new Error(tr("Зөвхөн админ, дилер эрхтэй хэрэглэгч нэвтэрнэ"));
     setSession(token, loggedUser);
     setUser(loggedUser);
     setStatus("authenticated");
@@ -87,7 +105,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(fresh);
   }, []);
 
-  const value = useMemo(() => ({ status, user, login, logout, refreshUser }), [status, user, login, logout, refreshUser]);
+  const value = useMemo(
+    () => ({ status, user, login, logout, refreshUser }),
+    [status, user, login, logout, refreshUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

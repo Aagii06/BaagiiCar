@@ -4,7 +4,15 @@ const moment = require("moment");
 
 module.exports = (sequelize, DataTypes) => {
   class cars extends Sequelize.Model {
-    static associate({ brands, carModels, bodyTypes, dealers, locations, favorites, users }) {
+    static associate({
+      brands,
+      carModels,
+      bodyTypes,
+      dealers,
+      locations,
+      favorites,
+      users,
+    }) {
       this.belongsTo(users, { as: "seller", foreignKey: "user_id" });
       this.belongsTo(dealers, { as: "dealer", foreignKey: "dealer_id" });
       this.belongsTo(brands, { as: "brand", foreignKey: "brand_id" });
@@ -92,7 +100,10 @@ module.exports = (sequelize, DataTypes) => {
     const day = moment().utcOffset("+0800").format("YYYYMMDD");
     for (;;) {
       const code = day + String(crypto.randomInt(10000)).padStart(4, "0");
-      const taken = await cars.count({ where: { code }, transaction: options.transaction });
+      const taken = await cars.count({
+        where: { code },
+        transaction: options.transaction,
+      });
       if (!taken) return void (data.code = code);
     }
   });
@@ -103,7 +114,11 @@ module.exports = (sequelize, DataTypes) => {
     if (data.car_model_id && data.brand_id) {
       const model = await sequelize.models.carModels.findByPk(
         data.car_model_id,
-        { attributes: ["brand_id"], raw: true, transaction: options.transaction },
+        {
+          attributes: ["brand_id"],
+          raw: true,
+          transaction: options.transaction,
+        },
       );
       if (!model || model.brand_id + "" !== data.brand_id + "")
         errorMessage += "Загвар сонгосон брэндэд хамаарахгүй байна";
@@ -116,10 +131,18 @@ module.exports = (sequelize, DataTypes) => {
     if (!data.changed("status") || data.status !== "deleted") return;
     await cars.update(
       { restore_status: data.previous("status") },
-      { where: { id: data.id }, transaction: options.transaction, hooks: false },
+      {
+        where: { id: data.id },
+        transaction: options.transaction,
+        hooks: false,
+      },
     );
     await sequelize.models.messages.update(
-      { status: "deleted", deleted_by: data.deleted_by, deleted_at: data.deleted_at },
+      {
+        status: "deleted",
+        deleted_by: data.deleted_by,
+        deleted_at: data.deleted_at,
+      },
       {
         where: { car_id: data.id, status: { [Sequelize.Op.ne]: "deleted" } },
         transaction: options.transaction,

@@ -8,7 +8,11 @@ import Logo, { BRAND } from "./Logo";
 import NotifySignup from "./NotifySignup";
 import PriceOffer from "./PriceOffer";
 
-const COLUMNS: { title: MessageKey; href?: string; links: { href: string; label: MessageKey }[] }[] = [
+const COLUMNS: {
+  title: MessageKey;
+  href?: string;
+  links: { href: string; label: MessageKey }[];
+}[] = [
   {
     title: "Машин",
     links: [
@@ -42,7 +46,9 @@ export default function Footer() {
           <div>
             <Logo dark />
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/80">
-              {t("Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд чат.")}
+              {t(
+                "Монголын машин авах, зарах платформ. Оношилгоотой зар, зээлийн тооцоолуур, зарлагчтай шууд чат.",
+              )}
             </p>
             {/* Апп түр нуув:
             <div className="mt-5 flex gap-2">
@@ -82,7 +88,15 @@ export default function Footer() {
             <ul className="mt-3 space-y-2.5 text-sm font-medium">
               {contact.length ? (
                 contact.map((c) => (
-                  <li key={c.label}>{c.href ? <a href={c.href} className="hover:text-primary">{c.label}</a> : c.label}</li>
+                  <li key={c.label}>
+                    {c.href ? (
+                      <a href={c.href} className="hover:text-primary">
+                        {c.label}
+                      </a>
+                    ) : (
+                      c.label
+                    )}
+                  </li>
                 ))
               ) : (
                 <li>
@@ -98,10 +112,17 @@ export default function Footer() {
           <NotifySignup />
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/70 sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} {BRAND}</span>
+          <span>
+            © {new Date().getFullYear()} {BRAND}
+          </span>
           <span>
             {t("Нууцлалын бодлого · Үйлчилгээний нөхцөл")} ·{" "}
-            <a href={ADMIN_URL} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
+            <a
+              href={ADMIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary"
+            >
               {t("Админ")}
             </a>
           </span>

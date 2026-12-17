@@ -16,8 +16,14 @@ export default function DealerCard({ dealer }: { dealer: Dealer }) {
       <DealerLogo dealer={dealer} className="size-16" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{dealerName(dealer) || t("Дилер")}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">{t("{n} зар", { n: dealer.car_count })}</p>
-        {dealer.phonenumber && <p className="mt-1 text-sm text-muted-foreground">{dealer.phonenumber}</p>}
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          {t("{n} зар", { n: dealer.car_count })}
+        </p>
+        {dealer.phonenumber && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {dealer.phonenumber}
+          </p>
+        )}
       </div>
     </Link>
   );

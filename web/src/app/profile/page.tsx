@@ -36,7 +36,10 @@ export default function ProfilePage() {
 
   return (
     <Container className="pt-3 md:pt-10">
-      <AccountTitle title={t("Миний бүртгэл")} subtitle={t("Хувийн мэдээлэл, мессеж, хадгалсан зарууд")} />
+      <AccountTitle
+        title={t("Миний бүртгэл")}
+        subtitle={t("Хувийн мэдээлэл, мессеж, хадгалсан зарууд")}
+      />
 
       <div className="grid gap-3 lg:grid-cols-[300px_1fr] lg:items-start lg:gap-5">
         <ProfileSidebar />
@@ -70,7 +73,10 @@ function ProfileForm({ user }: { user: WebUser }) {
   // New address waiting for its e-mailed code (the modal is open while set).
   const [verifying, setVerifying] = useState<string | null>(null);
   // Resend wait for the last address a code went to; counts down under the field too.
-  const [emailWait, setEmailWait] = useState<{ email: string; left: number } | null>(null);
+  const [emailWait, setEmailWait] = useState<{
+    email: string;
+    left: number;
+  } | null>(null);
   // SMS code sent to the account's phone (the modal is open while true).
   // Holds the resend countdown from the send response.
   const [verifyingPhone, setVerifyingPhone] = useState<number | null>(null);
@@ -78,20 +84,29 @@ function ProfileForm({ user }: { user: WebUser }) {
   // New number: changes only through the SMS code sent to it (the modal is open while set).
   const [phone, setPhone] = useState(user.phonenumber ?? "");
   const [changingPhone, setChangingPhone] = useState<string | null>(null);
-  const [phoneWait, setPhoneWait] = useState<{ phone: string; left: number } | null>(null);
+  const [phoneWait, setPhoneWait] = useState<{
+    phone: string;
+    left: number;
+  } | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(savedTimer.current), []);
 
   useEffect(() => {
     if (!emailWait || emailWait.left <= 0) return;
-    const timer = window.setTimeout(() => setEmailWait((w) => w && { ...w, left: w.left - 1 }), 1000);
+    const timer = window.setTimeout(
+      () => setEmailWait((w) => w && { ...w, left: w.left - 1 }),
+      1000,
+    );
     return () => window.clearTimeout(timer);
   }, [emailWait]);
 
   useEffect(() => {
     if (!phoneWait || phoneWait.left <= 0) return;
-    const timer = window.setTimeout(() => setPhoneWait((w) => w && { ...w, left: w.left - 1 }), 1000);
+    const timer = window.setTimeout(
+      () => setPhoneWait((w) => w && { ...w, left: w.left - 1 }),
+      1000,
+    );
     return () => window.clearTimeout(timer);
   }, [phoneWait]);
 
@@ -101,12 +116,18 @@ function ProfileForm({ user }: { user: WebUser }) {
   const emailDirty = trimmedEmail !== (user.email ?? "").toLowerCase();
   const emailRemoved = emailDirty && !trimmedEmail;
   // A new address is saved through its code (the "Код авах" button), not this button.
-  const canSave = !busy && (nameDirty || emailRemoved) && trimmedName.length > 0;
+  const canSave =
+    !busy && (nameDirty || emailRemoved) && trimmedName.length > 0;
   const emailCooldown = emailWait?.email === trimmedEmail ? emailWait.left : 0;
-  const canRequestCode = !busy && emailDirty && emailCooldown <= 0 && /^\S+@\S+\.\S+$/.test(trimmedEmail);
+  const canRequestCode =
+    !busy &&
+    emailDirty &&
+    emailCooldown <= 0 &&
+    /^\S+@\S+\.\S+$/.test(trimmedEmail);
   const phoneDirty = phone !== (user.phonenumber ?? "");
   const phoneCooldown = phoneWait?.phone === phone ? phoneWait.left : 0;
-  const canRequestPhoneChange = !busy && phoneDirty && phoneCooldown <= 0 && phone.length === 8;
+  const canRequestPhoneChange =
+    !busy && phoneDirty && phoneCooldown <= 0 && phone.length === 8;
 
   const showSaved = () => {
     setSaved(true);
@@ -131,7 +152,12 @@ function ProfileForm({ user }: { user: WebUser }) {
     e.preventDefault();
     if (!canSave || !token) return;
     run(async () => {
-      setUser(await updateMe(token, { firstname: trimmedName, ...(emailRemoved ? { email: null } : {}) }));
+      setUser(
+        await updateMe(token, {
+          firstname: trimmedName,
+          ...(emailRemoved ? { email: null } : {}),
+        }),
+      );
       showSaved();
     });
   };
@@ -166,14 +192,26 @@ function ProfileForm({ user }: { user: WebUser }) {
   };
 
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-4 rounded-2xl bg-card p-5 md:p-6">
+    <form
+      onSubmit={submit}
+      className="max-w-2xl space-y-4 rounded-2xl bg-card p-5 md:p-6"
+    >
       <div>
         <h2 className="text-lg font-bold">{t("Хувийн мэдээлэл")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("Нэр, утас, и-мэйлээ шинэчлэх")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("Нэр, утас, и-мэйлээ шинэчлэх")}
+        </p>
       </div>
 
       <Field label={t("Нэр")}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Нэрээ оруулна уу")} autoComplete="given-name" maxLength={100} className={inputClass} />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t("Нэрээ оруулна уу")}
+          autoComplete="given-name"
+          maxLength={100}
+          className={inputClass}
+        />
       </Field>
       <Field
         label={t("Утасны дугаар")}
@@ -185,7 +223,10 @@ function ProfileForm({ user }: { user: WebUser }) {
               : phoneVerified
                 ? undefined
                 : user.phone_verify_deadline
-                  ? t("Утасны дугаараа баталгаажуулна уу. {date} хүртэл баталгаажуулаагүй бол бүртгэл устна.", { date: user.phone_verify_deadline.slice(0, 16) })
+                  ? t(
+                      "Утасны дугаараа баталгаажуулна уу. {date} хүртэл баталгаажуулаагүй бол бүртгэл устна.",
+                      { date: user.phone_verify_deadline.slice(0, 16) },
+                    )
                   : t("Утасны дугаараа баталгаажуулна уу.")
         }
       >
@@ -213,7 +254,10 @@ function ProfileForm({ user }: { user: WebUser }) {
               {t("Код авах")}
             </button>
           ) : phoneVerified ? (
-            <BadgeCheck aria-label={t("Баталгаажсан")} className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-success" />
+            <BadgeCheck
+              aria-label={t("Баталгаажсан")}
+              className="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-success"
+            />
           ) : (
             <button
               type="button"
@@ -221,7 +265,11 @@ function ProfileForm({ user }: { user: WebUser }) {
               disabled={busy}
               className="absolute right-1.5 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-white transition hover:bg-primary-hover disabled:opacity-60"
             >
-              {busy ? <Loader2 className="size-4 animate-spin" /> : <ShieldAlert className="size-4" />}
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <ShieldAlert className="size-4" />
+              )}
               {t("Баталгаажуулах")}
             </button>
           )}
@@ -268,7 +316,10 @@ function ProfileForm({ user }: { user: WebUser }) {
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex items-center gap-3">
-        <button disabled={!canSave} className="h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-white transition hover:bg-primary-hover disabled:opacity-60">
+        <button
+          disabled={!canSave}
+          className="h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-white transition hover:bg-primary-hover disabled:opacity-60"
+        >
           {t("Хадгалах")}
         </button>
         {saved && (
@@ -296,9 +347,14 @@ function ProfileForm({ user }: { user: WebUser }) {
       {changingPhone && token && (
         <CodeDialog
           title={t("Утасны дугаар солих")}
-          description={t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", { phone: changingPhone })}
+          description={t(
+            "{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.",
+            { phone: changingPhone },
+          )}
           length={4}
-          resendIn={phoneWait?.phone === changingPhone ? phoneWait.left : undefined}
+          resendIn={
+            phoneWait?.phone === changingPhone ? phoneWait.left : undefined
+          }
           onResent={(left) => setPhoneWait({ phone: changingPhone, left })}
           resend={() => sendPhoneChangeCode(token, changingPhone)}
           verify={(code) => verifyPhoneChangeCode(token, changingPhone, code)}
@@ -314,7 +370,10 @@ function ProfileForm({ user }: { user: WebUser }) {
       {verifyingPhone !== null && token && (
         <CodeDialog
           title={t("Утас баталгаажуулах")}
-          description={t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", { phone: user.phonenumber ?? "" })}
+          description={t(
+            "{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.",
+            { phone: user.phonenumber ?? "" },
+          )}
           length={4}
           resendIn={verifyingPhone}
           resend={() => sendPhoneVerifyCode(token)}

@@ -32,7 +32,7 @@ module.exports = (sequelize, DataTypes) => {
       tableName: "allFiles",
       modelName: "allFiles",
       timestamps: false,
-    }
+    },
   );
 
   return allFiles;

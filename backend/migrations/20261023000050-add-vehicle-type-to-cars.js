@@ -48,7 +48,10 @@ const vwCarsSql = (withVehicleType) => `
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("cars", "vehicle_type", { type: Sequelize.STRING, after: "steering" });
+    await queryInterface.addColumn("cars", "vehicle_type", {
+      type: Sequelize.STRING,
+      after: "steering",
+    });
     await queryInterface.sequelize.query(vwCarsSql(true));
   },
 

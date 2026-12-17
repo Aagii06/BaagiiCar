@@ -45,9 +45,22 @@ export default function DealerListSection({
           {items.map((v, i) => {
             const main = several && i === 0;
             return (
-              <li key={v} className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5", main ? "bg-primary-soft text-primary" : "bg-muted/50")}>
+              <li
+                key={v}
+                className={cn(
+                  "flex items-center gap-2 rounded-xl px-3 py-2.5",
+                  main ? "bg-primary-soft text-primary" : "bg-muted/50",
+                )}
+              >
                 {main && <Star className="size-4 shrink-0 fill-current" />}
-                <span className={cn("min-w-0 flex-1 break-words", main ? "font-bold" : "font-medium text-foreground/80")}>{v}</span>
+                <span
+                  className={cn(
+                    "min-w-0 flex-1 break-words",
+                    main ? "font-bold" : "font-medium text-foreground/80",
+                  )}
+                >
+                  {v}
+                </span>
                 {main && <MainBadge />}
                 {several && i > 0 && (
                   <button

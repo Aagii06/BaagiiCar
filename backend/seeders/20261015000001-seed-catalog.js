@@ -4,35 +4,137 @@
 
 // Лого: http(s) URL эсвэл public/uploads/brands доторх файлын нэр
 const brands = [
-  ["Toyota", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/toyota&w=128&h=128"],
-  ["Honda", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/honda&w=128&h=128"],
-  ["Nissan", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/nissan&w=128&h=128"],
+  [
+    "Toyota",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/toyota&w=128&h=128",
+  ],
+  [
+    "Honda",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/honda&w=128&h=128",
+  ],
+  [
+    "Nissan",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/nissan&w=128&h=128",
+  ],
   ["Lexus", "Japan", "lexus.png"],
-  ["Mazda", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/mazda&w=128&h=128"],
-  ["Subaru", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/subaru&w=128&h=128"],
-  ["Suzuki", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/suzuki&w=128&h=128"],
-  ["Mitsubishi", "Japan", "https://images.weserv.nl/?url=cdn.simpleicons.org/mitsubishi&w=128&h=128"],
-  ["Mercedes-Benz", "Germany", "https://images.weserv.nl/?url=cdn.jsdelivr.net/npm/simple-icons@latest/icons/mercedes.svg&w=128&h=128"],
-  ["BMW", "Germany", "https://images.weserv.nl/?url=cdn.simpleicons.org/bmw&w=128&h=128"],
-  ["Audi", "Germany", "https://images.weserv.nl/?url=cdn.simpleicons.org/audi&w=128&h=128"],
-  ["Volkswagen", "Germany", "https://images.weserv.nl/?url=cdn.simpleicons.org/volkswagen&w=128&h=128"],
-  ["Porsche", "Germany", "https://images.weserv.nl/?url=cdn.simpleicons.org/porsche&w=128&h=128"],
-  ["Hyundai", "South Korea", "https://images.weserv.nl/?url=cdn.simpleicons.org/hyundai&w=128&h=128"],
-  ["Kia", "South Korea", "https://images.weserv.nl/?url=cdn.simpleicons.org/kia&w=128&h=128"],
-  ["Tesla", "USA", "https://images.weserv.nl/?url=cdn.simpleicons.org/tesla&w=128&h=128"],
-  ["Ford", "USA", "https://images.weserv.nl/?url=cdn.simpleicons.org/ford&w=128&h=128"],
-  ["Chevrolet", "USA", "https://images.weserv.nl/?url=cdn.simpleicons.org/chevrolet&w=128&h=128"],
-  ["Jeep", "USA", "https://images.weserv.nl/?url=cdn.simpleicons.org/jeep&w=128&h=128"],
-  ["Land Rover", "United Kingdom", "https://icons.iconarchive.com/icons/simpleicons-team/simple/128/landrover-icon.png"],
-  ["Bentley", "United Kingdom", "https://images.weserv.nl/?url=cdn.simpleicons.org/bentley&w=128&h=128"],
-  ["Ferrari", "Italy", "https://images.weserv.nl/?url=cdn.simpleicons.org/ferrari&w=128&h=128"],
-  ["Lamborghini", "Italy", "https://images.weserv.nl/?url=cdn.simpleicons.org/lamborghini&w=128&h=128"],
-  ["Volvo", "Sweden", "https://images.weserv.nl/?url=cdn.simpleicons.org/volvo&w=128&h=128"],
+  [
+    "Mazda",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/mazda&w=128&h=128",
+  ],
+  [
+    "Subaru",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/subaru&w=128&h=128",
+  ],
+  [
+    "Suzuki",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/suzuki&w=128&h=128",
+  ],
+  [
+    "Mitsubishi",
+    "Japan",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/mitsubishi&w=128&h=128",
+  ],
+  [
+    "Mercedes-Benz",
+    "Germany",
+    "https://images.weserv.nl/?url=cdn.jsdelivr.net/npm/simple-icons@latest/icons/mercedes.svg&w=128&h=128",
+  ],
+  [
+    "BMW",
+    "Germany",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/bmw&w=128&h=128",
+  ],
+  [
+    "Audi",
+    "Germany",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/audi&w=128&h=128",
+  ],
+  [
+    "Volkswagen",
+    "Germany",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/volkswagen&w=128&h=128",
+  ],
+  [
+    "Porsche",
+    "Germany",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/porsche&w=128&h=128",
+  ],
+  [
+    "Hyundai",
+    "South Korea",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/hyundai&w=128&h=128",
+  ],
+  [
+    "Kia",
+    "South Korea",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/kia&w=128&h=128",
+  ],
+  [
+    "Tesla",
+    "USA",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/tesla&w=128&h=128",
+  ],
+  [
+    "Ford",
+    "USA",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/ford&w=128&h=128",
+  ],
+  [
+    "Chevrolet",
+    "USA",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/chevrolet&w=128&h=128",
+  ],
+  [
+    "Jeep",
+    "USA",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/jeep&w=128&h=128",
+  ],
+  [
+    "Land Rover",
+    "United Kingdom",
+    "https://icons.iconarchive.com/icons/simpleicons-team/simple/128/landrover-icon.png",
+  ],
+  [
+    "Bentley",
+    "United Kingdom",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/bentley&w=128&h=128",
+  ],
+  [
+    "Ferrari",
+    "Italy",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/ferrari&w=128&h=128",
+  ],
+  [
+    "Lamborghini",
+    "Italy",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/lamborghini&w=128&h=128",
+  ],
+  [
+    "Volvo",
+    "Sweden",
+    "https://images.weserv.nl/?url=cdn.simpleicons.org/volvo&w=128&h=128",
+  ],
   ["BYD", "China", "byd.png"],
 ];
 
 const carModels = {
-  Toyota: ["Prius", "Land Cruiser", "Land Cruiser Prado", "Camry", "Corolla", "RAV4", "Harrier", "Alphard", "Hilux"],
+  Toyota: [
+    "Prius",
+    "Land Cruiser",
+    "Land Cruiser Prado",
+    "Camry",
+    "Corolla",
+    "RAV4",
+    "Harrier",
+    "Alphard",
+    "Hilux",
+  ],
   Lexus: ["RX", "LX", "GX", "NX", "ES"],
   Nissan: ["X-Trail", "Patrol", "Leaf", "Note"],
   Hyundai: ["Tucson", "Santa Fe", "Sonata", "Elantra", "Palisade"],
@@ -49,7 +151,9 @@ const bodyTypes = [
 
 // Дахин ажиллуулахад давхардахгүй: зөвхөн байхгүй нэрийг нэмнэ
 const existingNames = async (queryInterface, table) => {
-  const [rows] = await queryInterface.sequelize.query(`SELECT name FROM \`${table}\``);
+  const [rows] = await queryInterface.sequelize.query(
+    `SELECT name FROM \`${table}\``,
+  );
   return new Set(rows.map((r) => r.name));
 };
 
@@ -67,24 +171,43 @@ module.exports = {
     await insertMissing(
       queryInterface,
       "brands",
-      brands.map(([name, country, logo], i) => ({ ...base, name, country, logo, sort_order: i + 1 })),
+      brands.map(([name, country, logo], i) => ({
+        ...base,
+        name,
+        country,
+        logo,
+        sort_order: i + 1,
+      })),
     );
 
-    const [brandRows] = await queryInterface.sequelize.query("SELECT MIN(id) id, name FROM brands GROUP BY name");
-    const [existingModels] = await queryInterface.sequelize.query("SELECT brand_id, name FROM carModels");
-    const modelKeys = new Set(existingModels.map((m) => `${m.brand_id}:${m.name}`));
+    const [brandRows] = await queryInterface.sequelize.query(
+      "SELECT MIN(id) id, name FROM brands GROUP BY name",
+    );
+    const [existingModels] = await queryInterface.sequelize.query(
+      "SELECT brand_id, name FROM carModels",
+    );
+    const modelKeys = new Set(
+      existingModels.map((m) => `${m.brand_id}:${m.name}`),
+    );
     const modelRows = [];
     brandRows.forEach((brand) =>
       (carModels[brand.name] || []).forEach((name) => {
-        if (!modelKeys.has(`${brand.id}:${name}`)) modelRows.push({ ...base, brand_id: brand.id, name });
+        if (!modelKeys.has(`${brand.id}:${name}`))
+          modelRows.push({ ...base, brand_id: brand.id, name });
       }),
     );
-    if (modelRows.length) await queryInterface.bulkInsert("carModels", modelRows);
+    if (modelRows.length)
+      await queryInterface.bulkInsert("carModels", modelRows);
 
     await insertMissing(
       queryInterface,
       "bodyTypes",
-      bodyTypes.map(([name, image], i) => ({ ...base, name, image, sort_order: i + 1 })),
+      bodyTypes.map(([name, image], i) => ({
+        ...base,
+        name,
+        image,
+        sort_order: i + 1,
+      })),
     );
   },
 

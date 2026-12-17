@@ -5,9 +5,18 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn("messages", "reply", { type: Sequelize.TEXT, after: "message" });
-    await queryInterface.addColumn("messages", "replied_by", { type: Sequelize.INTEGER, after: "reply" });
-    await queryInterface.addColumn("messages", "replied_at", { type: Sequelize.STRING, after: "replied_by" });
+    await queryInterface.addColumn("messages", "reply", {
+      type: Sequelize.TEXT,
+      after: "message",
+    });
+    await queryInterface.addColumn("messages", "replied_by", {
+      type: Sequelize.INTEGER,
+      after: "reply",
+    });
+    await queryInterface.addColumn("messages", "replied_at", {
+      type: Sequelize.STRING,
+      after: "replied_by",
+    });
     await queryInterface.addIndex("messages", ["created_by", "car_id"]);
   },
 

@@ -8,4 +8,7 @@ module.exports.addValidation = [
   validation,
 ];
 
-module.exports.removeValidation = [param("carId").isInt({ min: 1 }).toInt(), validation];
+module.exports.removeValidation = [
+  param("carId").isInt({ min: 1 }).toInt(),
+  validation,
+];

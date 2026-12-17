@@ -4,7 +4,12 @@ const moment = require("moment");
 const { users, dealers, sequelize, op } = require("../../models");
 
 const { uploadImage } = require("../../helper/fileHelper");
-const { authLogin, BLOCKED_MESSAGE, signPasswordReset, readPasswordReset } = require("../../middleware/auth");
+const {
+  authLogin,
+  BLOCKED_MESSAGE,
+  signPasswordReset,
+  readPasswordReset,
+} = require("../../middleware/auth");
 const { saveLog } = require("../../utils/logHelper");
 const { roles } = require("../../config/constants");
 const {
@@ -140,8 +145,18 @@ module.exports.save = async (req, res) => {
 module.exports.create = async (req, res) => {
   let result = { success: false, data: null, message: "Амжилттай" };
 
-  const { phonenumber, firstname, lastname, email, role, profile, dealer_id, password, by, at } =
-    req.body;
+  const {
+    phonenumber,
+    firstname,
+    lastname,
+    email,
+    role,
+    profile,
+    dealer_id,
+    password,
+    by,
+    at,
+  } = req.body;
   const body = {
     phonenumber,
     firstname: firstname || null,
@@ -151,16 +166,26 @@ module.exports.create = async (req, res) => {
     // Профайл зураг (/api/upload/image-ээр uploads/users-д хадгалсан файлын нэр)
     profile: profile || null,
     // Дилерт зөвхөн ADMIN / DEALER харьяалагдана
-    dealer_id: [roles.admin, roles.dealer].includes(role) ? dealer_id || null : null,
+    dealer_id: [roles.admin, roles.dealer].includes(role)
+      ? dealer_id || null
+      : null,
     password,
   };
 
   // Дилер эрхтэй хэрэглэгч заавал дилерт харьяалагдана
   if (role === roles.dealer && !body.dealer_id)
-    return res.status(200).json({ ...result, message: "Дилер эрхтэй хэрэглэгчид дилер сонгоно уу" });
+    return res.status(200).json({
+      ...result,
+      message: "Дилер эрхтэй хэрэглэгчид дилер сонгоно уу",
+    });
   if (body.dealer_id) {
-    const found = await dealers.count({ where: { id: body.dealer_id, status: ["active", "inactive"] } });
-    if (!found) return res.status(200).json({ ...result, message: "Сонгосон дилер олдсонгүй" });
+    const found = await dealers.count({
+      where: { id: body.dealer_id, status: ["active", "inactive"] },
+    });
+    if (!found)
+      return res
+        .status(200)
+        .json({ ...result, message: "Сонгосон дилер олдсонгүй" });
   }
 
   const t = await sequelize.transaction();
@@ -253,11 +278,21 @@ module.exports.login = async (req, res) => {
       }
     } else {
       // Блоклогдсон бол нууц үг зөв үед л шалтгааныг хэлнэ
-      const blocked = await users.findOne({ where: { phonenumber, status: "blocked" }, attributes: ["password"], raw: true });
+      const blocked = await users.findOne({
+        where: { phonenumber, status: "blocked" },
+        attributes: ["password"],
+        raw: true,
+      });
       const blockedMatch =
-        blocked?.password && (await bcrypt.compare(password, blocked.password.toString().replace(/^\$2y/, "$2a")));
+        blocked?.password &&
+        (await bcrypt.compare(
+          password,
+          blocked.password.toString().replace(/^\$2y/, "$2a"),
+        ));
       result.success = false;
-      result.message = blockedMatch ? BLOCKED_MESSAGE : "Хэрэглэгчийн утасны дугаар эсвэл нууц үг буруу байна";
+      result.message = blockedMatch
+        ? BLOCKED_MESSAGE
+        : "Хэрэглэгчийн утасны дугаар эсвэл нууц үг буруу байна";
       return res.status(200).json(result);
     }
   } catch (error) {
@@ -273,29 +308,58 @@ module.exports.login = async (req, res) => {
 // шинээр бүртгүүлэхийг сануулна.
 const forgotPurpose = (userId) => `user-forgot:${userId}`;
 const findForgotUser = (phonenumber) =>
-  users.findOne({ where: { phonenumber, status: "active" }, attributes: ["id", "phonenumber"], raw: true });
+  users.findOne({
+    where: { phonenumber, status: "active" },
+    attributes: ["id", "phonenumber"],
+    raw: true,
+  });
 
 module.exports.forgotSend = async (req, res) => {
   try {
     const user = await findForgotUser(req.body.phonenumber);
-    if (!user) return res.status(200).json({ success: false, data: null, message: "Энэ утасны дугаар бүртгэлгүй байна. Шинээр бүртгүүлнэ үү" });
-    return res.status(200).json(await sendPhoneOtp(user.phonenumber, forgotPurpose(user.id)));
+    if (!user)
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Энэ утасны дугаар бүртгэлгүй байна. Шинээр бүртгүүлнэ үү",
+      });
+    return res
+      .status(200)
+      .json(await sendPhoneOtp(user.phonenumber, forgotPurpose(user.id)));
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
 module.exports.forgotVerify = async (req, res) => {
   try {
     const user = await findForgotUser(req.body.phonenumber);
-    if (!user) return res.status(200).json({ success: false, data: null, message: "Код буруу байна" });
-    const verified = await verifyPhoneOtp(user.phonenumber, forgotPurpose(user.id), req.body.code);
-    if (!verified.success) return res.status(200).json({ success: false, data: null, message: verified.message });
-    return res.status(200).json({ success: true, data: { reset_token: signPasswordReset(user.id) }, message: "" });
+    if (!user)
+      return res
+        .status(200)
+        .json({ success: false, data: null, message: "Код буруу байна" });
+    const verified = await verifyPhoneOtp(
+      user.phonenumber,
+      forgotPurpose(user.id),
+      req.body.code,
+    );
+    if (!verified.success)
+      return res
+        .status(200)
+        .json({ success: false, data: null, message: verified.message });
+    return res.status(200).json({
+      success: true,
+      data: { reset_token: signPasswordReset(user.id) },
+      message: "",
+    });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Алдаа" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Алдаа" });
   }
 };
 
@@ -304,13 +368,29 @@ module.exports.forgotReset = async (req, res) => {
   const { reset_token, password, at } = req.body;
   try {
     const id = readPasswordReset(reset_token);
-    if (!id) return res.status(200).json({ success: false, data: null, message: "Хугацаа дууссан байна. Дахин код авна уу" });
+    if (!id)
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Хугацаа дууссан байна. Дахин код авна уу",
+      });
     const user = await users.findOne({ where: { id, status: "active" } });
-    if (!user) return res.status(200).json({ success: false, data: null, message: "Хэрэглэгчийн мэдээлэл олдсонгүй" });
+    if (!user)
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Хэрэглэгчийн мэдээлэл олдсонгүй",
+      });
     const t = await sequelize.transaction();
     try {
       await user.update(
-        { password, phone_verified_at: user.phone_verified_at || at, pass_changed_by: id, pass_changed_at: at, updated_at: at },
+        {
+          password,
+          phone_verified_at: user.phone_verified_at || at,
+          pass_changed_by: id,
+          pass_changed_at: at,
+          updated_at: at,
+        },
         { transaction: t },
       );
       await saveLog(
@@ -329,10 +409,16 @@ module.exports.forgotReset = async (req, res) => {
       await t.rollback();
       throw error;
     }
-    return res.status(200).json({ success: true, data: null, message: "Нууц үг шинэчлэгдлээ" });
+    return res
+      .status(200)
+      .json({ success: true, data: null, message: "Нууц үг шинэчлэгдлээ" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: typeof error === "string" ? error : "Алдаа" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: typeof error === "string" ? error : "Алдаа",
+    });
   }
 };
 
@@ -344,7 +430,9 @@ module.exports.emailOtpSend = async (req, res) => {
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
@@ -418,16 +506,31 @@ module.exports.emailChangeSend = async (req, res) => {
   const { email } = req.body;
   const { loggedUser } = req;
   try {
-    const me = await users.findOne({ where: { id: loggedUser?.id, status: "active" }, attributes: ["id", "email"], raw: true });
-    if (!me) return res.status(200).json({ success: false, data: null, message: "Хэрэглэгчийн мэдээлэл олдсонгүй" });
+    const me = await users.findOne({
+      where: { id: loggedUser?.id, status: "active" },
+      attributes: ["id", "email"],
+      raw: true,
+    });
+    if (!me)
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Хэрэглэгчийн мэдээлэл олдсонгүй",
+      });
     if ((me.email || "").toLowerCase() === email)
-      return res.status(200).json({ success: false, data: null, message: "Одоогийн имэйлтэй ижил байна" });
+      return res.status(200).json({
+        success: false,
+        data: null,
+        message: "Одоогийн имэйлтэй ижил байна",
+      });
 
     const result = await sendEmailOtp(email, emailChangePurpose(me.id));
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
@@ -436,7 +539,11 @@ module.exports.emailChangeVerify = async (req, res) => {
   const { email, code, by, at } = req.body;
   const { loggedUser } = req;
   try {
-    const verified = await verifyEmailOtp(email, emailChangePurpose(loggedUser?.id), code);
+    const verified = await verifyEmailOtp(
+      email,
+      emailChangePurpose(loggedUser?.id),
+      code,
+    );
     if (!verified.success) {
       result.message = verified.message;
       return res.status(200).json(result);
@@ -482,46 +589,80 @@ module.exports.emailChangeVerify = async (req, res) => {
 // ADMIN-аас бусад нь баталгаажуулаагүй бол phone_verify_deadline-ийн дараа устна (helper/phoneVerifyHelper.js)
 module.exports.phoneVerifySend = async (req, res) => {
   try {
-    const result = await sendPhoneVerify(users, "user-phone", req.loggedUser?.id);
+    const result = await sendPhoneVerify(
+      users,
+      "user-phone",
+      req.loggedUser?.id,
+    );
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
 module.exports.phoneVerifyConfirm = async (req, res) => {
   const { code, at } = req.body;
   try {
-    const { success, message } = await confirmPhoneVerify(users, "user-phone", req.loggedUser?.id, code, at);
+    const { success, message } = await confirmPhoneVerify(
+      users,
+      "user-phone",
+      req.loggedUser?.id,
+      code,
+      at,
+    );
     const data = success ? (await findUserData(req.loggedUser.id)).user : null;
     return res.status(200).json({ success, data, message });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: typeof error === "string" ? error : "Алдаа" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: typeof error === "string" ? error : "Алдаа",
+    });
   }
 };
 
 // --- Утасны дугаар солих: шинэ дугаар руу SMS код илгээж, баталгаажуулсны дараа л солино ----
 module.exports.phoneChangeSend = async (req, res) => {
   try {
-    const result = await sendPhoneChange(users, "user-phone-new", req.loggedUser?.id, req.body.phonenumber);
+    const result = await sendPhoneChange(
+      users,
+      "user-phone-new",
+      req.loggedUser?.id,
+      req.body.phonenumber,
+    );
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
 module.exports.phoneChangeVerify = async (req, res) => {
   const { phonenumber, code, at } = req.body;
   try {
-    const { success, message } = await confirmPhoneChange(users, "user-phone-new", req.loggedUser?.id, phonenumber, code, at);
+    const { success, message } = await confirmPhoneChange(
+      users,
+      "user-phone-new",
+      req.loggedUser?.id,
+      phonenumber,
+      code,
+      at,
+    );
     const data = success ? (await findUserData(req.loggedUser.id)).user : null;
     return res.status(200).json({ success, data, message });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: typeof error === "string" ? error : "Алдаа" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: typeof error === "string" ? error : "Алдаа",
+    });
   }
 };
 
@@ -692,7 +833,10 @@ const maskEmail = (email) => {
 };
 
 // Давталт, хуучин нууц үгийг шалгаад хэрэглэгчийг буцаана; алдаатай бол { message }
-const checkPasswordChange = async (loggedUser, { old_password, password, password_confirm }) => {
+const checkPasswordChange = async (
+  loggedUser,
+  { old_password, password, password_confirm },
+) => {
   if (password.replace(/\s+/g, "") !== password_confirm.replace(/\s+/g, ""))
     return { message: "Нууц үгийн давталт буруу байна" };
   const me = await users.findOne({
@@ -701,25 +845,32 @@ const checkPasswordChange = async (loggedUser, { old_password, password, passwor
     raw: true,
   });
   if (!me) return { message: "Хэрэглэгчийн мэдээлэл олдсонгүй" };
-  if (!me.email) return { message: "Эхлээд профайлдаа имэйл хаягаа баталгаажуулж нэмнэ үү" };
-  const current = me.password ? me.password.toString().replace(/^\$2y/, "$2a") : "";
+  if (!me.email)
+    return { message: "Эхлээд профайлдаа имэйл хаягаа баталгаажуулж нэмнэ үү" };
+  const current = me.password
+    ? me.password.toString().replace(/^\$2y/, "$2a")
+    : "";
   if (!current || !(await bcrypt.compare(old_password, current)))
     return { message: "Одоогийн нууц үг буруу байна" };
-  if (await bcrypt.compare(password, current)) return { message: "Шинэ нууц үг одоогийнхоос өөр байна" };
+  if (await bcrypt.compare(password, current))
+    return { message: "Шинэ нууц үг одоогийнхоос өөр байна" };
   return { me };
 };
 
 module.exports.passwordChangeSend = async (req, res) => {
   try {
     const { me, message } = await checkPasswordChange(req.loggedUser, req.body);
-    if (!me) return res.status(200).json({ success: false, data: null, message });
+    if (!me)
+      return res.status(200).json({ success: false, data: null, message });
     const result = await sendEmailOtp(me.email, passwordChangePurpose(me.id));
     // Аль хаяг руу явсныг харуулахад (жишээ нь b***a@gmail.com)
     result.data = { ...result.data, email: maskEmail(me.email) };
     return res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: "Код илгээж чадсангүй" });
+    return res
+      .status(200)
+      .json({ success: false, data: null, message: "Код илгээж чадсангүй" });
   }
 };
 
@@ -727,15 +878,27 @@ module.exports.passwordChangeVerify = async (req, res) => {
   const { password, code, by, at } = req.body;
   try {
     const { me, message } = await checkPasswordChange(req.loggedUser, req.body);
-    if (!me) return res.status(200).json({ success: false, data: null, message });
-    const verified = await verifyEmailOtp(me.email, passwordChangePurpose(me.id), code);
-    if (!verified.success) return res.status(200).json({ success: false, data: null, message: verified.message });
+    if (!me)
+      return res.status(200).json({ success: false, data: null, message });
+    const verified = await verifyEmailOtp(
+      me.email,
+      passwordChangePurpose(me.id),
+      code,
+    );
+    if (!verified.success)
+      return res
+        .status(200)
+        .json({ success: false, data: null, message: verified.message });
 
     const t = await sequelize.transaction();
     try {
       await users.update(
         { password, pass_changed_by: by, pass_changed_at: at },
-        { where: { id: me.id, status: "active" }, individualHooks: true, transaction: t },
+        {
+          where: { id: me.id, status: "active" },
+          individualHooks: true,
+          transaction: t,
+        },
       );
       await saveLog(
         {
@@ -753,10 +916,16 @@ module.exports.passwordChangeVerify = async (req, res) => {
       await t.rollback();
       throw error;
     }
-    return res.status(200).json({ success: true, data: null, message: "Нууц үг солигдлоо" });
+    return res
+      .status(200)
+      .json({ success: true, data: null, message: "Нууц үг солигдлоо" });
   } catch (error) {
     console.log(error);
-    return res.status(200).json({ success: false, data: null, message: typeof error === "string" ? error : "Алдаа" });
+    return res.status(200).json({
+      success: false,
+      data: null,
+      message: typeof error === "string" ? error : "Алдаа",
+    });
   }
 };
 

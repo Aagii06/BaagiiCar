@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 const STORAGE_KEY = "baagii_car_compare";
 
@@ -23,7 +30,11 @@ const CompareContext = createContext<CompareValue | null>(null);
 function readStored(): number[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((n): n is number => Number.isInteger(n)).slice(0, COMPARE_MAX) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter((n): n is number => Number.isInteger(n))
+          .slice(0, COMPARE_MAX)
+      : [];
   } catch {
     return [];
   }
@@ -65,17 +76,36 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
 
   const toggle = useCallback(
     (id: number) =>
-      update((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= COMPARE_MAX ? prev : [...prev, id])),
-    [update]
+      update((prev) =>
+        prev.includes(id)
+          ? prev.filter((x) => x !== id)
+          : prev.length >= COMPARE_MAX
+            ? prev
+            : [...prev, id],
+      ),
+    [update],
   );
-  const remove = useCallback((id: number) => update((prev) => prev.filter((x) => x !== id)), [update]);
+  const remove = useCallback(
+    (id: number) => update((prev) => prev.filter((x) => x !== id)),
+    [update],
+  );
   const clear = useCallback(() => update(() => []), [update]);
 
   const value = useMemo(
-    () => ({ ids, ready, isCompared: (id: number) => ids.includes(id), full: ids.length >= COMPARE_MAX, toggle, remove, clear }),
-    [ids, ready, toggle, remove, clear]
+    () => ({
+      ids,
+      ready,
+      isCompared: (id: number) => ids.includes(id),
+      full: ids.length >= COMPARE_MAX,
+      toggle,
+      remove,
+      clear,
+    }),
+    [ids, ready, toggle, remove, clear],
   );
-  return <CompareContext.Provider value={value}>{children}</CompareContext.Provider>;
+  return (
+    <CompareContext.Provider value={value}>{children}</CompareContext.Provider>
+  );
 }
 
 export function useCompare() {

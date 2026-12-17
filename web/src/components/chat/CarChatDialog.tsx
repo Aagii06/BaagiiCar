@@ -97,7 +97,8 @@ export default function CarChatDialog() {
 
   const requestCode = () =>
     run(async () => {
-      if (!/^\d{8}$/.test(phone)) throw new Error(t("8 оронтой утасны дугаар оруулна уу"));
+      if (!/^\d{8}$/.test(phone))
+        throw new Error(t("8 оронтой утасны дугаар оруулна уу"));
       const res = await sendLoginCode(phone);
       setCode("");
       setCooldown(res.resend_in ?? 60);
@@ -123,11 +124,25 @@ export default function CarChatDialog() {
     setBusy(true);
     setError(null);
     try {
-      await sendMessage({ type: "car", message: text, car_id: topic?.carId, page_url: window.location.href }, token);
+      await sendMessage(
+        {
+          type: "car",
+          message: text,
+          car_id: topic?.carId,
+          page_url: window.location.href,
+        },
+        token,
+      );
       if (first)
         setLines((l) => [
           ...l,
-          { from: "team", text: t("Баярлалаа! Мессежийг хүлээн авлаа. Манай ажилтан ажлын цагаар {phone} дугаарт холбогдоно.", { phone: user.phonenumber ?? "" }) },
+          {
+            from: "team",
+            text: t(
+              "Баярлалаа! Мессежийг хүлээн авлаа. Манай ажилтан ажлын цагаар {phone} дугаарт холбогдоно.",
+              { phone: user.phonenumber ?? "" },
+            ),
+          },
         ]);
     } catch (err) {
       setLines((l) => l.slice(0, -1));
@@ -143,7 +158,10 @@ export default function CarChatDialog() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={() => setOpen(false)}>
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      onClick={() => setOpen(false)}
+    >
       <section
         role="dialog"
         aria-modal="true"
@@ -159,7 +177,9 @@ export default function CarChatDialog() {
             <h2 id="car-chat-title" className="truncate font-bold">
               {topic ? topic.title : t("Бидэнтэй чатлах")}
             </h2>
-            <p className="text-xs text-muted-foreground">{t("Ажлын цагаар утсаар эргэн холбогдоно")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("Ажлын цагаар утсаар эргэн холбогдоно")}
+            </p>
           </div>
           <button
             type="button"
@@ -180,7 +200,9 @@ export default function CarChatDialog() {
               }}
               className="flex-1 space-y-2.5 overflow-y-auto p-4"
             >
-              <p className="text-sm text-muted-foreground">{t("Утасны дугаараа оруулна уу. Бид 4 оронтой код илгээнэ.")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("Утасны дугаараа оруулна уу. Бид 4 оронтой код илгээнэ.")}
+              </p>
               <PhoneInput
                 className={fieldClass}
                 maskClassName="left-[15px] text-sm text-muted-foreground/80"
@@ -191,33 +213,60 @@ export default function CarChatDialog() {
                 autoComplete="tel"
                 autoFocus
               />
-              {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-              <button disabled={busy || phone.length !== 8} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+              {error && (
+                <p className="text-sm font-medium text-destructive">{error}</p>
+              )}
+              <button
+                disabled={busy || phone.length !== 8}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+              >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 {t("Код авах")}
               </button>
               {CONTACT.phone && (
-                <a href={`tel:${CONTACT.phone}`} className="flex items-center justify-center gap-1.5 pt-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+                <a
+                  href={`tel:${CONTACT.phone}`}
+                  className="flex items-center justify-center gap-1.5 pt-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+                >
                   <Phone className="size-3.5" />
                   {CONTACT.phone}
                 </a>
               )}
             </form>
           ) : (
-            <form onSubmit={verify} className="flex-1 space-y-2.5 overflow-y-auto p-4">
-              <p className="text-sm text-muted-foreground">{t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", { phone })}</p>
+            <form
+              onSubmit={verify}
+              className="flex-1 space-y-2.5 overflow-y-auto p-4"
+            >
+              <p className="text-sm text-muted-foreground">
+                {t("{phone} дугаар руу илгээсэн 4 оронтой кодыг оруулна уу.", {
+                  phone,
+                })}
+              </p>
               <input
-                className={cn(fieldClass, "text-center text-xl font-bold tracking-[0.5em]")}
+                className={cn(
+                  fieldClass,
+                  "text-center text-xl font-bold tracking-[0.5em]",
+                )}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
+                onChange={(e) =>
+                  setCode(
+                    e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH),
+                  )
+                }
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="0000"
                 aria-label={t("Баталгаажуулах код")}
                 autoFocus
               />
-              {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-              <button disabled={busy || code.length !== CODE_LENGTH} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+              {error && (
+                <p className="text-sm font-medium text-destructive">{error}</p>
+              )}
+              <button
+                disabled={busy || code.length !== CODE_LENGTH}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary font-bold text-white hover:bg-primary-hover disabled:opacity-60"
+              >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 {t("Баталгаажуулах")}
               </button>
@@ -232,22 +281,44 @@ export default function CarChatDialog() {
                 >
                   {t("← Дугаар солих")}
                 </button>
-                <button type="button" onClick={requestCode} disabled={busy || cooldown > 0} className="text-primary disabled:opacity-60">
-                  {cooldown > 0 ? t("Код дахин авах ({n})", { n: cooldown }) : t("Код дахин авах")}
+                <button
+                  type="button"
+                  onClick={requestCode}
+                  disabled={busy || cooldown > 0}
+                  className="text-primary disabled:opacity-60"
+                >
+                  {cooldown > 0
+                    ? t("Код дахин авах ({n})", { n: cooldown })
+                    : t("Код дахин авах")}
                 </button>
               </div>
             </form>
           )
         ) : (
           <>
-            <div className="flex-1 space-y-2.5 overflow-y-auto p-4" aria-live="polite">
-              {!started && <p className="py-6 text-center text-sm text-muted-foreground">{t("Асуултаа бичээд илгээнэ үү.")}</p>}
+            <div
+              className="flex-1 space-y-2.5 overflow-y-auto p-4"
+              aria-live="polite"
+            >
+              {!started && (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  {t("Асуултаа бичээд илгээнэ үү.")}
+                </p>
+              )}
               {lines.map((line, i) => (
-                <div key={i} className={cn("flex", line.from === "me" ? "justify-end" : "justify-start")}>
+                <div
+                  key={i}
+                  className={cn(
+                    "flex",
+                    line.from === "me" ? "justify-end" : "justify-start",
+                  )}
+                >
                   <p
                     className={cn(
                       "max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm",
-                      line.from === "me" ? "rounded-br-md bg-primary text-white" : "rounded-bl-md bg-white text-foreground shadow-sm"
+                      line.from === "me"
+                        ? "rounded-br-md bg-primary text-white"
+                        : "rounded-bl-md bg-white text-foreground shadow-sm",
                     )}
                   >
                     {line.text}
@@ -256,8 +327,15 @@ export default function CarChatDialog() {
               ))}
               <div ref={threadEnd} />
             </div>
-            {error && <p className="shrink-0 px-4 pb-1 text-xs font-medium text-destructive">{error}</p>}
-            <form onSubmit={send} className="flex shrink-0 gap-2 border-t border-border bg-white p-3">
+            {error && (
+              <p className="shrink-0 px-4 pb-1 text-xs font-medium text-destructive">
+                {error}
+              </p>
+            )}
+            <form
+              onSubmit={send}
+              className="flex shrink-0 gap-2 border-t border-border bg-white p-3"
+            >
               <input
                 className={cn(fieldClass, "h-10")}
                 value={draft}
@@ -267,8 +345,16 @@ export default function CarChatDialog() {
                 autoFocus
                 aria-label={t("Мессеж")}
               />
-              <button disabled={busy || !draft.trim()} aria-label={t("Илгээх")} className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-white disabled:opacity-50">
-                {busy ? <Loader2 className="size-4 animate-spin" /> : <SendHorizontal className="size-4" />}
+              <button
+                disabled={busy || !draft.trim()}
+                aria-label={t("Илгээх")}
+                className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-white disabled:opacity-50"
+              >
+                {busy ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <SendHorizontal className="size-4" />
+                )}
               </button>
             </form>
           </>

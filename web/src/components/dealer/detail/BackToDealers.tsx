@@ -11,7 +11,10 @@ export default function BackToDealers({ className }: { className?: string }) {
   return (
     <Link
       href="/dealers"
-      className={cn("hidden items-center gap-1.5 text-sm font-semibold transition-colors md:inline-flex", className)}
+      className={cn(
+        "hidden items-center gap-1.5 text-sm font-semibold transition-colors md:inline-flex",
+        className,
+      )}
     >
       <ArrowLeft className="size-4" />
       {t("Бүх дилер")}

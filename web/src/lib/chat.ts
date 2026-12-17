@@ -7,5 +7,7 @@ export interface ChatTopic {
 }
 
 export function openChat(topic?: ChatTopic) {
-  window.dispatchEvent(new CustomEvent<ChatTopic | undefined>(OPEN_CHAT_EVENT, { detail: topic }));
+  window.dispatchEvent(
+    new CustomEvent<ChatTopic | undefined>(OPEN_CHAT_EVENT, { detail: topic }),
+  );
 }

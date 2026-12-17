@@ -69,12 +69,25 @@ module.exports = {
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("colors", ["type", "name_mn"], { unique: true });
+    await queryInterface.addIndex("colors", ["type", "name_mn"], {
+      unique: true,
+    });
 
     const now = new Date().toISOString().slice(0, 19).replace("T", " ");
     const rows = (type, list) =>
-      list.map(([name_mn, name_en, hex], i) => ({ type, name_mn, name_en, hex, sort_order: i + 1, status: "active", created_at: now }));
-    await queryInterface.bulkInsert("colors", [...rows("exterior", exterior), ...rows("interior", interior)]);
+      list.map(([name_mn, name_en, hex], i) => ({
+        type,
+        name_mn,
+        name_en,
+        hex,
+        sort_order: i + 1,
+        status: "active",
+        created_at: now,
+      }));
+    await queryInterface.bulkInsert("colors", [
+      ...rows("exterior", exterior),
+      ...rows("interior", interior),
+    ]);
   },
 
   async down(queryInterface) {

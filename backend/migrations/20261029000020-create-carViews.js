@@ -27,7 +27,11 @@ module.exports = {
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
     await queryInterface.addIndex("carViews", ["car_id", "type", "ip"]);
-    await queryInterface.addIndex("carViews", ["car_id", "type", "customer_id"]);
+    await queryInterface.addIndex("carViews", [
+      "car_id",
+      "type",
+      "customer_id",
+    ]);
     await queryInterface.addIndex("carViews", ["created_at"]);
   },
 

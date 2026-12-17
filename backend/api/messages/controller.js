@@ -6,21 +6,35 @@ const { ownScope } = require("../base/config/messages");
 // Хамрах хүрээнд байгаа (админ бүгд, дилер өөрийн дилерийн зарын) мессеж
 const findOwnMessage = async (req, id) => {
   const scope = await ownScope(req);
-  return messages.findOne({ where: { id, type: "car", ...(scope || {}) }, raw: true });
+  return messages.findOne({
+    where: { id, type: "car", ...(scope || {}) },
+    raw: true,
+  });
 };
 
 // Яриа: нэг хэрэглэгчийн (created_by, байхгүй бол утас) нэг зарын (car_id) тухай мессежүүд
 const threadOf = (item) => ({
   type: "car",
   car_id: item.car_id ?? null,
-  ...(item.created_by ? { created_by: item.created_by } : { phonenumber: item.phonenumber }),
+  ...(item.created_by
+    ? { created_by: item.created_by }
+    : { phonenumber: item.phonenumber }),
 });
 
 // messages.reply / replied_at-д хамгийн сүүлийн хариуг хадгална (жагсаалт, вэбийн хуучин код)
 const syncLatest = async (messageId, extra = {}) => {
-  const last = await messageReplies.findOne({ where: { message_id: messageId }, order: [["id", "DESC"]], raw: true });
+  const last = await messageReplies.findOne({
+    where: { message_id: messageId },
+    order: [["id", "DESC"]],
+    raw: true,
+  });
   await messages.update(
-    { reply: last?.reply ?? null, replied_by: last?.created_by ?? null, replied_at: last?.created_at ?? null, ...extra },
+    {
+      reply: last?.reply ?? null,
+      replied_by: last?.created_by ?? null,
+      replied_at: last?.created_at ?? null,
+      ...extra,
+    },
     { where: { id: messageId } },
   );
 };
@@ -32,9 +46,19 @@ module.exports.reply = async (req, res) => {
   const { id, reply, by, at } = req.body;
   try {
     const item = await findOwnMessage(req, id);
-    if (!item) return res.status(200).json({ ...result, message: "Мессеж олдсонгүй эсвэл хариулах эрхгүй байна" });
+    if (!item)
+      return res.status(200).json({
+        ...result,
+        message: "Мессеж олдсонгүй эсвэл хариулах эрхгүй байна",
+      });
 
-    const row = await messageReplies.create({ message_id: id, reply, created_by: by, created_at: at, updated_at: at });
+    const row = await messageReplies.create({
+      message_id: id,
+      reply,
+      created_by: by,
+      created_at: at,
+      updated_at: at,
+    });
     // Устгасан мессежид хариулбал жагсаалтад буцааж гаргана
     await syncLatest(id, { status: "done", updated_by: by, updated_at: at });
     // Нэг яриа (нэг хэрэглэгч, нэг зар) дахь хариулаагүй (шинэ / үзсэн) бусад мессеж ч хариулагдсан болно
@@ -80,9 +104,16 @@ module.exports.editReply = async (req, res) => {
   try {
     const row = await messageReplies.findByPk(reply_id, { raw: true });
     const item = row && (await findOwnMessage(req, row.message_id));
-    if (!item) return res.status(200).json({ ...result, message: "Хариу олдсонгүй эсвэл засах эрхгүй байна" });
+    if (!item)
+      return res.status(200).json({
+        ...result,
+        message: "Хариу олдсонгүй эсвэл засах эрхгүй байна",
+      });
 
-    await messageReplies.update({ reply, updated_by: by, updated_at: at }, { where: { id: reply_id } });
+    await messageReplies.update(
+      { reply, updated_by: by, updated_at: at },
+      { where: { id: reply_id } },
+    );
     await syncLatest(row.message_id);
     await saveLog({
       object_name: "messages",
@@ -115,7 +146,11 @@ module.exports.replies = async (req, res) => {
   try {
     if (!ids.length) return res.status(200).json({ ...result, success: true });
     const scope = await ownScope(req);
-    const own = await messages.findAll({ where: { id: { [op.in]: ids }, ...(scope || {}) }, attributes: ["id"], raw: true });
+    const own = await messages.findAll({
+      where: { id: { [op.in]: ids }, ...(scope || {}) },
+      attributes: ["id"],
+      raw: true,
+    });
     const rows = own.length
       ? await messageReplies.findAll({
           where: { message_id: { [op.in]: own.map((m) => m.id) } },

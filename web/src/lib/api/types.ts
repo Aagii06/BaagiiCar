@@ -82,7 +82,6 @@ export interface BodyType {
   car_count?: number;
 }
 
-
 export interface CarFile {
   id: number;
   data_id: number;

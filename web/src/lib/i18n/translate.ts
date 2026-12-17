@@ -7,7 +7,11 @@ export type Vars = Record<string, string | number>;
 export type T = (key: MessageKey, vars?: Vars) => string;
 
 function fill(text: string, vars?: Vars) {
-  return vars ? text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : text;
+  return vars
+    ? text.replace(/\{(\w+)\}/g, (m, name: string) =>
+        name in vars ? String(vars[name]) : m,
+      )
+    : text;
 }
 
 export function translate(locale: Locale, key: MessageKey, vars?: Vars) {
@@ -15,13 +19,17 @@ export function translate(locale: Locale, key: MessageKey, vars?: Vars) {
 }
 
 /** For values stored in Mongolian (fuel type, steering…): translated when known, else shown as is. */
-export function translateValue(locale: Locale, value: string | null | undefined) {
+export function translateValue(
+  locale: Locale,
+  value: string | null | undefined,
+) {
   if (!value) return "";
   return value in MESSAGES ? translate(locale, value as MessageKey) : value;
 }
 
 /** The page's current locale outside React (e.g. API error messages). */
 export function documentLocale(): Locale {
-  const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
+  const lang =
+    typeof document !== "undefined" ? document.documentElement.lang : "";
   return isLocale(lang) ? lang : DEFAULT_LOCALE;
 }

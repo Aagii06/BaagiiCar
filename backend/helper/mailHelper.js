@@ -21,7 +21,10 @@ const getTransporter = () => {
       pool: true,
       maxConnections: 3,
       tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
-      auth: { user: process.env.MAIL_USER_NAME, pass: process.env.MAIL_USER_PASS },
+      auth: {
+        user: process.env.MAIL_USER_NAME,
+        pass: process.env.MAIL_USER_PASS,
+      },
     });
   }
   return transporter;
@@ -30,7 +33,11 @@ const getTransporter = () => {
 module.exports.sendMail = (mail, data) => {
   try {
     if (isValidEmail(mail)) {
-      return getTransporter().sendMail({ from: `Cardealer <${process.env.MAIL_USER_NAME}>`, to: mail, ...data });
+      return getTransporter().sendMail({
+        from: `Cardealer <${process.env.MAIL_USER_NAME}>`,
+        to: mail,
+        ...data,
+      });
     } else {
       return null;
     }

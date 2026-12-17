@@ -32,15 +32,25 @@ module.exports = {
         },
         last_message: { type: Sequelize.STRING(500) },
         last_message_at: { type: Sequelize.STRING },
-        customer_unread: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
-        user_unread: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
+        customer_unread: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
+        user_unread: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          defaultValue: 0,
+        },
 
         created_at: { type: Sequelize.STRING },
         updated_at: { type: Sequelize.STRING },
       },
       { charset: "utf8mb4", collate: "utf8mb4_unicode_ci" },
     );
-    await queryInterface.addIndex("conversations", ["customer_id", "user_id"], { unique: true });
+    await queryInterface.addIndex("conversations", ["customer_id", "user_id"], {
+      unique: true,
+    });
     await queryInterface.addIndex("conversations", ["user_id"]);
 
     await queryInterface.createTable(

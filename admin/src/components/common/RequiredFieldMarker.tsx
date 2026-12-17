@@ -28,7 +28,8 @@ export default function RequiredFieldMarker() {
 
     const onEdit = (e: Event) => {
       const field = e.target as Field;
-      if (field.hasAttribute?.("data-invalid") && field.validity?.valid) field.removeAttribute("data-invalid");
+      if (field.hasAttribute?.("data-invalid") && field.validity?.valid)
+        field.removeAttribute("data-invalid");
     };
 
     // Capture: `invalid` doesn't bubble.
