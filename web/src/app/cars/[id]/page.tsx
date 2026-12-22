@@ -3,6 +3,7 @@
 import { carTitle } from "@/components/car/CarCard";
 import CarImage from "@/components/car/CarImage";
 import CompareButton from "@/components/car/CompareButton";
+import CompareModal from "@/components/car/CompareModal";
 import FavoriteButton from "@/components/car/FavoriteButton";
 import PhoneButton from "@/components/car/PhoneButton";
 import LeasingCalculator from "@/components/car/LeasingCalculator";
@@ -365,6 +366,8 @@ export default function CarDetailPage() {
     () => (ready ? getCar(id, token) : new Promise<never>(() => {})),
     ready ? `${id}:${token ?? ""}` : "",
   );
+  // The car whose compare modal is open; following a link in it to another car closes it.
+  const [comparing, setComparing] = useState<number | null>(null);
 
   // Every /cars/<id> is the same exported page ("_"), so the router sees
   // /cars/1 -> /cars/2 (e.g. from "Төстэй машинууд") as no route change and
@@ -401,6 +404,7 @@ export default function CarDetailPage() {
   const c = car.data;
   const phone = c.phonenumber || c.seller_phone;
   const sold = c.status === "sold";
+  const openCompare = () => setComparing(c.id);
 
   return (
     // key: reset gallery/leasing state when moving to another car.
@@ -433,7 +437,12 @@ export default function CarDetailPage() {
         <div className="min-w-0 space-y-3 md:space-y-5">
           <Gallery car={c} />
           <div className="lg:hidden">
-            <Summary car={c} phone={phone} sold={sold} />
+            <Summary
+              car={c}
+              phone={phone}
+              sold={sold}
+              onCompare={openCompare}
+            />
           </div>
           <Specs car={c} />
           {c.description && (
@@ -451,20 +460,36 @@ export default function CarDetailPage() {
 
         <div className="hidden space-y-5 lg:block">
           <div className="sticky top-24 space-y-5">
-            <Summary car={c} phone={phone} sold={sold} />
+            <Summary
+              car={c}
+              phone={phone}
+              sold={sold}
+              onCompare={openCompare}
+            />
             <LeasingCalculator price={c.price} carId={c.id} />
           </div>
         </div>
       </div>
 
       <Similar car={c} />
-      <ActionBar car={c} phone={phone} />
+      <ActionBar car={c} phone={phone} onCompare={openCompare} />
+      {comparing === c.id && (
+        <CompareModal car={c} onClose={() => setComparing(null)} />
+      )}
     </Container>
   );
 }
 
 /** Phones: app-style bottom bar (in place of the tab bar) with the ad's actions. */
-function ActionBar({ car: c, phone }: { car: Car; phone: string | null }) {
+function ActionBar({
+  car: c,
+  phone,
+  onCompare,
+}: {
+  car: Car;
+  phone: string | null;
+  onCompare: () => void;
+}) {
   const { t } = useI18n();
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 md:hidden">
@@ -472,7 +497,7 @@ function ActionBar({ car: c, phone }: { car: Car; phone: string | null }) {
         carId={c.id}
         className="size-12 shrink-0 rounded-xl border border-border shadow-none"
       />
-      <CompareButton carId={c.id} className="size-12" />
+      <CompareButton carId={c.id} className="size-12" onOpen={onCompare} />
       <button
         onClick={() =>
           openChat({
@@ -507,10 +532,12 @@ function Summary({
   car: c,
   phone,
   sold,
+  onCompare,
 }: {
   car: Car;
   phone: string | null;
   sold: boolean;
+  onCompare: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -562,7 +589,7 @@ function Summary({
           carId={c.id}
           className="size-12 rounded-xl border border-border shadow-none"
         />
-        <CompareButton carId={c.id} className="size-12" />
+        <CompareButton carId={c.id} className="size-12" onOpen={onCompare} />
       </div>
 
       <div className="mt-5 flex items-center gap-3 border-t border-border pt-5">
