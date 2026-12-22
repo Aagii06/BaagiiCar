@@ -72,10 +72,13 @@ class FavoriteButton extends StatelessWidget {
       );
 }
 
+/// Toggles the car in the compare list. With [onOpen] (a car's page) it instead adds the car when
+/// there is room and calls [onOpen], which shows the compare sheet.
 class CompareButton extends StatelessWidget {
   final int carId;
   final double size;
-  const CompareButton({super.key, required this.carId, this.size = 40});
+  final VoidCallback? onOpen;
+  const CompareButton({super.key, required this.carId, this.size = 40, this.onOpen});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -83,15 +86,22 @@ class CompareButton extends StatelessWidget {
         builder: (context, _) {
           final c = Stores.compare;
           final on = c.has(carId);
-          final blocked = c.full && !on;
+          final blocked = c.full && !on && onOpen == null;
           return SquareIconButton(
             icon: Icons.compare_arrows_rounded,
             size: size,
-            tooltip: on ? tr('Харьцуулалтаас хасах') : (blocked ? tr('Хамгийн ихдээ {compareMax} машин', {'compareMax': AppConstants.compareMax}) : tr('Харьцуулалтад нэмэх')),
+            tooltip: onOpen != null ? tr('Харьцуулалт') : on ? tr('Харьцуулалтаас хасах') : (blocked ? tr('Хамгийн ихдээ {compareMax} машин', {'compareMax': AppConstants.compareMax}) : tr('Харьцуулалтад нэмэх')),
             color: on ? Colors.white : null,
             background: on ? AppPalette.dark : null,
             borderColor: on ? AppPalette.dark : null,
-            onTap: blocked ? null : () => c.toggle(carId),
+            onTap: blocked
+                ? null
+                : onOpen == null
+                    ? () => c.toggle(carId)
+                    : () {
+                        if (!on && !c.full) c.toggle(carId);
+                        onOpen!();
+                      },
           );
         },
       );

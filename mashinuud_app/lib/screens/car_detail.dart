@@ -16,6 +16,7 @@ import 'package:mashinuud_app/widgets/dealer_avatar.dart';
 import 'package:mashinuud_app/widgets/phone.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mashinuud_app/app/i18n.dart';
+import 'package:mashinuud_app/screens/compare_sheet.dart';
 
 /// An ad's page (website `/cars/<id>`): edge-to-edge photos, summary, specs, leasing, similar ads,
 /// and an action bar in place of the tab bar.
@@ -472,7 +473,7 @@ class _ActionBar extends StatelessWidget {
           child: Row(children: [
             FavoriteButton(carId: car.id, size: 48),
             const SizedBox(width: 8),
-            CompareButton(carId: car.id, size: 48),
+            CompareButton(carId: car.id, size: 48, onOpen: () => showCompareSheet(context, car)),
             const SizedBox(width: 8),
             if (phone != null && phone.isNotEmpty) ...[
               ChatButton(car: car, size: 48),

@@ -110,15 +110,7 @@ class _CompareScreenState extends State<CompareScreen> {
   Widget build(BuildContext context) {
     final ids = Stores.compare.ids;
     final cars = [for (final id in ids) ?_cars[id]];
-    final diff = _diffOnly && cars.length > 1;
-    final visible = diff ? _rows.where((r) => cars.map((c) => r.value(c) ?? '').toSet().length > 1).toList() : _rows;
     final slot = cars.length < AppConstants.compareMax;
-    const labelW = 112.0, colW = 168.0;
-
-    Widget cell(Widget child, {double width = colW}) => SizedBox(
-      width: width,
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: child),
-    );
 
     return Scaffold(
       appBar: TabAppBar(title: tr('Харьцуулалт')),
@@ -129,21 +121,7 @@ class _CompareScreenState extends State<CompareScreen> {
             Row(
               children: [
                 Expanded(
-                  child: InkWell(
-                    onTap: () => setState(() => _diffOnly = !_diffOnly),
-                    child: Row(
-                      children: [
-                        SizedBox.square(
-                          dimension: 22,
-                          child: Checkbox(value: _diffOnly, activeColor: AppPalette.primary, onChanged: (v) => setState(() => _diffOnly = v ?? false)),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(tr('Зөвхөн ялгааг харуулах'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: DiffOnlyToggle(value: _diffOnly, onChanged: (v) => setState(() => _diffOnly = v)),
                 ),
                 ActionChip(
                   onPressed: () {
@@ -172,171 +150,226 @@ class _CompareScreenState extends State<CompareScreen> {
             ),
           if (_error != null) ErrorView(message: '$_error', onRetry: _sync),
           if (_loading && cars.length < ids.length) const PageSkeleton(count: 1, padding: EdgeInsets.only(bottom: 12)),
-          Panel(
-            padding: EdgeInsets.zero,
-            child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                // At least the card's width, so the striped rows run edge to edge.
-                child: SizedBox(
-                  width: [box.maxWidth, labelW + (cars.length + (slot ? 1 : 0)) * colW + 24].reduce((a, b) => a > b ? a : b),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(width: labelW),
-                            for (final c in cars)
-                              cell(
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Stack(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () => openCar(context, c),
-                                          child: AspectRatio(aspectRatio: 4 / 3, child: CarImage(c)),
-                                        ),
-                                        Positioned(
-                                          right: 6,
-                                          top: 6,
-                                          child: Material(
-                                            color: Colors.white,
-                                            shape: const CircleBorder(),
-                                            elevation: 1,
-                                            child: InkWell(
-                                              customBorder: const CircleBorder(),
-                                              onTap: () => Stores.compare.remove(c.id),
-                                              child: const SizedBox.square(dimension: 30, child: Icon(Icons.close_rounded, size: 16)),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    GestureDetector(
-                                      onTap: () => openCar(context, c),
-                                      child: Text.rich(
-                                        TextSpan(
-                                          children: [
-                                            TextSpan(text: c.title),
-                                            if (c.manufacturedYear != null)
-                                              TextSpan(
-                                                text: ' · ${c.manufacturedYear}',
-                                                style: const TextStyle(fontWeight: FontWeight.w500, color: AppPalette.mutedForeground),
-                                              ),
-                                          ],
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(formatPrice(c.price), style: displayStyle(17, color: AppPalette.primary)),
-                                  ],
-                                ),
-                              ),
-                            if (slot)
-                              cell(
-                                AspectRatio(
-                                  aspectRatio: 4 / 3,
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(AppRadius.md),
-                                      side: const BorderSide(color: AppPalette.input, width: 2),
-                                    ),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(AppRadius.md),
-                                      onTap: () => showComparePicker(context),
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.add_rounded, size: 28, color: AppPalette.mutedForeground),
-                                          SizedBox(height: 6),
-                                          Text(
-                                            tr('Машин нэмэх'),
-                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppPalette.mutedForeground),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      for (var ri = 0; ri < visible.length; ri++)
-                        Builder(
-                          builder: (context) {
-                            final r = visible[ri];
-                            final rank = _rank(cars, r);
-                            return Container(
-                              color: ri.isEven ? AppPalette.muted.withValues(alpha: 0.6) : null,
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-                              child: Row(
-                                children: [
-                                  cell(
-                                    Text(
-                                      tr(r.label),
-                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppPalette.mutedForeground),
-                                    ),
-                                    width: labelW,
-                                  ),
-                                  for (var i = 0; i < cars.length; i++)
-                                    cell(
-                                      Builder(
-                                        builder: (_) {
-                                          final v = r.value(cars[i]);
-                                          final color = rank.best.contains(i)
-                                              ? AppPalette.success
-                                              : rank.worst.contains(i)
-                                              ? AppPalette.destructive
-                                              : AppPalette.foreground;
-                                          if (v == null || v.isEmpty) return const Text('—', style: TextStyle(color: AppPalette.mutedForeground));
-                                          return Row(
-                                            children: [
-                                              Flexible(
-                                                child: Text(
-                                                  trValue(v),
-                                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
-                                                ),
-                                              ),
-                                              if (rank.best.contains(i)) ...[
-                                                const SizedBox(width: 4),
-                                                Icon(Icons.emoji_events_outlined, size: 14, color: color),
-                                              ],
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  if (slot) cell(const SizedBox()),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      if (diff && visible.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-                          child: Text(tr('Ялгаатай үзүүлэлт алга'), style: TextStyle(color: AppPalette.mutedForeground)),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          CompareTable(cars: cars, diffOnly: _diffOnly, onAdd: slot ? () => showComparePicker(context) : null),
         ],
       ),
     );
   }
+}
+
+/// Side-by-side spec table: a header card per car, then one row per spec with the best/worst value
+/// marked. Used on the compare tab and in the compare sheet on a car's page.
+class CompareTable extends StatelessWidget {
+  /// In the order they were added.
+  final List<Car> cars;
+  final bool diffOnly;
+
+  /// When given, an "add a car" slot is shown at the end.
+  final VoidCallback? onAdd;
+
+  /// The car whose page the table is opened from — marked in its header.
+  final int? currentId;
+
+  /// Tapping a car; opens its page by default.
+  final void Function(Car)? onOpenCar;
+
+  const CompareTable({super.key, required this.cars, this.diffOnly = false, this.onAdd, this.currentId, this.onOpenCar});
+
+  @override
+  Widget build(BuildContext context) {
+    final diff = diffOnly && cars.length > 1;
+    final visible = diff ? _rows.where((r) => cars.map((c) => r.value(c) ?? '').toSet().length > 1).toList() : _rows;
+    final slot = onAdd != null;
+    const labelW = 112.0, colW = 168.0;
+
+    Widget cell(Widget child, {double width = colW}) => SizedBox(
+      width: width,
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: child),
+    );
+
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          // At least the card's width, so the striped rows run edge to edge.
+          child: SizedBox(
+            width: [box.maxWidth, labelW + (cars.length + (slot ? 1 : 0)) * colW + 24].reduce((a, b) => a > b ? a : b),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(width: labelW),
+                      for (final c in cars)
+                        cell(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Stack(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () => onOpenCar != null ? onOpenCar!(c) : openCar(context, c),
+                                    child: AspectRatio(aspectRatio: 4 / 3, child: CarImage(c)),
+                                  ),
+                                  Positioned(
+                                    right: 6,
+                                    top: 6,
+                                    child: Material(
+                                      color: Colors.white,
+                                      shape: const CircleBorder(),
+                                      elevation: 1,
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: () => Stores.compare.remove(c.id),
+                                        child: const SizedBox.square(dimension: 30, child: Icon(Icons.close_rounded, size: 16)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              GestureDetector(
+                                onTap: () => onOpenCar != null ? onOpenCar!(c) : openCar(context, c),
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(text: c.title),
+                                      if (c.manufacturedYear != null)
+                                        TextSpan(
+                                          text: ' · ${c.manufacturedYear}',
+                                          style: const TextStyle(fontWeight: FontWeight.w500, color: AppPalette.mutedForeground),
+                                        ),
+                                    ],
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(formatPrice(c.price), style: displayStyle(17, color: AppPalette.primary)),
+                            ],
+                          ),
+                        ),
+                      if (slot)
+                        cell(
+                          AspectRatio(
+                            aspectRatio: 4 / 3,
+                            child: Material(
+                              color: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                side: const BorderSide(color: AppPalette.input, width: 2),
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                onTap: onAdd,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add_rounded, size: 28, color: AppPalette.mutedForeground),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      tr('Машин нэмэх'),
+                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppPalette.mutedForeground),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                for (var ri = 0; ri < visible.length; ri++)
+                  Builder(
+                    builder: (context) {
+                      final r = visible[ri];
+                      final rank = _rank(cars, r);
+                      return Container(
+                        color: ri.isEven ? AppPalette.muted.withValues(alpha: 0.6) : null,
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                        child: Row(
+                          children: [
+                            cell(
+                              Text(
+                                tr(r.label),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppPalette.mutedForeground),
+                              ),
+                              width: labelW,
+                            ),
+                            for (var i = 0; i < cars.length; i++)
+                              cell(
+                                Builder(
+                                  builder: (_) {
+                                    final v = r.value(cars[i]);
+                                    final color = rank.best.contains(i)
+                                        ? AppPalette.success
+                                        : rank.worst.contains(i)
+                                        ? AppPalette.destructive
+                                        : AppPalette.foreground;
+                                    if (v == null || v.isEmpty) return const Text('—', style: TextStyle(color: AppPalette.mutedForeground));
+                                    return Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            trValue(v),
+                                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
+                                          ),
+                                        ),
+                                        if (rank.best.contains(i)) ...[const SizedBox(width: 4), Icon(Icons.emoji_events_outlined, size: 14, color: color)],
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            if (slot) cell(const SizedBox()),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                if (diff && visible.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 32),
+                    child: Text(tr('Ялгаатай үзүүлэлт алга'), style: TextStyle(color: AppPalette.mutedForeground)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Differences only" checkbox shown above the table once it has 2+ cars.
+class DiffOnlyToggle extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  const DiffOnlyToggle({super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => onChanged(!value),
+    child: Row(
+      children: [
+        SizedBox.square(
+          dimension: 22,
+          child: Checkbox(value: value, activeColor: AppPalette.primary, onChanged: (v) => onChanged(v ?? false)),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(tr('Зөвхөн ялгааг харуулах'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ),
+      ],
+    ),
+  );
 }
 
 // --- picker -------------------------------------------------------------------
